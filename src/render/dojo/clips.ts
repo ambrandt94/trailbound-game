@@ -14,6 +14,10 @@
  * higher and 28 mm closer in). The same euler on the old shoulder put the
  * hands in a different place. Leg tracks are unchanged: the ankle pivot
  * rose about 18 mm, and the skinned sole still meets the floor.
+ *
+ * Sprint, start, stop, and skid clips stay in this file as replaceable
+ * data, but the dojo does not layer them. That lean is `posture.ts`, on
+ * the spine, so a private Start/Stop/Skid/Sprint clip can take over later.
  */
 import {
   AdditiveAnimationBlendMode,
