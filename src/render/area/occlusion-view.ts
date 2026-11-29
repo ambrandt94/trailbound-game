@@ -463,12 +463,14 @@ export function updateCameraOcclusion(frame: OcclusionFrame): void {
   for (const value of fades) {
     if (value > 0.02) fading += 1;
   }
-  (globalThis as { __tbOcclusion?: OcclusionDebug }).__tbOcclusion = {
-    instances: batches.reduce((sum, batch) => sum + batch.ids.length, 0),
-    buildings: buildings.length,
-    fading,
-    enabled: frame.enabled,
-  };
+  if (IS_DEV) {
+    (globalThis as { __tbOcclusion?: OcclusionDebug }).__tbOcclusion = {
+      instances: batches.reduce((sum, batch) => sum + batch.ids.length, 0),
+      buildings: buildings.length,
+      fading,
+      enabled: frame.enabled,
+    };
+  }
 }
 
 export interface OcclusionDebug {

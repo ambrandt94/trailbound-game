@@ -21,7 +21,7 @@ This is enforced twice:
 
 - `src/input/touch/` — **touch-controls agent** (Alex's separate agent; the same one that owns the controller touch pad). Other agents only wire `attachTouchControls` from `src/app`. Do not change the pad implementation.
 - `public/vendor/character-forge/` — written only by `tools/sync-character-bundle.mjs`. Never hand-edit vendored files.
-- `src/render/characters/backends/v2.ts` — the only file that imports `cf-runtime.mjs` or calls `CF.*`. `forge.ts` is the game-facing seam (`?cf=0` disables the runtime; any other `?cf=` value, including a missing one, loads Character Forge 2.6.0). Other agents ask `getPlayerBody()` / `tickPlayerBody()` (see `src/render/characters/README.md`). Do not import the runtime anywhere else. Kevin Iglesias clips (`KI_`, `Kevin`, `ki_manifest.json`) must never be committed. Animation policy stays `cf` unless `VITE_CF_PRIVATE_ANIM_URL` is set. On 2.6.0 that public policy plays full-body Quaternius Idle, Walk, and Run, retargeted to the v2 skeleton. Winged races stand in Hover unless a caller plays `Idle`. The env var is the only way a private build loads the KI pack, and it must point at the v2-rig pack (Character Forge store `runtime_v2/private_ki/`), never the deprecated old-rig copy.
+- `src/render/characters/backends/v2.ts` — the only file that imports `cf-runtime.mjs` or calls `CF.*`. `forge.ts` is the game-facing seam (`?cf=0` disables the runtime in dev builds; any other `?cf=` value, including a missing one, loads Character Forge 2.6.0). Other agents ask `getPlayerBody()` / `tickPlayerBody()` (see `src/render/characters/README.md`). Do not import the runtime anywhere else. Kevin Iglesias clips (`KI_`, `Kevin`, `ki_manifest.json`) and the value of `VITE_CF_PRIVATE_ANIM_URL` must never be committed. Animation policy stays `cf` unless that variable is set at build time. Dev and demo builds both read it. On 2.6.0 the unset policy plays full-body Quaternius Idle, Walk, and Run, retargeted to the v2 skeleton. Winged races stand in Hover unless a caller plays `Idle`. The env var is the only way a build loads the KI pack, and it must point at the v2-rig pack (Character Forge store `runtime_v2/private_ki/` or `private_ki_mega/`), never the deprecated old-rig copy. The demo's pack host must be fetchable with no token.
 - Other agents may edit the rest of the repo, inside the dependency rule.
 
 ## Assets
@@ -40,7 +40,7 @@ Commit only derived runtime assets (GLB, PNG, KTX2, JSON, OGG). Never commit `.u
 
 No server APIs. Vite `base` is `./`, so built asset URLs stay relative. No CDN scripts; Three.js comes from npm. Do not put game saves in `localStorage` or cookies. The settings mix may use `platform/settings`. IndexedDB is the web save backend (`tb-save-<slot>`).
 
-Cloudflare deploy starts at G1, not in this shell. Electron and the filesystem backend are G5.
+Cloudflare Pages deploys are manual from Alex's PC (`docs/DEPLOY.md`). Do not deploy from CI or a sandbox. Electron and the filesystem backend are G5. `npm run build` is the demo flavor. `npm run dev` and `npm run build:dev` are the dev flavor.
 
 ## Stack
 

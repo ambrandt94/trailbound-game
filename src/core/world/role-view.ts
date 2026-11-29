@@ -6,6 +6,7 @@
 let forced: boolean | null = null;
 
 export function roleDebugEnabled(): boolean {
+  if (!IS_DEV) return false;
   if (forced !== null) return forced;
   const host = globalThis as {
     __tbRoles?: boolean;
@@ -18,6 +19,10 @@ export function roleDebugEnabled(): boolean {
 }
 
 export function setRoleDebug(on: boolean): void {
+  if (!IS_DEV) {
+    forced = false;
+    return;
+  }
   forced = on;
   (globalThis as { __tbRoles?: boolean }).__tbRoles = on;
 }

@@ -63,8 +63,10 @@ export interface WagonMount {
 export async function mountPartyWagon(mount: WagonMount): Promise<WagonCandidate | null> {
   convoy = null;
   setPackOxPlaybackCap(0);
-  const posted = globalThis as { __tbWagon?: { x: number; z: number; y: number } };
-  posted.__tbWagon = undefined;
+  if (IS_DEV) {
+    const posted = globalThis as { __tbWagon?: { x: number; z: number; y: number } };
+    posted.__tbWagon = undefined;
+  }
   const yaw = Number.isFinite(mount.spawn.yaw) ? (mount.spawn.yaw as number) : 0;
   let near: { x: number; z: number } = mount.spawn;
   if (!mount.pose && mount.park !== undefined) {
@@ -110,7 +112,10 @@ export async function mountPartyWagon(mount: WagonMount): Promise<WagonCandidate
   } catch (error) {
     console.warn('pack ox', error);
   }
-  posted.__tbWagon = { x: spot.x, z: spot.z, y };
+  if (IS_DEV) {
+    const posted = globalThis as { __tbWagon?: { x: number; z: number; y: number } };
+    posted.__tbWagon = { x: spot.x, z: spot.z, y };
+  }
   const thing: Record<string, unknown> = {
     k: 'fn',
     label: 'F: Wagon',
@@ -181,8 +186,10 @@ export function hideConvoyWagon(): void {
   if (rig.oxBlock) Object.assign(rig.oxBlock, gone);
   rig.thing.x = 1e9;
   rig.thing.z = 1e9;
-  const posted = globalThis as { __tbWagon?: unknown };
-  posted.__tbWagon = undefined;
+  if (IS_DEV) {
+    const posted = globalThis as { __tbWagon?: unknown };
+    posted.__tbWagon = undefined;
+  }
 }
 
 /**
@@ -276,8 +283,10 @@ export function driveConvoyWagon(
   rig.thing.x = pose.x;
   rig.thing.z = pose.z;
   rig.thing.y = y;
-  const posted = globalThis as { __tbWagon?: { x: number; z: number; y: number } };
-  posted.__tbWagon = { x: pose.x, z: pose.z, y };
+  if (IS_DEV) {
+    const posted = globalThis as { __tbWagon?: { x: number; z: number; y: number } };
+    posted.__tbWagon = { x: pose.x, z: pose.z, y };
+  }
 }
 
 /** Body-bob cycles per metre/second of wagon speed. */

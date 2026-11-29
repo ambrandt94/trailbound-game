@@ -181,6 +181,7 @@ export function newWorldSettings(): WorldSettings {
     ...newWorldGen.value,
     mapStyle: newWorldLand.value,
   });
+  if (!IS_DEV) return settings;
   try {
     const params = new URLSearchParams(globalThis.location?.search ?? '');
     const flag = params.get('settlementGen');

@@ -4,7 +4,6 @@ import { bootRoute } from '../boot-route';
 import type { GameHost } from '../host';
 import { loadRoad } from '../load-road';
 import type { Scene } from '../scene-stack';
-import { DojoScene } from './dojo';
 import { TitleScene } from './title';
 
 export class BootScene implements Scene {
@@ -18,21 +17,24 @@ export class BootScene implements Scene {
     bootError.value = null;
     try {
       const search = globalThis.location?.search ?? '';
-      if (bootRoute(search) === 'dojo') {
+      if (IS_DEV && bootRoute(search) === 'dojo') {
         bootMessage.value = 'Opening the dojo…';
         try {
           await preloadForge();
         } catch {
           // The room still opens. Bodies fall back to placeholder pawns.
         }
+        const { DojoScene } = await import('./dojo');
         await this.host.stack.replace(new DojoScene(this.host));
         return;
       }
       await Promise.all([loadRoad(this.host), preloadForge()]);
-      const town = new URLSearchParams(search).get('town');
-      if (town) {
-        await this.host.enterTownNow(town);
-        return;
+      if (IS_DEV) {
+        const town = new URLSearchParams(search).get('town');
+        if (town) {
+          await this.host.enterTownNow(town);
+          return;
+        }
       }
       await this.host.stack.replace(new TitleScene(this.host));
     } catch (error) {

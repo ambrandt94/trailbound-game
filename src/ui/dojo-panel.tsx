@@ -1,5 +1,6 @@
 import { weaponById, weapons, type ComboSpec } from '../core/combat';
 import { skinText } from './glyphs';
+import './dojo.css';
 import {
   dojoAggression,
   dojoAttackRate,

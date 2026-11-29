@@ -22,7 +22,7 @@ export interface MusicContextInput {
 export function buildMusicContext(input: MusicContextInput): MusicContext | null {
   const { mode, view, world } = input;
   if (mode === 'boot') return null;
-  if (mode === 'title' || mode === 'creator' || mode === 'dojo') {
+  if (mode === 'title' || mode === 'creator' || (IS_DEV && mode === 'dojo')) {
     return {
       scene: 'title',
       place: null,
@@ -32,7 +32,7 @@ export function buildMusicContext(input: MusicContextInput): MusicContext | null
       minigame: false,
     };
   }
-  if (mode === 'worldgen') {
+  if (IS_DEV && mode === 'worldgen') {
     return {
       scene: 'worldgen',
       place: null,

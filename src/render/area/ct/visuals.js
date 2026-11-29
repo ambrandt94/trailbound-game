@@ -37,10 +37,12 @@ const EXACT={
 };
 let v=Object.assign({}, FACTORY);
 let open=false;
+if(IS_DEV){
 try{
 const dbg=(new URLSearchParams(location.search).get("debug")||"").split(/[,\s]+/);
 if(dbg.indexOf("height")>=0){v.heightDebug=1;if(dbg.indexOf("contour")>=0)v.heightContour=1;}
 }catch(e){}
+}
 let ctx=null, inputs=[], shadowDirty=false;
 const SUN0=new THREE.Vector3(-.62,.78,.55);
 const FROM=new THREE.Vector3(-27,28,27).normalize();

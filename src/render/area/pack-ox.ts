@@ -100,10 +100,12 @@ export function tickPackOx(dt: number): void {
   live.ox.present(name, rate);
   live.ox.update(dt);
   const at = live.ox.root.getWorldPosition(new Vector3());
-  const posted = globalThis as {
-    __tbOx?: { clip: string; speed: number; x: number; y: number; z: number };
-  };
-  posted.__tbOx = { clip: name, speed, x: at.x, y: at.y, z: at.z };
+  if (IS_DEV) {
+    const posted = globalThis as {
+      __tbOx?: { clip: string; speed: number; x: number; y: number; z: number };
+    };
+    posted.__tbOx = { clip: name, speed, x: at.x, y: at.y, z: at.z };
+  }
 }
 
 /** SHA-256 hex of the GLB bytes. The pin and the manifest must both match. */

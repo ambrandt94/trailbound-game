@@ -101,6 +101,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RAD = 0.3;
 
 function playerCount() {
+  if (!IS_DEV) return 1;
   try {
     const n = Number(new URLSearchParams(location.search).get('players'));
     if (n === 2) return 2;
@@ -1391,7 +1392,7 @@ export async function createTownSession(canvas, hooks) {
       }
       const oakWaitMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - oakT0;
       TBArea.receive(areaExport, null);
-      if (window.__tbEntry) {
+      if (IS_DEV && window.__tbEntry) {
         window.__tbEntry.oakWaitMs = oakWaitMs;
         window.__tbEntry.oakLoadMs = oakLoadMs();
       }
@@ -1629,7 +1630,7 @@ export async function createTownSession(canvas, hooks) {
       }
       renderer.dispose();
       if (window.TBRenderer === renderer) window.TBRenderer = null;
-      if (window.__tb && window.__tb.session === session) window.__tb = null;
+      if (IS_DEV && window.__tb && window.__tb.session === session) window.__tb = null;
     },
   };
 
@@ -1720,6 +1721,7 @@ export async function createTownSession(canvas, hooks) {
   }
 
   function publishDebug() {
+    if (!IS_DEV) return;
     window.__tb = {
       ready: true,
       session,

@@ -10,6 +10,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "build:dev": "vite build --mode dev",
+    "build:demo": "vite build",
+    "test:demo-dist": "vitest run tests/tools/demo-dist.test.ts",
     "preview": "vite preview --host",
     "typecheck": "tsc -p src/core/tsconfig.json --noEmit && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

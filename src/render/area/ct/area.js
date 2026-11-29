@@ -89,6 +89,7 @@ let paintOpt=null,groundMesh=null,heightSpan=null;
 
 function on(el,ev,fn){if(el&&el.addEventListener)el.addEventListener(ev,fn);}
 function areaParam(){
+if(!IS_DEV)return null;
 try{return new URLSearchParams(location.search).get("area");}catch(e){return null;}
 }
 function requested(){return !!areaParam();}
@@ -2117,7 +2118,7 @@ return 1;
 function build(p){
 useOakSeed(areaSeedOf(p));
 useOakBiome((p.area&&p.area.biome)||"");
-window.__tbEntry={t0:(typeof performance!=="undefined"?performance.now():Date.now()),sceneMs:0,firstBodyMs:0,allBodiesMs:0,count:0,charInitMs:window.__tbCharInitMs||0,packsMs:0};
+if(IS_DEV)window.__tbEntry={t0:(typeof performance!=="undefined"?performance.now():Date.now()),sceneMs:0,firstBodyMs:0,allBodiesMs:0,count:0,charInitMs:window.__tbCharInitMs||0,packsMs:0};
 if(!ctx||!ctx.scene)throw new Error("scene not ready");
 if(typeof THREE==="undefined")throw new Error("THREE missing");
 const field=prepare(p);
@@ -2159,7 +2160,7 @@ buildSettlementWalls(group,groundY,p,meters);
 captureBuildingOccluders(group);
 weldStatic(group);
 widenShadows();
-if(window.__tbEntry)window.__tbEntry.sceneMs=(typeof performance!=="undefined"?performance.now():Date.now())-window.__tbEntry.t0;
+if(IS_DEV&&window.__tbEntry)window.__tbEntry.sceneMs=(typeof performance!=="undefined"?performance.now():Date.now())-window.__tbEntry.t0;
 resetEdge();
 }
 function rememberSpan(){

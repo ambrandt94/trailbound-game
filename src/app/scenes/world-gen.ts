@@ -977,7 +977,7 @@ function reducedMotion(): boolean {
  * frame-by-frame shots); otherwise it is just `performance.now()`.
  */
 const SLOW =
-  typeof location === 'undefined'
+  !IS_DEV || typeof location === 'undefined'
     ? 1
     : Math.max(1, Math.min(50, Number(new URLSearchParams(location.search).get('wgslow')) || 1));
 
