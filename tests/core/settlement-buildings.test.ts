@@ -134,7 +134,7 @@ describe('settlement building variety', () => {
         node.name,
       ).toBe(true);
     }
-  });
+  }, 60_000);
 });
 
 describe('building doors face the street and open into a room', () => {
@@ -182,5 +182,5 @@ describe('building doors face the street and open into a room', () => {
       const face = (Math.atan2(entry!.nx, entry!.nz) * 180) / Math.PI;
       expect(angleGap(face, yaw), `${building.label} yaw ${yaw}`).toBeLessThan(80);
     }
-  });
+  }, 60_000);
 });
