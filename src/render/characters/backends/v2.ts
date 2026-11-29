@@ -27,6 +27,13 @@ import type {
   WardrobeGroupRow,
   WardrobeSlotRow,
 } from '../forge';
+import {
+  createSlotHighlight,
+  highlightStyle,
+  highlightTargets,
+  setHighlightStyle,
+  type SlotHighlight,
+} from '../slot-highlight';
 import { notePlaceholderRaces, v2RaceId, V1_TO_V2_RACE } from './race-map';
 import type {
   BuiltCharacter,
@@ -93,6 +100,13 @@ interface CfBody {
     options?: { split?: boolean; channel?: string },
   ): Promise<{ recipe: unknown; warnings?: CfIssue[] }>;
   anchor(id: string): { bones?: THREE.Object3D[] } | null;
+  readonly recipe: { outfit?: Record<string, { id?: string } | null> };
+  highlightSlot?(
+    slotOrGroup: string | readonly string[],
+    on: boolean,
+    opts?: { split?: boolean },
+  ): void;
+  clearHighlight?(): void;
   dispose(): void;
 }
 
@@ -165,7 +179,12 @@ interface Cf2Api {
     region: string | Record<string, string>,
     value?: string,
   ): CharacterEquipResult;
-  listSlotGroups(): Array<{ id?: string; label?: string; order?: number }>;
+  listSlotGroups(): Array<{ id?: string; label?: string; order?: number; slots?: string[] }>;
+  slotInfo(id: string): {
+    pairWith?: string | null;
+    anchor?: { bones?: string[] };
+  } | null;
+  setHighlightStyle?(style: { color?: string; intensity?: number; speed?: number }): void;
   listSlots(options?: { race?: string; withGarments?: boolean }): Array<{
     id?: string;
     label?: string;
@@ -272,6 +291,9 @@ export function createV2Backend(): CharacterBackend {
       }
       api = next;
       catalog = readCatalog(next);
+      // 2.7.1 owns this. Until then the local rim shader reads the same style.
+      if (typeof next.setHighlightStyle === 'function') next.setHighlightStyle(highlightStyle());
+      else setHighlightStyle(highlightStyle());
       if (options.profile) {
         const report = profileReport(next.validateProfile(options.profile));
         if (!report.ok) console.warn('trailbound character profile', report.errors);
@@ -413,6 +435,11 @@ export function createV2Backend(): CharacterBackend {
       const walkStride = walk ? plantedStride(body, walk) : null;
       const runStride = !flyer && run ? plantedStride(body, run) : null;
       restoreIdle(body, flyer);
+      const nativeHighlight = body.highlightSlot?.bind(body) ?? null;
+      const nativeClear = body.clearHighlight?.bind(body) ?? null;
+      const glow: SlotHighlight | null = nativeHighlight
+        ? null
+        : createSlotHighlight(body.object3D);
       const humanM = catalog?.raceMetrics?.human?.heightM;
       body.object3D.userData.cfMetrics = {
         heightM: body.info?.heightM ?? metrics?.heightM ?? 0,
@@ -438,6 +465,7 @@ export function createV2Backend(): CharacterBackend {
           return body.socket(name);
         },
         setRecipe(next) {
+          glow?.clear();
           return body.setRecipe(next, { budgetMs, signal: options.signal });
         },
         async paintItem(slot, spec, paintOptions) {
@@ -447,7 +475,35 @@ export function createV2Backend(): CharacterBackend {
         anchor(id) {
           return body.anchor(id)?.bones ?? [];
         },
+        highlightSlot(slotOrGroup, on, opts) {
+          // 2.7.1: this branch is the whole method.
+          if (nativeHighlight) {
+            nativeHighlight(slotOrGroup, on, opts);
+            return true;
+          }
+          if (!glow || !api || !on) {
+            glow?.clear();
+            return false;
+          }
+          const pieces = piecesFor(api, body.recipe, slotOrGroup, opts?.split === true);
+          if (pieces.length === 0) {
+            glow.clear();
+            return false;
+          }
+          return glow.show(pieces);
+        },
+        clearHighlight() {
+          if (nativeClear) {
+            nativeClear();
+            return;
+          }
+          glow?.clear();
+        },
+        tickHighlight(dt) {
+          if (!nativeHighlight) glow?.tick(dt);
+        },
         dispose() {
+          glow?.clear();
           body.dispose();
         },
         info: {
@@ -1152,6 +1208,37 @@ function strings(value: unknown): string[] {
 
 function num(value: unknown, fallback = 0): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function piecesFor(
+  api: Cf2Api,
+  recipe: CfBody['recipe'],
+  target: string | readonly string[],
+  split: boolean,
+): { slot: string; garmentId: string; bones: string[] }[] {
+  const worn: Record<string, string> = {};
+  for (const [slot, piece] of Object.entries(recipe?.outfit ?? {})) {
+    if (piece && typeof piece.id === 'string') worn[slot] = piece.id;
+  }
+  const groups: Record<string, string[]> = {};
+  for (const group of api.listSlotGroups()) {
+    if (!group.id) continue;
+    groups[group.id] = (group.slots ?? []).filter((slot) => slot.length > 0);
+  }
+  const pairs: Record<string, string | null> = {};
+  const named = typeof target === 'string' ? [target] : target;
+  for (const id of named) {
+    if (groups[id]) continue;
+    const pair = api.slotInfo(id)?.pairWith;
+    if (pair) pairs[id] = pair;
+  }
+  const slots = highlightTargets({ target, worn, groups, pairs, split });
+  return slots.flatMap((slot) => {
+    const garmentId = worn[slot];
+    if (!garmentId) return [];
+    const bones = api.slotInfo(slot)?.anchor?.bones ?? [];
+    return [{ slot, garmentId, bones: bones.filter((bone) => bone.length > 0) }];
+  });
 }
 
 function recipeNeedsTraveler(recipe: unknown): boolean {

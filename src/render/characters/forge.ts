@@ -317,6 +317,17 @@ export interface AvatarBody {
     spec: ItemPaint,
     options?: { split?: boolean },
   ): Promise<CharacterRecipe | null>;
+  /**
+   * 2.7.1 `highlightSlot`. Glows the garment in a slot, a region, or a list.
+   * Returns false when nothing is worn there.
+   */
+  highlightSlot(
+    slotOrGroup: string | readonly string[],
+    on: boolean,
+    opts?: { split?: boolean },
+  ): boolean;
+  /** 2.7.1 `clearHighlight`. */
+  clearHighlight(): void;
   update(dt: number): void;
   dispose(): void;
 }
@@ -678,6 +689,12 @@ export function placeholderAvatar(seed: number): AvatarBody {
     paintItem() {
       return Promise.resolve(null);
     },
+    highlightSlot() {
+      return false;
+    },
+    clearHighlight() {
+      return;
+    },
     update(dt) {
       if (state.disposed) return;
       state.time += dt * state.rate;
@@ -922,8 +939,16 @@ function wrapForge(built: BuiltCharacter, hash: string): AvatarBody {
         return null;
       }
     },
+    highlightSlot(slotOrGroup, on, opts) {
+      return built.highlightSlot?.(slotOrGroup, on, opts) ?? false;
+    },
+    clearHighlight() {
+      built.clearHighlight?.();
+    },
     update(dt) {
-      if (!state.disposed) built.mixer.update(dt);
+      if (state.disposed) return;
+      built.mixer.update(dt);
+      built.tickHighlight?.(dt);
     },
     dispose() {
       if (state.disposed) return;

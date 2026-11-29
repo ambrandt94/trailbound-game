@@ -38,6 +38,8 @@ function BodyMap(props: { group: string; groups: readonly WardrobeGroupView[] })
             aria-pressed={on}
             title={region.label}
             onClick={() => creatorCommands.setGroup(hit.id)}
+            onPointerEnter={() => creatorCommands.hoverSlot(hit.id)}
+            onPointerLeave={() => creatorCommands.hoverSlot(null)}
           >
             {hit.short}
           </button>
@@ -177,6 +179,8 @@ export function WardrobeScreen(props: { view: CreatorView; busy: boolean; confir
                 class={view.group === group.id ? 'chip on' : 'chip'}
                 aria-selected={view.group === group.id}
                 onClick={() => creatorCommands.setGroup(group.id)}
+                onPointerEnter={() => creatorCommands.hoverSlot(group.id)}
+                onPointerLeave={() => creatorCommands.hoverSlot(null)}
               >
                 {group.label}
               </button>
@@ -214,6 +218,8 @@ export function WardrobeScreen(props: { view: CreatorView; busy: boolean; confir
               class={slot.id === view.slot ? 'action' : 'action secondary'}
               aria-pressed={slot.id === view.slot}
               onClick={() => creatorCommands.setSlot(slot.id)}
+              onPointerEnter={() => creatorCommands.hoverSlot(slot.id)}
+              onPointerLeave={() => creatorCommands.hoverSlot(null)}
             >
               <span>{slot.label}</span>
               <span class="slot-value">{label(view.worn[slot.id] ?? '') || 'empty'}</span>

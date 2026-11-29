@@ -263,6 +263,7 @@ export class CharacterCreatorScene implements Scene {
         this.previewFocus(true);
         this.publish();
       },
+      hoverSlot: (id) => this.hover(id),
       setGroup: (group) => {
         if (!this.grouped.some((item) => item.id === group)) return;
         this.group = group;
@@ -310,6 +311,8 @@ export class CharacterCreatorScene implements Scene {
       },
       closePaperdoll: () => {
         this.paperdoll = false;
+        this.working?.clearHighlight();
+        this.preview?.showHoverAnchors([]);
         this.preview?.showAnchors([]);
         this.preview?.frameBody();
         this.publish();
@@ -741,6 +744,19 @@ export class CharacterCreatorScene implements Scene {
       this.errors = [error instanceof Error ? error.message : 'That outfit could not be worn'];
       this.publish();
     }
+  }
+
+  private hover(id: string | null): void {
+    if (!this.paperdoll || !this.working) return;
+    if (!id) {
+      this.working.clearHighlight();
+      this.preview?.showHoverAnchors([]);
+      return;
+    }
+    const split = this.split && !this.grouped.some((group) => group.id === id);
+    const glowing = this.working.highlightSlot(id, true, { split });
+    if (glowing) this.preview?.showHoverAnchors([]);
+    else this.preview?.showHoverAnchors(this.working.anchor(id));
   }
 
   private previewFocus(frame: boolean): void {

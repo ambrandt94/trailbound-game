@@ -271,6 +271,8 @@ export interface CreatorCommands {
   setFacePart(key: PartView['key'], value: string): void;
   setSlot(slot: string): void;
   setGroup(group: string): void;
+  /** Null clears the hover glow. A slot id or a region id turns it on. */
+  hoverSlot(id: string | null): void;
   setGarment(id: string): void;
   setDye(region: string, rgb: number[]): void;
   setItemColor(spec: ItemPaintView): void;
@@ -317,6 +319,7 @@ export const creatorCommands: CreatorCommands = {
   setFacePart: noop,
   setSlot: noop,
   setGroup: noop,
+  hoverSlot: noop,
   setGarment: noop,
   setDye: noop,
   setItemColor: noop,

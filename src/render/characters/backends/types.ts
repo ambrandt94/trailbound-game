@@ -110,6 +110,18 @@ export interface BuiltCharacter {
   paintItem?(slot: string, spec: ItemPaint, options?: { split?: boolean }): Promise<unknown>;
   /** v2 bones for a slot or a slot group. */
   anchor?(id: string): Object3D[];
+  /**
+   * 2.7.1 `body.highlightSlot`. A slot id, a region group, or a list of either.
+   * Returns whether a garment glow was applied. `on: false` clears it.
+   */
+  highlightSlot?(
+    slotOrGroup: string | readonly string[],
+    on: boolean,
+    opts?: { split?: boolean },
+  ): boolean;
+  /** 2.7.1 `body.clearHighlight`. */
+  clearHighlight?(): void;
+  tickHighlight?(dt: number): void;
   dispose(): void;
   info?: {
     ms?: number;

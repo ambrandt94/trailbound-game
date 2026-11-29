@@ -33,6 +33,14 @@ export class AvatarPreview {
     toneMapped: false,
   });
   private markers: THREE.Mesh[] = [];
+  private readonly hoverMat = new THREE.MeshBasicMaterial({
+    color: 0xf0a05a,
+    transparent: true,
+    opacity: 0.35,
+    depthTest: false,
+    toneMapped: false,
+  });
+  private hoverMarkers: THREE.Mesh[] = [];
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(SKY);
@@ -113,6 +121,20 @@ export class AvatarPreview {
     this.distance = 1.65;
     this.pitch = 0.08;
     this.target.set(0, top - 0.08, 0);
+  }
+
+  /** Faint markers when a hovered slot has no garment mesh to rim. */
+  showHoverAnchors(bones: readonly THREE.Object3D[]): void {
+    this.clearHoverAnchors();
+    for (const bone of bones) {
+      const marker = new THREE.Mesh(this.markerGeo, this.hoverMat);
+      marker.name = 'tb-hover-anchor';
+      marker.scale.setScalar(0.72);
+      marker.renderOrder = 19;
+      marker.frustumCulled = false;
+      bone.add(marker);
+      this.hoverMarkers.push(marker);
+    }
   }
 
   /** Orange markers on the bones of the selected slot or region. */
@@ -204,8 +226,10 @@ export class AvatarPreview {
     this.canvas.removeEventListener('wheel', this.onWheel);
     window.removeEventListener('pointerup', this.onUp);
     this.clearAnchors();
+    this.clearHoverAnchors();
     this.markerGeo.dispose();
     this.markerMat.dispose();
+    this.hoverMat.dispose();
     this.releaseBody();
     this.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -220,6 +244,11 @@ export class AvatarPreview {
   private clearAnchors(): void {
     for (const marker of this.markers) marker.removeFromParent();
     this.markers = [];
+  }
+
+  private clearHoverAnchors(): void {
+    for (const marker of this.hoverMarkers) marker.removeFromParent();
+    this.hoverMarkers = [];
   }
 
   private headHeight(): number {
