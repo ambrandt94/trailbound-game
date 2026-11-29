@@ -35,12 +35,6 @@ export interface CharacterBackendInit {
   baseUrl: string;
   profile?: unknown;
   /**
-   * Opt-in base URL for a privately hosted animation pack.
-   * Unset in the public game. v2 registers it and passes `animationSet: 'cf+ki'`
-   * to init. v1 ignores it.
-   */
-  privateAnimBaseUrl?: string;
-  /**
    * Headless canvas, image decode, fetch, and document. v2 passes these to
    * `CF.init({ platform })` so a Node test does not shim DOM globals.
    */

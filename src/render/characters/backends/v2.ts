@@ -2,15 +2,16 @@
  * Character Forge 2.6.0 backend. This is the only file that imports the
  * runtime or calls `CF.*`.
  *
- * With `VITE_CF_PRIVATE_ANIM_URL` unset, animation policy stays `cf`.
- * Locomotion defaults to `full`, so Idle, Walk, and Run are the CC0
- * Quaternius clips retargeted to the v2 skeleton. `flyerIdle` stays the
- * runtime default `hover`: a winged race stands in Hover. Callers that want
- * the ground idle (the dojo) play `Idle` themselves. Dev and demo builds both
- * read `VITE_CF_PRIVATE_ANIM_URL` from the environment at build time. That is
- * the only switch to the Kevin Iglesias pack (`cf+ki`), and the URL must be
- * the v2-rig pack (Character Forge store `runtime_v2/private_ki/` or
- * `private_ki_mega/`). The pack and the URL value are never committed.
+ * Animation policy stays `cf`. Locomotion defaults to `full`, so Idle, Walk,
+ * and Run are the CC0 Quaternius clips retargeted to the v2 skeleton.
+ * `flyerIdle` stays the runtime default `hover`: a winged race stands in
+ * Hover. Callers that want the ground idle (the dojo) play `Idle` themselves.
+ *
+ * A dev build whose `VITE_CF_PRIVATE_ANIM_URL` is set loads the game clip pack
+ * once (`loadPrivatePack`) and plays locomotion through `pack.play` on demand.
+ * The demo build constant-folds that path out, so the loader is not in the
+ * demo bundle. The pack file is never committed. A failed load keeps the
+ * Quaternius clips.
  */
 import * as THREE from 'three';
 import type { PlayerProfileEntry } from '../../../core/people/avatar';
@@ -88,14 +89,13 @@ interface Cf2Api {
   init(options: {
     THREE: typeof import('three');
     baseUrl: string;
-    /** Sets the policy directly. Registering a pack does not. */
+    /** This backend always passes `cf`. Quaternius stays on Idle, Walk, and Run. */
     animationSet?: 'cf' | 'cf+ki';
     policy?: {
       missingRaces: Record<string, string>;
       /** Default `hover`. `idle` would plant winged races. This backend leaves it unset. */
       flyerIdle?: 'hover' | 'idle';
     };
-    privateAnimBaseUrl?: string;
     platform?: CharacterBackendInit['platform'];
   }): Promise<{ notes?: string[] }>;
   setPolicy(policy: { animationSet?: string; missingRaces?: Record<string, string> }): unknown;
@@ -171,6 +171,7 @@ interface Cf2Api {
 export function createV2Backend(): CharacterBackend {
   let api: Cf2Api | null = null;
   let catalog: ForgeCatalog | null = null;
+  let pack: PrivateClipPack | null = null;
 
   return {
     id: 'cf2',
@@ -184,8 +185,9 @@ export function createV2Backend(): CharacterBackend {
       // CPU geometry stays. The area renderer is disposed on every return to
       // the map, and a later visit uploads this same body again.
       next.freeCpuGeometry = false;
-      const privateUrl = resolvePrivateAnimUrl(options.privateAnimBaseUrl);
-      const animationSet = privateUrl ? 'cf+ki' : 'cf';
+      const animationSet = 'cf';
+      // The dev pack fetch starts once per page. The demo build drops this branch.
+      const packPromise = IS_DEV ? devPrivatePack() : Promise.resolve(null);
       await next.init({
         THREE,
         baseUrl: options.baseUrl,
@@ -193,7 +195,6 @@ export function createV2Backend(): CharacterBackend {
         // `flyerIdle` is left at the 2.6.0 default `hover`. Ground idle is
         // chosen per call site by playing `Idle` (the dojo) instead of `Hover`.
         policy: { missingRaces: { ...V1_TO_V2_RACE } },
-        ...(privateUrl ? { privateAnimBaseUrl: privateUrl } : {}),
         ...(options.platform ? { platform: options.platform } : {}),
       });
       if (
@@ -207,6 +208,7 @@ export function createV2Backend(): CharacterBackend {
       if (next.getPolicy().animationSet !== animationSet) {
         throw new Error('character runtime animation policy mismatch');
       }
+      pack = await packPromise;
       api = next;
       catalog = readCatalog(next);
       if (options.profile) {
@@ -340,15 +342,24 @@ export function createV2Backend(): CharacterBackend {
       });
       const raceId = body.info?.race;
       const metrics = raceId ? catalog?.raceMetrics?.[raceId] : undefined;
-      const walk = body.clips?.Walk;
-      const run = body.clips?.Run;
       const flyer = !!raceId && (catalog?.flyerRaces.includes(raceId) ?? false);
+      const clips: Record<string, THREE.AnimationClip> = { ...(body.clips ?? {}) };
+      // Three locomotion takes, not the whole pack. The demo build drops this.
+      if (IS_DEV && pack) adoptPrivateLocomotion(pack, body, clips);
+      const walk = clips.Walk ?? body.clips?.Walk;
+      const run = clips.Run ?? body.clips?.Run;
       // Catalog stride matches the old KayKit walk. Quaternius (and a private
-      // KI walk) plant the foot on a different length, so the mixer rate uses
+      // walk) plant the foot on a different length, so the mixer rate uses
       // the clip's own stride. Flyers keep Walk and do not take the ground Run.
       const walkStride = walk ? plantedStride(body, walk) : null;
       const runStride = !flyer && run ? plantedStride(body, run) : null;
-      restoreIdle(body, flyer);
+      if (IS_DEV && pack && !flyer) {
+        body.mixer.stopAllAction();
+        if (!playPrivate(pack, body, 'Idle', { fade: 0 })) body.play('Idle', { fade: 0 });
+        body.mixer.update(0);
+      } else {
+        restoreIdle(body, flyer);
+      }
       const humanM = catalog?.raceMetrics?.human?.heightM;
       body.object3D.userData.cfMetrics = {
         heightM: body.info?.heightM ?? metrics?.heightM ?? 0,
@@ -362,9 +373,9 @@ export function createV2Backend(): CharacterBackend {
       return {
         object3D: body.object3D,
         mixer: body.mixer,
-        clips: body.clips,
+        clips,
         play(name, phase) {
-          const action = body.play(name);
+          const action = (IS_DEV && pack ? playPrivate(pack, body, name) : null) ?? body.play(name);
           if (typeof phase === 'number' && Number.isFinite(phase)) action.time = phase;
         },
         setTimeScale(scale) {
@@ -374,7 +385,19 @@ export function createV2Backend(): CharacterBackend {
           return body.socket(name);
         },
         setRecipe(next) {
-          return body.setRecipe(next, { budgetMs, signal: options.signal });
+          const pending = body.setRecipe(next, { budgetMs, signal: options.signal });
+          if (!(IS_DEV && pack)) return pending;
+          const loaded = pack;
+          return pending.then((result) => {
+            // setRecipe replaces body.clips. Keep public clips, then the three pack takes.
+            const fresh = body.clips ?? {};
+            for (const key of Object.keys(clips)) {
+              if (!(key in fresh)) delete clips[key];
+            }
+            Object.assign(clips, fresh);
+            adoptPrivateLocomotion(loaded, body, clips);
+            return result;
+          });
         },
         dispose() {
           body.dispose();
@@ -384,7 +407,7 @@ export function createV2Backend(): CharacterBackend {
           hash: body.info?.hash,
           budgetMs: body.info?.budgetMs,
           heightM: body.info?.heightM,
-          clipMap: Object.fromEntries(Object.keys(body.clips ?? {}).map((name) => [name, name])),
+          clipMap: Object.fromEntries(Object.keys(clips).map((name) => [name, name])),
         },
       };
     },
@@ -548,16 +571,80 @@ function skinnedMesh(root: THREE.Object3D): THREE.SkinnedMesh | null {
   return found;
 }
 
-function resolvePrivateAnimUrl(explicit: string | undefined): string | undefined {
-  if (explicit !== undefined) {
-    const trimmed = explicit.trim();
-    return trimmed || undefined;
+/**
+ * Names the game used to get from the runtime's `cf+ki` policy. The pack
+ * keeps Quaternius on `Idle` / `Walk` / `Run` and plays these on demand.
+ */
+const PRIVATE_LOCO = {
+  Idle: 'KI_Idle01',
+  Walk: 'KI_Walk01_Forward',
+  Run: 'KI_Run01_Forward',
+} as const;
+
+type LocoSlot = keyof typeof PRIVATE_LOCO;
+
+interface PrivateClipPack {
+  has(name: string, opts?: { body?: CfBody }): boolean;
+  play(
+    body: CfBody,
+    name: string,
+    opts?: { fade?: number; timeScale?: number },
+  ): THREE.AnimationAction | null;
+}
+
+let devPackOnce: Promise<PrivateClipPack | null> | null = null;
+
+/** One fetch for the page. Unset URL skips the loader. A failure returns null. */
+function devPrivatePack(): Promise<PrivateClipPack | null> {
+  if (!devPackOnce) devPackOnce = fetchDevPrivatePack();
+  return devPackOnce;
+}
+
+async function fetchDevPrivatePack(): Promise<PrivateClipPack | null> {
+  const value = import.meta.env.VITE_CF_PRIVATE_ANIM_URL;
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const { loadPrivatePack } = await import('../cf-pack-loader.mjs');
+  const result = await loadPrivatePack({ THREE, quiet: true });
+  if (!result.ok) {
+    console.info('private clips off:', result.reason);
+    return null;
   }
-  const value = (import.meta.env as { VITE_CF_PRIVATE_ANIM_URL?: unknown })
-    .VITE_CF_PRIVATE_ANIM_URL;
-  if (typeof value !== 'string') return undefined;
-  const trimmed = value.trim();
-  return trimmed || undefined;
+  return result.pack as PrivateClipPack;
+}
+
+function privateLocoName(name: string): string | null {
+  if (name === 'Idle' || name === 'Walk' || name === 'Run') return PRIVATE_LOCO[name];
+  return null;
+}
+
+/** Attach and play one pack clip. Null keeps the body's public clip. */
+function playPrivate(
+  pack: PrivateClipPack,
+  body: CfBody,
+  name: string,
+  opts?: { fade?: number; timeScale?: number },
+): THREE.AnimationAction | null {
+  const ki = privateLocoName(name);
+  if (!ki || !pack.has(ki, { body })) return null;
+  return pack.play(body, ki, opts ?? {});
+}
+
+/**
+ * Point Idle, Walk, and Run at the pack takes this body will actually play.
+ * Other pack clips stay unloaded until a later `pack.play`.
+ * Quaternius stays on `body.clips` under those same slot names.
+ */
+function adoptPrivateLocomotion(
+  pack: PrivateClipPack,
+  body: CfBody,
+  clips: Record<string, THREE.AnimationClip>,
+): void {
+  for (const slot of Object.keys(PRIVATE_LOCO) as LocoSlot[]) {
+    const action = playPrivate(pack, body, slot, { fade: 0 });
+    const clip = action?.getClip();
+    if (clip) clips[slot] = clip;
+  }
+  body.mixer.stopAllAction();
 }
 
 function mapProfile(entry: PlayerProfileEntry): PlayerProfileEntry {
