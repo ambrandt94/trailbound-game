@@ -1,0 +1,4424 @@
+{
+ "format": "cf-kit/1",
+ "namespace": "plate",
+ "version": "1.1.0",
+ "label": "Plate armor v1 (scrap, munition, knightly, noble, black knight, paladin, samurai)",
+ "license": "CF-authored (Character Forge, procedural plate1/make_plate.py): meshes and textures. No third-party or licensed (KI) content.",
+ "generator": "Character Forge style-target-1111/plate1/scripts/make_plate2.py",
+ "authoredOn": {
+  "race": "human",
+  "bodyType": "neutral"
+ },
+ "rig": {
+  "id": "cf-humanoid-29"
+ },
+ "slots": {
+  "plate_torso": {
+   "band": "armor",
+   "region": "torso",
+   "label": "Cuirass",
+   "group": "torso",
+   "order": 50,
+   "layerOrder": 36,
+   "paired": false,
+   "anchor": {
+    "bone": "Chest",
+    "bones": [
+     "Spine",
+     "Chest"
+    ],
+    "side": null
+   }
+  },
+  "plate_shoulders": {
+   "band": "armor",
+   "region": "torso",
+   "label": "Pauldrons",
+   "group": "torso",
+   "order": 55,
+   "layerOrder": 37,
+   "paired": false,
+   "anchor": {
+    "bone": "Clavicle_L",
+    "bones": [
+     "Clavicle_L",
+     "UpperArm_L",
+     "Clavicle_R",
+     "UpperArm_R"
+    ],
+    "side": null
+   }
+  },
+  "plate_arms": {
+   "band": "armor",
+   "region": "arms",
+   "label": "Plate arms",
+   "group": "arms_hands",
+   "order": 40,
+   "layerOrder": 37,
+   "paired": false,
+   "anchor": {
+    "bone": "LowerArm_L",
+    "bones": [
+     "UpperArm_L",
+     "LowerArm_L",
+     "UpperArm_R",
+     "LowerArm_R"
+    ],
+    "side": null
+   }
+  },
+  "plate_legs": {
+   "band": "armor",
+   "region": "legs",
+   "label": "Plate legs",
+   "group": "legs_feet",
+   "order": 60,
+   "layerOrder": 38,
+   "paired": false,
+   "anchor": {
+    "bone": "Thigh_L",
+    "bones": [
+     "Thigh_L",
+     "Knee_L",
+     "Shin_L",
+     "Thigh_R",
+     "Knee_R",
+     "Shin_R"
+    ],
+    "side": null
+   }
+  },
+  "plate_under": {
+   "band": "armor",
+   "region": "torso",
+   "label": "Plate undersuit",
+   "group": "torso",
+   "order": 44,
+   "layerOrder": 29,
+   "paired": false,
+   "anchor": {
+    "bone": "Chest",
+    "bones": [
+     "Spine",
+     "Chest",
+     "Pelvis"
+    ],
+    "side": null
+   }
+  },
+  "plate_head": {
+   "band": "armor",
+   "region": "head",
+   "label": "Helmet",
+   "group": "head",
+   "order": 30,
+   "layerOrder": 39,
+   "paired": false,
+   "anchor": {
+    "bone": "Head",
+    "bones": [
+     "Head"
+    ],
+    "side": null
+   }
+  }
+ },
+ "garments": {
+  "scrap_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Scrap plate (homemade): undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "scrap"
+    ]
+   },
+   "segments": {
+    "u_torso": "scrap_u_torso",
+    "u_collar": "scrap_u_collar",
+    "u_shoulder_L": "scrap_u_shoulder_L",
+    "u_shoulder_R": "scrap_u_shoulder_R",
+    "u_uarm_L": "scrap_u_uarm_L",
+    "u_uarm_R": "scrap_u_uarm_R",
+    "u_farm_L": "scrap_u_farm_L",
+    "u_farm_R": "scrap_u_farm_R",
+    "u_thigh_L": "scrap_u_thigh_L",
+    "u_thigh_R": "scrap_u_thigh_R",
+    "u_shin_L": "scrap_u_shin_L",
+    "u_shin_R": "scrap_u_shin_R"
+   },
+   "file": "garments/scrap_under.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 1096,
+   "bytes": 74976,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_cuirass": {
+   "slot": "plate_torso",
+   "label": "Scrap plate (homemade): cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "scrap"
+    ]
+   },
+   "segments": {
+    "cuirass": "scrap_cuirass",
+    "rope": "scrap_rope"
+   },
+   "file": "garments/scrap_cuirass.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 304,
+   "bytes": 22196,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Scrap plate (homemade): pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "scrap"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "scrap_pauldron_L",
+    "pauldron_R": "scrap_pauldron_R",
+    "spaulder_L": "scrap_spaulder_L"
+   },
+   "file": "garments/scrap_pauldrons.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 324,
+   "bytes": 24400,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_arms": {
+   "slot": "plate_arms",
+   "label": "Scrap plate (homemade): arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "scrap"
+    ]
+   },
+   "segments": {
+    "vambrace_L": "scrap_vambrace_L",
+    "vambrace_R": "scrap_vambrace_R",
+    "gauntlet_L": "scrap_gauntlet_L"
+   },
+   "file": "garments/scrap_arms.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 620,
+   "bytes": 36980,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_legs": {
+   "slot": "plate_legs",
+   "label": "Scrap plate (homemade): legs",
+   "hides": [
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "scrap"
+    ]
+   },
+   "segments": {
+    "poleyn_L": "scrap_poleyn_L",
+    "poleyn_R": "scrap_poleyn_R",
+    "greave_R": "scrap_greave_R"
+   },
+   "file": "garments/scrap_legs.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 344,
+   "bytes": 25416,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Scrap plate (homemade): closed helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "scrap"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "scrap_helm",
+    "nape": "scrap_nape",
+    "visor_down": "scrap_visor_down",
+    "visor_up": "scrap_visor_up"
+   },
+   "file": "garments/scrap_helm.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 990,
+   "bytes": 56536,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "scrap_helm_open": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Scrap plate (homemade): open helm",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "scrap"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "o_helm": "scrap_o_helm",
+    "o_nasal": "scrap_o_nasal"
+   },
+   "file": "garments/scrap_helm_open.glb",
+   "texture": "textures/scrap_tex.png",
+   "tris": 460,
+   "bytes": 28448,
+   "materials": {
+    "map": "textures/scrap_mat.png",
+    "slots": [
+     {
+      "id": "quilt_brown",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_brown"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rust",
+      "label": "Rust",
+      "pools": [
+       "metal"
+      ],
+      "default": "rust"
+     },
+     {
+      "id": "copper",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "copper"
+     },
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "leather",
+      "label": "Straps",
+      "pools": [
+       "hide"
+      ],
+      "default": "leather"
+     },
+     {
+      "id": "rope_plate",
+      "label": "Rope",
+      "pools": [
+       "fiber"
+      ],
+      "default": "rope_plate"
+     }
+    ]
+   }
+  },
+  "munition_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Munition plate (militia): undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "munition"
+    ]
+   },
+   "segments": {
+    "u_torso": "munition_u_torso",
+    "u_collar": "munition_u_collar",
+    "u_shoulder_L": "munition_u_shoulder_L",
+    "u_shoulder_R": "munition_u_shoulder_R",
+    "u_uarm_L": "munition_u_uarm_L",
+    "u_uarm_R": "munition_u_uarm_R",
+    "u_farm_L": "munition_u_farm_L",
+    "u_farm_R": "munition_u_farm_R",
+    "u_thigh_L": "munition_u_thigh_L",
+    "u_thigh_R": "munition_u_thigh_R",
+    "u_shin_L": "munition_u_shin_L",
+    "u_shin_R": "munition_u_shin_R"
+   },
+   "file": "garments/munition_under.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 1096,
+   "bytes": 75048,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_cuirass": {
+   "slot": "plate_torso",
+   "label": "Munition plate (militia): cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "munition"
+    ]
+   },
+   "segments": {
+    "cuirass": "munition_cuirass",
+    "fauld": "munition_fauld",
+    "gorget": "munition_gorget",
+    "gorget_b": "munition_gorget_b",
+    "tasset_L": "munition_tasset_L",
+    "tasset_R": "munition_tasset_R"
+   },
+   "file": "garments/munition_cuirass.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 1528,
+   "bytes": 80940,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Munition plate (militia): pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "munition"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "munition_pauldron_L",
+    "pauldron_R": "munition_pauldron_R",
+    "spaulder_L": "munition_spaulder_L",
+    "spaulder_R": "munition_spaulder_R"
+   },
+   "file": "garments/munition_pauldrons.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 680,
+   "bytes": 41656,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_arms": {
+   "slot": "plate_arms",
+   "label": "Munition plate (militia): arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "munition"
+    ]
+   },
+   "segments": {
+    "vambrace_L": "munition_vambrace_L",
+    "vambrace_R": "munition_vambrace_R",
+    "couter_L": "munition_couter_L",
+    "couter_R": "munition_couter_R",
+    "gauntlet_L": "munition_gauntlet_L",
+    "gauntlet_R": "munition_gauntlet_R"
+   },
+   "file": "garments/munition_arms.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 1424,
+   "bytes": 76796,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_legs": {
+   "slot": "plate_legs",
+   "label": "Munition plate (militia): legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "munition"
+    ]
+   },
+   "segments": {
+    "poleyn_L": "munition_poleyn_L",
+    "poleyn_R": "munition_poleyn_R",
+    "greave_L": "munition_greave_L",
+    "greave_R": "munition_greave_R",
+    "sabaton_L": "munition_sabaton_L",
+    "sabaton_R": "munition_sabaton_R"
+   },
+   "file": "garments/munition_legs.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 1192,
+   "bytes": 67048,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Munition plate (militia): closed helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "munition"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "munition_helm",
+    "nape": "munition_nape",
+    "visor_down": "munition_visor_down",
+    "visor_up": "munition_visor_up"
+   },
+   "file": "garments/munition_helm.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 1110,
+   "bytes": 61804,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "munition_helm_open": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Munition plate (militia): open helm",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "munition"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "o_helm": "munition_o_helm",
+    "o_nape": "munition_o_nape"
+   },
+   "file": "garments/munition_helm_open.glb",
+   "texture": "textures/munition_tex.png",
+   "tris": 574,
+   "bytes": 34032,
+   "materials": {
+    "map": "textures/munition_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Knightly harness: undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "knight"
+    ]
+   },
+   "segments": {
+    "u_torso": "knight_u_torso",
+    "u_collar": "knight_u_collar",
+    "u_shoulder_L": "knight_u_shoulder_L",
+    "u_shoulder_R": "knight_u_shoulder_R",
+    "u_uarm_L": "knight_u_uarm_L",
+    "u_uarm_R": "knight_u_uarm_R",
+    "u_farm_L": "knight_u_farm_L",
+    "u_farm_R": "knight_u_farm_R",
+    "u_thigh_L": "knight_u_thigh_L",
+    "u_thigh_R": "knight_u_thigh_R",
+    "u_shin_L": "knight_u_shin_L",
+    "u_shin_R": "knight_u_shin_R"
+   },
+   "file": "garments/knight_under.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 1096,
+   "bytes": 75000,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_cuirass": {
+   "slot": "plate_torso",
+   "label": "Knightly harness: cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "knight"
+    ]
+   },
+   "segments": {
+    "cuirass": "knight_cuirass",
+    "gorget": "knight_gorget",
+    "gorget_b": "knight_gorget_b",
+    "rope": "knight_rope",
+    "mail_skirt": "knight_mail_skirt"
+   },
+   "file": "garments/knight_cuirass.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 960,
+   "bytes": 55840,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Knightly harness: pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "knight"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "knight_pauldron_L",
+    "pauldron_R": "knight_pauldron_R",
+    "spaulder_L": "knight_spaulder_L",
+    "spaulder_R": "knight_spaulder_R"
+   },
+   "file": "garments/knight_pauldrons.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 880,
+   "bytes": 50204,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_arms": {
+   "slot": "plate_arms",
+   "label": "Knightly harness: arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "knight"
+    ]
+   },
+   "segments": {
+    "rerebrace_L": "knight_rerebrace_L",
+    "rerebrace_R": "knight_rerebrace_R",
+    "vambrace_L": "knight_vambrace_L",
+    "vambrace_R": "knight_vambrace_R",
+    "couter_L": "knight_couter_L",
+    "couter_R": "knight_couter_R",
+    "gauntlet_L": "knight_gauntlet_L",
+    "gauntlet_R": "knight_gauntlet_R"
+   },
+   "file": "garments/knight_arms.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 1712,
+   "bytes": 92668,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_legs": {
+   "slot": "plate_legs",
+   "label": "Knightly harness: legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "knight"
+    ]
+   },
+   "segments": {
+    "cuisse_L": "knight_cuisse_L",
+    "cuisse_R": "knight_cuisse_R",
+    "poleyn_L": "knight_poleyn_L",
+    "poleyn_R": "knight_poleyn_R",
+    "greave_L": "knight_greave_L",
+    "greave_R": "knight_greave_R",
+    "sabaton_L": "knight_sabaton_L",
+    "sabaton_R": "knight_sabaton_R"
+   },
+   "file": "garments/knight_legs.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 1384,
+   "bytes": 78612,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Knightly harness: closed helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "knight"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "knight_helm",
+    "nape": "knight_nape",
+    "visor_down": "knight_visor_down",
+    "visor_up": "knight_visor_up"
+   },
+   "file": "garments/knight_helm.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 1230,
+   "bytes": 67036,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_helm_open": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Knightly harness: open helm",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "knight"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "o_helm": "knight_o_helm",
+    "o_nape": "knight_o_nape",
+    "o_cheek_L": "knight_o_cheek_L",
+    "o_cheek_R": "knight_o_cheek_R",
+    "o_temple_L": "knight_o_temple_L",
+    "o_temple_R": "knight_o_temple_R"
+   },
+   "file": "garments/knight_helm_open.glb",
+   "texture": "textures/knight_tex.png",
+   "tris": 854,
+   "bytes": 52984,
+   "materials": {
+    "map": "textures/knight_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "noble_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Noble gilded harness: undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "noble"
+    ]
+   },
+   "segments": {
+    "u_torso": "noble_u_torso",
+    "u_collar": "noble_u_collar",
+    "u_shoulder_L": "noble_u_shoulder_L",
+    "u_shoulder_R": "noble_u_shoulder_R",
+    "u_uarm_L": "noble_u_uarm_L",
+    "u_uarm_R": "noble_u_uarm_R",
+    "u_farm_L": "noble_u_farm_L",
+    "u_farm_R": "noble_u_farm_R",
+    "u_thigh_L": "noble_u_thigh_L",
+    "u_thigh_R": "noble_u_thigh_R",
+    "u_shin_L": "noble_u_shin_L",
+    "u_shin_R": "noble_u_shin_R"
+   },
+   "file": "garments/noble_under.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 1096,
+   "bytes": 74976,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_cuirass": {
+   "slot": "plate_torso",
+   "label": "Noble gilded harness: cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "noble"
+    ]
+   },
+   "segments": {
+    "cuirass": "noble_cuirass",
+    "fauld": "noble_fauld",
+    "gorget": "noble_gorget",
+    "gorget_b": "noble_gorget_b",
+    "tasset_L": "noble_tasset_L",
+    "tasset_R": "noble_tasset_R"
+   },
+   "file": "garments/noble_cuirass.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 1728,
+   "bytes": 89184,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Noble gilded harness: pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "noble"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "noble_pauldron_L",
+    "pauldron_R": "noble_pauldron_R",
+    "spaulder_L": "noble_spaulder_L",
+    "spaulder_R": "noble_spaulder_R",
+    "haute_L": "noble_haute_L",
+    "haute_R": "noble_haute_R"
+   },
+   "file": "garments/noble_pauldrons.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 976,
+   "bytes": 57484,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_arms": {
+   "slot": "plate_arms",
+   "label": "Noble gilded harness: arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "noble"
+    ]
+   },
+   "segments": {
+    "rerebrace_L": "noble_rerebrace_L",
+    "rerebrace_R": "noble_rerebrace_R",
+    "vambrace_L": "noble_vambrace_L",
+    "vambrace_R": "noble_vambrace_R",
+    "couter_L": "noble_couter_L",
+    "couter_R": "noble_couter_R",
+    "gauntlet_L": "noble_gauntlet_L",
+    "gauntlet_R": "noble_gauntlet_R"
+   },
+   "file": "garments/noble_arms.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 1712,
+   "bytes": 92648,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_legs": {
+   "slot": "plate_legs",
+   "label": "Noble gilded harness: legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "noble"
+    ]
+   },
+   "segments": {
+    "cuisse_L": "noble_cuisse_L",
+    "cuisse_R": "noble_cuisse_R",
+    "poleyn_L": "noble_poleyn_L",
+    "poleyn_R": "noble_poleyn_R",
+    "greave_L": "noble_greave_L",
+    "greave_R": "noble_greave_R",
+    "sabaton_L": "noble_sabaton_L",
+    "sabaton_R": "noble_sabaton_R"
+   },
+   "file": "garments/noble_legs.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 1384,
+   "bytes": 78600,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Noble gilded harness: closed helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "noble"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "noble_helm",
+    "nape": "noble_nape",
+    "visor_down": "noble_visor_down",
+    "visor_up": "noble_visor_up"
+   },
+   "file": "garments/noble_helm.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 1406,
+   "bytes": 74300,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "noble_helm_open": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Noble gilded harness: open helm",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "noble"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "o_helm": "noble_o_helm",
+    "o_nape": "noble_o_nape",
+    "o_cheek_L": "noble_o_cheek_L",
+    "o_cheek_R": "noble_o_cheek_R",
+    "o_comb": "noble_o_comb"
+   },
+   "file": "garments/noble_helm_open.glb",
+   "texture": "textures/noble_tex.png",
+   "tris": 706,
+   "bytes": 44416,
+   "materials": {
+    "map": "textures/noble_mat.png",
+    "slots": [
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "blued",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blued"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     }
+    ]
+   }
+  },
+  "blackknight_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Black Knight: undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "blackknight",
+     "grand"
+    ]
+   },
+   "segments": {
+    "u_torso": "blackknight_u_torso",
+    "u_collar": "blackknight_u_collar",
+    "u_shoulder_L": "blackknight_u_shoulder_L",
+    "u_shoulder_R": "blackknight_u_shoulder_R",
+    "u_uarm_L": "blackknight_u_uarm_L",
+    "u_uarm_R": "blackknight_u_uarm_R",
+    "u_farm_L": "blackknight_u_farm_L",
+    "u_farm_R": "blackknight_u_farm_R",
+    "u_thigh_L": "blackknight_u_thigh_L",
+    "u_thigh_R": "blackknight_u_thigh_R",
+    "u_shin_L": "blackknight_u_shin_L",
+    "u_shin_R": "blackknight_u_shin_R"
+   },
+   "file": "garments/blackknight_under.glb",
+   "texture": "textures/blackknight_tex.png",
+   "tris": 1096,
+   "bytes": 75120,
+   "materials": {
+    "map": "textures/blackknight_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "cloth_dark",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cloth_dark"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  },
+  "blackknight_cuirass": {
+   "slot": "plate_torso",
+   "label": "Black Knight: cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "blackknight",
+     "grand"
+    ]
+   },
+   "segments": {
+    "cuirass": "blackknight_cuirass",
+    "fauld": "blackknight_fauld",
+    "gorget": "blackknight_gorget",
+    "gorget_b": "blackknight_gorget_b",
+    "tasset_L": "blackknight_tasset_L",
+    "tasset_R": "blackknight_tasset_R",
+    "tatter_L": "blackknight_tatter_L",
+    "tatter_R": "blackknight_tatter_R",
+    "cspk0": "blackknight_cspk0",
+    "cspk1": "blackknight_cspk1",
+    "cspk2": "blackknight_cspk2"
+   },
+   "file": "garments/blackknight_cuirass.glb",
+   "texture": "textures/blackknight_tex.png",
+   "tris": 2266,
+   "bytes": 121200,
+   "materials": {
+    "map": "textures/blackknight_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "cloth_dark",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cloth_dark"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  },
+  "blackknight_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Black Knight: pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "blackknight",
+     "grand"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "blackknight_pauldron_L",
+    "pauldron_R": "blackknight_pauldron_R",
+    "spaulder_L": "blackknight_spaulder_L",
+    "spaulder_R": "blackknight_spaulder_R",
+    "haute_L": "blackknight_haute_L",
+    "haute_R": "blackknight_haute_R",
+    "spk_L0": "blackknight_spk_L0",
+    "spk_L1": "blackknight_spk_L1",
+    "spk_L2": "blackknight_spk_L2",
+    "spk_R0": "blackknight_spk_R0",
+    "spk_R1": "blackknight_spk_R1",
+    "spk_R2": "blackknight_spk_R2"
+   },
+   "file": "garments/blackknight_pauldrons.glb",
+   "texture": "textures/blackknight_tex.png",
+   "tris": 1156,
+   "bytes": 74488,
+   "materials": {
+    "map": "textures/blackknight_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "cloth_dark",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cloth_dark"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  },
+  "blackknight_arms": {
+   "slot": "plate_arms",
+   "label": "Black Knight: arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "blackknight",
+     "grand"
+    ]
+   },
+   "segments": {
+    "rerebrace_L": "blackknight_rerebrace_L",
+    "rerebrace_R": "blackknight_rerebrace_R",
+    "vambrace_L": "blackknight_vambrace_L",
+    "vambrace_R": "blackknight_vambrace_R",
+    "couter_L": "blackknight_couter_L",
+    "couter_R": "blackknight_couter_R",
+    "gauntlet_L": "blackknight_gauntlet_L",
+    "gauntlet_R": "blackknight_gauntlet_R"
+   },
+   "file": "garments/blackknight_arms.glb",
+   "texture": "textures/blackknight_tex.png",
+   "tris": 1940,
+   "bytes": 102188,
+   "materials": {
+    "map": "textures/blackknight_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "cloth_dark",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cloth_dark"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  },
+  "blackknight_legs": {
+   "slot": "plate_legs",
+   "label": "Black Knight: legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "blackknight",
+     "grand"
+    ]
+   },
+   "segments": {
+    "cuisse_L": "blackknight_cuisse_L",
+    "cuisse_R": "blackknight_cuisse_R",
+    "poleyn_L": "blackknight_poleyn_L",
+    "poleyn_R": "blackknight_poleyn_R",
+    "greave_L": "blackknight_greave_L",
+    "greave_R": "blackknight_greave_R",
+    "sabaton_L": "blackknight_sabaton_L",
+    "sabaton_R": "blackknight_sabaton_R"
+   },
+   "file": "garments/blackknight_legs.glb",
+   "texture": "textures/blackknight_tex.png",
+   "tris": 1384,
+   "bytes": 78696,
+   "materials": {
+    "map": "textures/blackknight_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "mail_dark",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail_dark"
+     },
+     {
+      "id": "cloth_dark",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cloth_dark"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  },
+  "paladin_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Holy Paladin: undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ]
+   },
+   "segments": {
+    "u_torso": "paladin_u_torso",
+    "u_collar": "paladin_u_collar",
+    "u_shoulder_L": "paladin_u_shoulder_L",
+    "u_shoulder_R": "paladin_u_shoulder_R",
+    "u_uarm_L": "paladin_u_uarm_L",
+    "u_uarm_R": "paladin_u_uarm_R",
+    "u_farm_L": "paladin_u_farm_L",
+    "u_farm_R": "paladin_u_farm_R",
+    "u_thigh_L": "paladin_u_thigh_L",
+    "u_thigh_R": "paladin_u_thigh_R",
+    "u_shin_L": "paladin_u_shin_L",
+    "u_shin_R": "paladin_u_shin_R"
+   },
+   "file": "garments/paladin_under.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 1096,
+   "bytes": 75024,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "paladin_cuirass": {
+   "slot": "plate_torso",
+   "label": "Holy Paladin: cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ]
+   },
+   "segments": {
+    "cuirass": "paladin_cuirass",
+    "fauld": "paladin_fauld",
+    "gorget": "paladin_gorget",
+    "gorget_b": "paladin_gorget_b",
+    "tasset_L": "paladin_tasset_L",
+    "tasset_R": "paladin_tasset_R",
+    "tabard_f": "paladin_tabard_f",
+    "tabard_b": "paladin_tabard_b"
+   },
+   "file": "garments/paladin_cuirass.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 2140,
+   "bytes": 110740,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "paladin_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Holy Paladin: pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ]
+   },
+   "segments": {
+    "pauldron_L": "paladin_pauldron_L",
+    "pauldron_R": "paladin_pauldron_R",
+    "spaulder_L": "paladin_spaulder_L",
+    "spaulder_R": "paladin_spaulder_R",
+    "haute_L": "paladin_haute_L",
+    "haute_R": "paladin_haute_R"
+   },
+   "file": "garments/paladin_pauldrons.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 1368,
+   "bytes": 74196,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "paladin_arms": {
+   "slot": "plate_arms",
+   "label": "Holy Paladin: arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ]
+   },
+   "segments": {
+    "rerebrace_L": "paladin_rerebrace_L",
+    "rerebrace_R": "paladin_rerebrace_R",
+    "vambrace_L": "paladin_vambrace_L",
+    "vambrace_R": "paladin_vambrace_R",
+    "couter_L": "paladin_couter_L",
+    "couter_R": "paladin_couter_R",
+    "gauntlet_L": "paladin_gauntlet_L",
+    "gauntlet_R": "paladin_gauntlet_R"
+   },
+   "file": "garments/paladin_arms.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 1940,
+   "bytes": 102132,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "paladin_legs": {
+   "slot": "plate_legs",
+   "label": "Holy Paladin: legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ]
+   },
+   "segments": {
+    "cuisse_L": "paladin_cuisse_L",
+    "cuisse_R": "paladin_cuisse_R",
+    "poleyn_L": "paladin_poleyn_L",
+    "poleyn_R": "paladin_poleyn_R",
+    "greave_L": "paladin_greave_L",
+    "greave_R": "paladin_greave_R",
+    "sabaton_L": "paladin_sabaton_L",
+    "sabaton_R": "paladin_sabaton_R"
+   },
+   "file": "garments/paladin_legs.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 1632,
+   "bytes": 89352,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "paladin_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Holy Paladin: helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "paladin",
+     "grand"
+    ],
+    "visor": true
+   },
+   "segments": {
+    "crown0": "paladin_crown0",
+    "crown1": "paladin_crown1",
+    "crown2": "paladin_crown2",
+    "crown3": "paladin_crown3",
+    "crown4": "paladin_crown4",
+    "crown5": "paladin_crown5",
+    "crown6": "paladin_crown6",
+    "crown7": "paladin_crown7",
+    "crown8": "paladin_crown8",
+    "helm": "paladin_helm",
+    "nape": "paladin_nape",
+    "visor_down": "paladin_visor"
+   },
+   "file": "garments/paladin_helm.glb",
+   "texture": "textures/paladin_tex.png",
+   "tris": 1214,
+   "bytes": 76708,
+   "materials": {
+    "map": "textures/paladin_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "tabard_blue",
+      "label": "Tabard",
+      "pools": [
+       "cloth"
+      ],
+      "default": "tabard_blue"
+     },
+     {
+      "id": "linen",
+      "label": "Cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "linen"
+     }
+    ]
+   }
+  },
+  "samurai_under": {
+   "slot": "plate_under",
+   "layer": 2,
+   "label": "Samurai o-yoroi: undersuit",
+   "hides": [
+    "body:torso",
+    "body:pelvis",
+    "body:neck",
+    "body:upperarm_L",
+    "body:upperarm_R",
+    "body:forearm_L",
+    "body:forearm_R",
+    "body:thigh_L",
+    "body:thigh_R",
+    "body:shin_L",
+    "body:shin_R",
+    "slot:torso_inner",
+    "slot:torso_mid",
+    "slot:legs",
+    "slot:arm_l",
+    "slot:arm_r",
+    "slot:chest",
+    "slot:skirt",
+    "slot:neck_wrap",
+    "slot:outer",
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 2,
+    "minGapMm": 1.5,
+    "smoothD": 0,
+    "guardMm": 8,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "under",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "u_torso": "samurai_u_torso",
+    "u_collar": "samurai_u_collar",
+    "u_shoulder_L": "samurai_u_shoulder_L",
+    "u_shoulder_R": "samurai_u_shoulder_R",
+    "u_uarm_L": "samurai_u_uarm_L",
+    "u_uarm_R": "samurai_u_uarm_R",
+    "u_farm_L": "samurai_u_farm_L",
+    "u_farm_R": "samurai_u_farm_R",
+    "u_thigh_L": "samurai_u_thigh_L",
+    "u_thigh_R": "samurai_u_thigh_R",
+    "u_shin_L": "samurai_u_shin_L",
+    "u_shin_R": "samurai_u_shin_R"
+   },
+   "file": "garments/samurai_under.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 1096,
+   "bytes": 75024,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "samurai_cuirass": {
+   "slot": "plate_torso",
+   "label": "Samurai o-yoroi: cuirass",
+   "hides": [
+    "body:torso",
+    "body:pelvis"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "torso",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "cuirass": "samurai_cuirass",
+    "mune_f": "samurai_mune_f",
+    "mune_b": "samurai_mune_b",
+    "kusazuri_L": "samurai_kusazuri_L",
+    "kusazuri_R": "samurai_kusazuri_R"
+   },
+   "file": "garments/samurai_cuirass.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 2544,
+   "bytes": 121488,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "samurai_pauldrons": {
+   "slot": "plate_shoulders",
+   "layer": 2,
+   "label": "Samurai o-yoroi: pauldrons",
+   "hides": [],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "shoulders",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "sode_L": "samurai_sode_L",
+    "sode_R": "samurai_sode_R"
+   },
+   "file": "garments/samurai_pauldrons.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 1392,
+   "bytes": 67876,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "samurai_arms": {
+   "slot": "plate_arms",
+   "label": "Samurai o-yoroi: arms",
+   "hides": [
+    "body:hand_L",
+    "body:hand_R",
+    "slot:hand_l",
+    "slot:hand_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "arms",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "vambrace_L": "samurai_vambrace_L",
+    "vambrace_R": "samurai_vambrace_R",
+    "gauntlet_L": "samurai_gauntlet_L",
+    "gauntlet_R": "samurai_gauntlet_R"
+   },
+   "file": "garments/samurai_arms.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 960,
+   "bytes": 53308,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "samurai_legs": {
+   "slot": "plate_legs",
+   "label": "Samurai o-yoroi: legs",
+   "hides": [
+    "body:foot_L",
+    "body:foot_R",
+    "slot:feet",
+    "slot:shin_l",
+    "slot:shin_r"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 60,
+    "minGapMm": 3,
+    "smoothD": 40,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "legs",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "poleyn_L": "samurai_poleyn_L",
+    "poleyn_R": "samurai_poleyn_R",
+    "greave_L": "samurai_greave_L",
+    "greave_R": "samurai_greave_R",
+    "sabaton_L": "samurai_sabaton_L",
+    "sabaton_R": "samurai_sabaton_R"
+   },
+   "file": "garments/samurai_legs.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 1040,
+   "bytes": 60628,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "samurai_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Samurai o-yoroi: helm",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "samurai",
+     "grand"
+    ]
+   },
+   "segments": {
+    "helm": "samurai_helm",
+    "shikoro": "samurai_shikoro",
+    "fuki_L": "samurai_fuki_L",
+    "fuki_R": "samurai_fuki_R",
+    "crest_L": "samurai_crest_L",
+    "crest_R": "samurai_crest_R",
+    "menpo": "samurai_menpo"
+   },
+   "file": "garments/samurai_helm.glb",
+   "texture": "textures/samurai_tex.png",
+   "tris": 1312,
+   "bytes": 72268,
+   "materials": {
+    "map": "textures/samurai_mat.png",
+    "slots": [
+     {
+      "id": "quilt_navy",
+      "label": "Padding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "quilt_navy"
+     },
+     {
+      "id": "lacquer_black",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_black"
+     },
+     {
+      "id": "odoshi",
+      "label": "Lacing",
+      "pools": [
+       "cloth",
+       "lacquer",
+       "fiber"
+      ],
+      "default": "odoshi"
+     },
+     {
+      "id": "lacquer_red",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_red"
+     },
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     }
+    ]
+   }
+  },
+  "scrap_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Scrap plate (homemade): Long-tail sallet",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "scrap"
+    ],
+    "face": "closed",
+    "visor": false
+   },
+   "segments": {
+    "helm": "scrap_alt_helm"
+   },
+   "file": "garments/scrap_helm_alt.glb",
+   "texture": "textures/scrap_helm_alt_tex.png",
+   "tris": 804,
+   "bytes": 53152,
+   "materials": {
+    "map": "textures/scrap_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "iron",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "iron"
+     },
+     {
+      "id": "rustpatch",
+      "label": "Patches",
+      "pools": [
+       "metal"
+      ],
+      "default": "rustpatch"
+     },
+     {
+      "id": "ironcool",
+      "label": "Patches",
+      "pools": [
+       "metal"
+      ],
+      "default": "ironcool"
+     }
+    ]
+   }
+  },
+  "munition_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Munition plate: T-slit barbute",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "munition"
+    ],
+    "face": "closed",
+    "visor": false
+   },
+   "segments": {
+    "helm": "munition_alt_helm"
+   },
+   "file": "garments/munition_helm_alt.glb",
+   "texture": "textures/munition_helm_alt_tex.png",
+   "tris": 780,
+   "bytes": 51416,
+   "materials": {
+    "map": "textures/munition_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "steel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "steel"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     }
+    ]
+   }
+  },
+  "knight_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Knightly harness: Visor sallet + aventail",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "knight"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "knight_alt_helm",
+    "visor_down": "knight_alt_visor_down",
+    "visor_up": "knight_alt_visor_up"
+   },
+   "file": "garments/knight_helm_alt.glb",
+   "texture": "textures/knight_helm_alt_tex.png",
+   "tris": 1088,
+   "bytes": 90748,
+   "materials": {
+    "map": "textures/knight_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "mail",
+      "label": "Mail",
+      "pools": [
+       "mail",
+       "metal"
+      ],
+      "default": "mail"
+     },
+     {
+      "id": "brass",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "brass"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     }
+    ]
+   }
+  },
+  "noble_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Noble harness: Ornate armet",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "noble"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "noble_alt_helm",
+    "visor_down": "noble_alt_visor_down",
+    "visor_up": "noble_alt_visor_up"
+   },
+   "file": "garments/noble_helm_alt.glb",
+   "texture": "textures/noble_helm_alt_tex.png",
+   "tris": 1638,
+   "bytes": 155912,
+   "materials": {
+    "map": "textures/noble_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "polished",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "polished"
+     }
+    ]
+   }
+  },
+  "paladin_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Holy Paladin: Cross great helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "paladin"
+    ],
+    "face": "closed",
+    "visor": false
+   },
+   "segments": {
+    "helm": "paladin_alt_helm"
+   },
+   "file": "garments/paladin_helm_alt.glb",
+   "texture": "textures/paladin_helm_alt_tex.png",
+   "tris": 1124,
+   "bytes": 75088,
+   "materials": {
+    "map": "textures/paladin_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "whitesteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "whitesteel"
+     }
+    ]
+   }
+  },
+  "samurai_helm_alt": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Samurai: Menpo kabuto",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "samurai"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "samurai_alt_helm",
+    "visor_down": "samurai_alt_visor_down"
+   },
+   "file": "garments/samurai_helm_alt.glb",
+   "texture": "textures/samurai_helm_alt_tex.png",
+   "tris": 1618,
+   "bytes": 115476,
+   "materials": {
+    "map": "textures/samurai_helm_alt_mat.png",
+    "slots": [
+     {
+      "id": "lacquer_blue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_blue"
+     },
+     {
+      "id": "gold",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "gold"
+     },
+     {
+      "id": "lacquer_pink",
+      "label": "Faceplate",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "lacquer_pink"
+     },
+     {
+      "id": "paleblue",
+      "label": "Lacquer",
+      "pools": [
+       "lacquer",
+       "metal"
+      ],
+      "default": "paleblue"
+     }
+    ]
+   }
+  },
+  "blackknight_helm": {
+   "slot": "plate_head",
+   "layer": 2,
+   "label": "Black Knight: Horned helm",
+   "hides": [
+    "body:covered"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 4,
+    "minGapMm": 2,
+    "frameSmooth": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/armor"
+    ],
+    "slot": "head",
+    "style": [
+     "plate",
+     "blackknight"
+    ],
+    "face": "closed",
+    "visor": true
+   },
+   "segments": {
+    "helm": "blackknight_helm",
+    "visor_down": "blackknight_visor_down",
+    "visor_up": "blackknight_visor_up"
+   },
+   "file": "garments/blackknight_helm.glb",
+   "texture": "textures/blackknight_helm_tex.png",
+   "tris": 1092,
+   "bytes": 107392,
+   "materials": {
+    "map": "textures/blackknight_helm_mat.png",
+    "slots": [
+     {
+      "id": "blacksteel",
+      "label": "Plate",
+      "pools": [
+       "metal"
+      ],
+      "default": "blacksteel"
+     },
+     {
+      "id": "crimson",
+      "label": "Trim",
+      "pools": [
+       "metal",
+       "gem"
+      ],
+      "default": "crimson"
+     }
+    ]
+   }
+  }
+ },
+ "ramps_note": "materials: per-garment slots point at cf-materials/1 ramps (the Forge material library); <tex>_mat.png R = slot*16, G = step*60",
+ "slotsNote": "2.7.0 slot metadata: group (head | torso | arms_hands | legs_feet | back_carried), order (inside the group), layerOrder (dress order, low = skin), paired, anchor (cf-humanoid-29 bone(s) to highlight). Builtin slots used here (belt, apron, ...) take their metadata from the runtime (CF.listSlots)."
+}

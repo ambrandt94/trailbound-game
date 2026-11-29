@@ -107,6 +107,8 @@ function demoStubPlugin(flavor: Flavor): Plugin {
     [normPath(join(root, 'src/ui/dojo-panel.tsx')), join(root, 'src/ui/dojo-panel-stub.tsx')],
     [normPath(join(root, 'src/ui/worldgen.tsx')), join(root, 'src/ui/worldgen-stub.tsx')],
     [normPath(join(root, 'src/ui/dev-settings.tsx')), join(root, 'src/ui/dev-settings-stub.tsx')],
+    [normPath(join(root, 'src/ui/role-outfits.tsx')), join(root, 'src/ui/role-outfits-stub.tsx')],
+    [normPath(join(root, 'src/ui/role-presets.ts')), join(root, 'src/ui/role-presets-stub.ts')],
   ]);
   return {
     name: 'trailbound-demo-stubs',

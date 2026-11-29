@@ -24,6 +24,15 @@ export class AvatarPreview {
   private lastY = 0;
   private disposed = false;
   private framed = false;
+  private readonly markerGeo = new THREE.SphereGeometry(0.042, 12, 8);
+  private readonly markerMat = new THREE.MeshBasicMaterial({
+    color: 0xd4652f,
+    transparent: true,
+    opacity: 0.92,
+    depthTest: false,
+    toneMapped: false,
+  });
+  private markers: THREE.Mesh[] = [];
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(SKY);
@@ -106,6 +115,40 @@ export class AvatarPreview {
     this.target.set(0, top - 0.08, 0);
   }
 
+  /** Orange markers on the bones of the selected slot or region. */
+  showAnchors(bones: readonly THREE.Object3D[]): void {
+    this.clearAnchors();
+    for (const bone of bones) {
+      const marker = new THREE.Mesh(this.markerGeo, this.markerMat);
+      marker.name = 'tb-anchor';
+      marker.renderOrder = 20;
+      marker.frustumCulled = false;
+      bone.add(marker);
+      this.markers.push(marker);
+    }
+  }
+
+  /** Frame the camera on those bones without changing the orbit yaw. */
+  frameAnchors(bones: readonly THREE.Object3D[]): void {
+    if (bones.length === 0) return;
+    const box = new THREE.Box3();
+    const point = new THREE.Vector3();
+    for (const bone of bones) {
+      bone.updateWorldMatrix(true, false);
+      bone.getWorldPosition(point);
+      if (Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z)) {
+        box.expandByPoint(point);
+      }
+    }
+    if (box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const span = Math.max(size.x, size.y, size.z, 0.28);
+    this.target.copy(center);
+    this.distance = clamp(span * 4.4, 0.9, 3.8);
+    this.pitch = clamp(0.14 + span * 0.08, 0.08, 0.42);
+  }
+
   /** Full, upper, or lower view from the live mesh bounds. Does not change a recipe. */
   frameFocus(part: 'full' | 'upper' | 'lower'): void {
     const box = this.bodyBox();
@@ -160,6 +203,9 @@ export class AvatarPreview {
     this.canvas.removeEventListener('pointermove', this.onMove);
     this.canvas.removeEventListener('wheel', this.onWheel);
     window.removeEventListener('pointerup', this.onUp);
+    this.clearAnchors();
+    this.markerGeo.dispose();
+    this.markerMat.dispose();
     this.releaseBody();
     this.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -169,6 +215,11 @@ export class AvatarPreview {
       else material.dispose();
     });
     this.renderer.dispose();
+  }
+
+  private clearAnchors(): void {
+    for (const marker of this.markers) marker.removeFromParent();
+    this.markers = [];
   }
 
   private headHeight(): number {

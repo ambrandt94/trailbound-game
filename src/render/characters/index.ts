@@ -1,13 +1,16 @@
 /**
  * Character Forge is reached through `forge.ts`. `backends/v2.ts` loads
- * runtime 2.6.0. There is no v1 runtime. `?cf=0` skips it and the town uses
+ * runtime 2.7.0. There is no v1 runtime. `?cf=0` skips it and the town uses
  * the block rig in `pawns.ts` until a forge body is adopted.
  */
 export {
   adoptPlayerBody,
   aimForgeSun,
+  applyOutfit,
   buildAvatar,
   characterEngine,
+  colorCatalog,
+  ensureDevKits,
   forgeBuildError,
   forgeCatalog,
   forgeEditCatalog,
@@ -24,20 +27,28 @@ export {
   initForge,
   preloadForge,
   optionsFor,
+  outfitPresets,
   packsForRecipe,
+  paintRecipe,
   placeholderAvatar,
   recipeForAvatar,
+  readItemColor,
   recipeFromStored,
   recipeHashOf,
   tickPlayerBody,
   validateGameProfile,
+  wardrobeListing,
   type AvatarBody,
   type CharacterRecipe,
+  type ColorCatalog,
   type EditIssue,
   type EditOptions,
   type EditPatch,
   type EditReport,
   type EditSnapshot,
+  type ItemColorState,
+  type ItemPaint,
+  type OutfitPresetRow,
   type ForgeCatalog,
   type ForgeRaceMetrics,
   type ForgeStatus,

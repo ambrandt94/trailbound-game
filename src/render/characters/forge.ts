@@ -167,6 +167,72 @@ export interface WornPiece {
   states?: Record<string, string>;
 }
 
+export interface WardrobeGarmentRef {
+  id: string;
+  label: string;
+}
+
+export interface WardrobeSlotRow {
+  id: string;
+  label: string;
+  group: string;
+  groupLabel: string;
+  order: number;
+  paired: boolean;
+  pairWith: string | null;
+  garments: WardrobeGarmentRef[];
+}
+
+export interface WardrobeGroupRow {
+  id: string;
+  label: string;
+  order: number;
+}
+
+export interface DyeSwatchRow {
+  id: string;
+  label: string;
+  swatch: string;
+}
+
+export interface MaterialGroupRow {
+  id: string;
+  label: string;
+  order: number;
+}
+
+export interface MaterialRampRow {
+  id: string;
+  label: string;
+  group: string;
+  swatch: string;
+}
+
+export interface ColorCatalog {
+  presets: DyeSwatchRow[];
+  groups: MaterialGroupRow[];
+  ramps: MaterialRampRow[];
+}
+
+export interface ItemColorState {
+  linked: boolean;
+  pairWith: string | null;
+  kind: 'default' | 'preset' | 'ramp' | 'rgb';
+  preset: string;
+  ramp: string;
+  rgb: string;
+  swatch: string;
+}
+
+export interface OutfitPresetRow {
+  id: string;
+  label: string;
+  available: boolean;
+}
+
+/** A main-channel colour. `null` restores the garment's authored colours. */
+export type ItemPaint = { preset: string } | { ramp: string } | { rgb: string } | null;
+
 export interface EditSnapshot {
   race: string;
   gender: 'm' | 'f';
@@ -240,6 +306,17 @@ export interface AvatarBody {
   clipNames(): readonly string[];
   /** Attachment point. Null on the placeholder pawn and on runtimes without sockets. */
   socket(name: AvatarSocket): THREE.Object3D | null;
+  /** Bones for a wardrobe slot or region. Empty on the placeholder pawn. */
+  anchor(id: string): THREE.Object3D[];
+  /**
+   * Live colour. About a millisecond, and it does not refit the garment.
+   * Null when this body cannot paint (the placeholder, or a colour the runtime refused).
+   */
+  paintItem(
+    slot: string,
+    spec: ItemPaint,
+    options?: { split?: boolean },
+  ): Promise<CharacterRecipe | null>;
   update(dt: number): void;
   dispose(): void;
 }
@@ -473,6 +550,51 @@ export function editRecipe(recipe: CharacterRecipe, patch: EditPatch): Character
   );
 }
 
+export function wardrobeListing(
+  race: string,
+): { groups: WardrobeGroupRow[]; slots: WardrobeSlotRow[] } | null {
+  if (!backend || !status.ok) return null;
+  return backend.wardrobeListing(race);
+}
+
+export function colorCatalog(): ColorCatalog | null {
+  if (!backend || !status.ok) return null;
+  return backend.colorCatalog();
+}
+
+export function readItemColor(recipe: CharacterRecipe, slot: string): ItemColorState | null {
+  if (!backend || !status.ok) return null;
+  return backend.itemColor(recipe.engine, slot);
+}
+
+export function paintRecipe(
+  recipe: CharacterRecipe,
+  slot: string,
+  spec: ItemPaint,
+  options?: { split?: boolean },
+): CharacterRecipe {
+  if (!backend || !status.ok) throw new Error('forge is not ready');
+  const painted = backend.paintItem(recipe.engine, slot, spec, options);
+  return wrapRecipe(painted.recipe as EngineRecipe, recipe.seed, recipe.generatorVersion);
+}
+
+export function outfitPresets(): OutfitPresetRow[] {
+  if (!backend || !status.ok) return [];
+  return backend.outfitPresets();
+}
+
+export function applyOutfit(recipe: CharacterRecipe, id: string): CharacterRecipe {
+  if (!backend || !status.ok) throw new Error('forge is not ready');
+  const applied = backend.applyOutfitPreset(recipe.engine, id);
+  if (applied.errors.length > 0) throw new Error(applied.errors.join(' '));
+  return wrapRecipe(applied.recipe as EngineRecipe, recipe.seed, recipe.generatorVersion);
+}
+
+export async function ensureDevKits(): Promise<void> {
+  if (!IS_DEV || !backend || !status.ok) return;
+  await backend.ensureDevKits();
+}
+
 export function recipeHashOf(recipe: CharacterRecipe): string {
   if (!backend || !status.ok) return `ph:${recipe.seed >>> 0}`;
   return backend.recipeHash(recipe.engine);
@@ -549,6 +671,12 @@ export function placeholderAvatar(seed: number): AvatarBody {
     },
     socket() {
       return null;
+    },
+    anchor() {
+      return [];
+    },
+    paintItem() {
+      return Promise.resolve(null);
     },
     update(dt) {
       if (state.disposed) return;
@@ -780,6 +908,19 @@ function wrapForge(built: BuiltCharacter, hash: string): AvatarBody {
     },
     socket(name) {
       return built.socket?.(name) ?? null;
+    },
+    anchor(id) {
+      return built.anchor?.(id) ?? [];
+    },
+    async paintItem(slot, spec, options) {
+      if (!built.paintItem) return null;
+      try {
+        const engine = await built.paintItem(slot, spec, options);
+        if (!engine || typeof engine !== 'object') return null;
+        return wrapRecipe(engine as EngineRecipe, 0, 1);
+      } catch {
+        return null;
+      }
     },
     update(dt) {
       if (!state.disposed) built.mixer.update(dt);

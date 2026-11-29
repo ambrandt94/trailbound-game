@@ -1,6 +1,6 @@
 # Creature packs
 
-Character Forge runtime `public/vendor/character-forge/` is the character-recipe bundle. The game loads 2.6.0 (`current-v2.json` and `current.json`). That runtime has no creature loader.
+Character Forge runtime `public/vendor/character-forge/` is the character-recipe bundle. The game loads 2.7.0 (`current-v2.json` and `current.json`). That runtime has no creature loader.
 
 Approved creature packs live here, one immutable directory per version:
 

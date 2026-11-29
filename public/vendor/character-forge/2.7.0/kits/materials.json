@@ -1,0 +1,1495 @@
+{
+ "format": "cf-materials/1",
+ "note": "Trailbound material pools for Character Forge garments. Every ramp is 5 steps (0 shadow .. 4 highlight). A garment texture is painted from (material slot, step); its _mat.png stores slot*16 in R and step*60 in G, so any slot can be re-pointed at any ramp here at runtime. Model Forge 11-step pools are sampled at steps 1,3,5,8,10.",
+ "pools": {
+  "cloth": {
+   "label": "Cloth",
+   "options": [
+    {
+     "id": "canvas_cream",
+     "label": "canvas cream",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "canvas_dye_red",
+     "label": "canvas dye red",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "canvas_dye_blue",
+     "label": "canvas dye blue",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "canvas_sun_bleached",
+     "label": "canvas sun bleached",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "dye_mustard",
+     "label": "dye mustard",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "dye_cream_white",
+     "label": "dye cream white",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "dye_red_muted",
+     "label": "dye red muted",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "dye_blue_muted",
+     "label": "dye blue muted",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "dye_navy",
+     "label": "dye navy",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "wanderers_tweed",
+     "label": "wanderers tweed",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "cloth",
+     "label": "cloth",
+     "src": "plate kit"
+    },
+    {
+     "id": "cloth_dark",
+     "label": "cloth dark",
+     "src": "plate kit"
+    },
+    {
+     "id": "linen",
+     "label": "linen",
+     "src": "plate kit"
+    },
+    {
+     "id": "tabard_blue",
+     "label": "tabard blue",
+     "src": "plate kit"
+    },
+    {
+     "id": "quilt_navy",
+     "label": "quilt navy",
+     "src": "plate kit"
+    },
+    {
+     "id": "quilt_brown",
+     "label": "quilt brown",
+     "src": "plate kit"
+    },
+    {
+     "id": "cf_linen",
+     "label": "cf linen",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_oilskin",
+     "label": "cf oilskin",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_oilskin_dark",
+     "label": "cf oilskin dark",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_dye_indigo",
+     "label": "cf dye indigo",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_dye_madder",
+     "label": "cf dye madder",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_dye_olive",
+     "label": "cf dye olive",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_dye_charcoal",
+     "label": "cf dye charcoal",
+     "src": "new (CF-11)",
+     "new": true
+    }
+   ]
+  },
+  "hide": {
+   "label": "Hide (leather)",
+   "options": [
+    {
+     "id": "leather_tan",
+     "label": "leather tan",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "leather_dark",
+     "label": "leather dark",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "leather",
+     "label": "plate leather",
+     "src": "plate kit"
+    },
+    {
+     "id": "mf_smooth_tan",
+     "label": "hide smooth tan",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_smooth_dark_brown",
+     "label": "hide smooth dark brown",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_smooth_black",
+     "label": "hide smooth black",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_smooth_white",
+     "label": "hide smooth white",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_smooth_red",
+     "label": "hide smooth red",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_reptile_red",
+     "label": "hide reptile red",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_reptile_black",
+     "label": "hide reptile black",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_reptile_green",
+     "label": "hide reptile green",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_reptile_dark_blue",
+     "label": "hide reptile dark blue",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "mf_pinkleather",
+     "label": "hide pinkleather",
+     "src": "Model Forge hide pool"
+    },
+    {
+     "id": "cf_leather_tan",
+     "label": "cf leather tan",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_leather_brown",
+     "label": "cf leather brown",
+     "src": "new (CF-11)",
+     "new": true
+    }
+   ]
+  },
+  "metal": {
+   "label": "Metal",
+   "options": [
+    {
+     "id": "metal_iron",
+     "label": "metal iron",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "metal_brass",
+     "label": "metal brass",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "steel",
+     "label": "steel",
+     "src": "plate kit"
+    },
+    {
+     "id": "polished",
+     "label": "polished",
+     "src": "plate kit"
+    },
+    {
+     "id": "blued",
+     "label": "blued",
+     "src": "plate kit"
+    },
+    {
+     "id": "gold",
+     "label": "gold",
+     "src": "plate kit"
+    },
+    {
+     "id": "brass",
+     "label": "brass",
+     "src": "plate kit"
+    },
+    {
+     "id": "iron",
+     "label": "iron",
+     "src": "plate kit"
+    },
+    {
+     "id": "rust",
+     "label": "rust",
+     "src": "plate kit"
+    },
+    {
+     "id": "copper",
+     "label": "copper",
+     "src": "plate kit"
+    },
+    {
+     "id": "blacksteel",
+     "label": "blacksteel",
+     "src": "plate kit"
+    },
+    {
+     "id": "whitesteel",
+     "label": "whitesteel",
+     "src": "plate kit"
+    },
+    {
+     "id": "crimson",
+     "label": "crimson",
+     "src": "plate kit"
+    },
+    {
+     "id": "ironcool",
+     "label": "ironcool",
+     "src": "plate kit"
+    },
+    {
+     "id": "rustpatch",
+     "label": "rustpatch",
+     "src": "plate kit"
+    },
+    {
+     "id": "mf_red",
+     "label": "metal red",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_silver",
+     "label": "metal silver",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_darkgrey",
+     "label": "metal darkgrey",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_aqua",
+     "label": "metal aqua",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_copper",
+     "label": "metal copper",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_gold",
+     "label": "metal gold",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_patina_bronze",
+     "label": "metal patina bronze",
+     "src": "Model Forge metal pool"
+    },
+    {
+     "id": "mf_violet_steel",
+     "label": "metal violet steel",
+     "src": "Model Forge metal pool"
+    }
+   ]
+  },
+  "mail": {
+   "label": "Mail",
+   "options": [
+    {
+     "id": "mail",
+     "label": "mail",
+     "src": "plate kit"
+    },
+    {
+     "id": "mail_dark",
+     "label": "mail dark",
+     "src": "plate kit"
+    }
+   ]
+  },
+  "fur": {
+   "label": "Fur / wool",
+   "options": [
+    {
+     "id": "coat_deer",
+     "label": "coat deer",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "coat_wolf_grey",
+     "label": "coat wolf grey",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "bone_antler",
+     "label": "bone antler",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "cf_wool_natural",
+     "label": "cf wool natural",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_felt_grey",
+     "label": "cf felt grey",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_felt_brown",
+     "label": "cf felt brown",
+     "src": "new (CF-11)",
+     "new": true
+    },
+    {
+     "id": "cf_felt_black",
+     "label": "cf felt black",
+     "src": "new (CF-11)",
+     "new": true
+    }
+   ]
+  },
+  "fiber": {
+   "label": "Fiber / rope",
+   "options": [
+    {
+     "id": "rope",
+     "label": "rope",
+     "src": "colour library (Forge)"
+    },
+    {
+     "id": "rope_plate",
+     "label": "plate rope",
+     "src": "plate kit"
+    },
+    {
+     "id": "mf_hemp_twine",
+     "label": "hemp twine",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_linen_cord",
+     "label": "linen cord",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_chestnut_horsehair",
+     "label": "chestnut horsehair",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_black_horsehair",
+     "label": "black horsehair",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_silk",
+     "label": "silk",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_sinew",
+     "label": "sinew",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_red_thread",
+     "label": "red thread",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_blue_silk",
+     "label": "blue silk",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "mf_green_twine",
+     "label": "green twine",
+     "src": "Model Forge fiber pool"
+    },
+    {
+     "id": "cf_straw",
+     "label": "cf straw",
+     "src": "new (CF-11)",
+     "new": true
+    }
+   ]
+  },
+  "wood": {
+   "label": "Wood",
+   "options": [
+    {
+     "id": "mf_oak",
+     "label": "wood oak",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_palm",
+     "label": "wood palm",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_redwood",
+     "label": "wood redwood",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_swamp",
+     "label": "wood swamp",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_birch",
+     "label": "wood birch",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_ebony",
+     "label": "wood ebony",
+     "src": "Model Forge wood pool"
+    },
+    {
+     "id": "mf_cherry",
+     "label": "wood cherry",
+     "src": "Model Forge wood pool"
+    }
+   ]
+  },
+  "bone": {
+   "label": "Bone / horn",
+   "options": [
+    {
+     "id": "mf_bleached_bone",
+     "label": "bleached bone",
+     "src": "Model Forge bone pool"
+    },
+    {
+     "id": "mf_aged_bone",
+     "label": "aged bone",
+     "src": "Model Forge bone pool"
+    },
+    {
+     "id": "mf_mother_of_pearl",
+     "label": "mother of pearl",
+     "src": "Model Forge bone pool"
+    },
+    {
+     "id": "mf_conch_shell",
+     "label": "conch shell",
+     "src": "Model Forge bone pool"
+    }
+   ]
+  },
+  "lacquer": {
+   "label": "Lacquer",
+   "options": [
+    {
+     "id": "lacquer_red",
+     "label": "lacquer red",
+     "src": "plate kit"
+    },
+    {
+     "id": "lacquer_black",
+     "label": "lacquer black",
+     "src": "plate kit"
+    },
+    {
+     "id": "lacquer_blue",
+     "label": "lacquer blue",
+     "src": "plate kit"
+    },
+    {
+     "id": "lacquer_pink",
+     "label": "lacquer pink",
+     "src": "plate kit"
+    },
+    {
+     "id": "odoshi",
+     "label": "odoshi",
+     "src": "plate kit"
+    },
+    {
+     "id": "paleblue",
+     "label": "paleblue",
+     "src": "plate kit"
+    }
+   ]
+  },
+  "gem": {
+   "label": "Gem",
+   "options": [
+    {
+     "id": "mf_ruby",
+     "label": "ruby",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_sapphire",
+     "label": "sapphire",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_emerald",
+     "label": "emerald",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_amethyst",
+     "label": "amethyst",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_topaz",
+     "label": "topaz",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_diamond",
+     "label": "diamond",
+     "src": "Model Forge gem pool"
+    },
+    {
+     "id": "mf_onyx",
+     "label": "onyx",
+     "src": "Model Forge gem pool"
+    }
+   ]
+  },
+  "fixed": {
+   "label": "Fixed",
+   "options": [
+    {
+     "id": "shadow",
+     "label": "shadow (not swappable)",
+     "src": "plate kit"
+    },
+    {
+     "id": "glow_red",
+     "label": "glow (not swappable)",
+     "src": "plate kit"
+    },
+    {
+     "id": "quilt_brown_fx",
+     "label": "quilt brown fx",
+     "src": "plate kit"
+    }
+   ]
+  }
+ },
+ "ramps": {
+  "canvas_cream": [
+   "8A6A5A",
+   "B9937A",
+   "DDBA92",
+   "F1D7AE",
+   "FFF1D2"
+  ],
+  "canvas_dye_red": [
+   "5A1238",
+   "9C1C40",
+   "CF2F45",
+   "EC5F55",
+   "FB9C7A"
+  ],
+  "canvas_dye_blue": [
+   "1A2B5C",
+   "284A92",
+   "3A6CC2",
+   "6A9AE0",
+   "A8D0F2"
+  ],
+  "canvas_sun_bleached": [
+   "857C94",
+   "B0A8AE",
+   "D6CEC2",
+   "EEE8DA",
+   "FFFCF0"
+  ],
+  "dye_mustard": [
+   "5E3022",
+   "945F2C",
+   "C8923C",
+   "E6B645",
+   "F8DE86"
+  ],
+  "dye_cream_white": [
+   "6E5458",
+   "9C8070",
+   "C2A88A",
+   "DCC6A2",
+   "F2E6C8"
+  ],
+  "dye_red_muted": [
+   "4B2739",
+   "844553",
+   "BA6167",
+   "DD7F73",
+   "EEAD91"
+  ],
+  "dye_blue_muted": [
+   "2B3153",
+   "445283",
+   "5A75AD",
+   "799CCD",
+   "ABC6E3"
+  ],
+  "dye_navy": [
+   "141A36",
+   "1E2A52",
+   "2C3E72",
+   "425A94",
+   "6A84B8"
+  ],
+  "wanderers_tweed": [
+   "362118",
+   "645036",
+   "927E5C",
+   "B6A888"
+  ],
+  "cloth": [
+   "4A0E1C",
+   "7E1A2A",
+   "B42C34",
+   "E05040",
+   "F88A62"
+  ],
+  "cloth_dark": [
+   "0C0408",
+   "220A12",
+   "3E121E",
+   "64202C",
+   "9A3A44"
+  ],
+  "linen": [
+   "6C6A78",
+   "A4A2B0",
+   "D4D4DE",
+   "F2F2F8",
+   "FFFFFF"
+  ],
+  "tabard_blue": [
+   "0A1648",
+   "16288A",
+   "2446C8",
+   "4C78F0",
+   "9CC0FF"
+  ],
+  "quilt_navy": [
+   "161A30",
+   "262E52",
+   "3C4878",
+   "5A6AA0",
+   "8C9CCC"
+  ],
+  "quilt_brown": [
+   "2E1A0E",
+   "4C2E18",
+   "704826",
+   "986838",
+   "C49458"
+  ],
+  "leather_tan": [
+   "4A2328",
+   "7A3A26",
+   "A8592F",
+   "CC8248",
+   "E8B677"
+  ],
+  "leather_dark": [
+   "24141E",
+   "3E2120",
+   "5E3322",
+   "844C2E",
+   "A87048"
+  ],
+  "leather": [
+   "36200F",
+   "5C361C",
+   "8A542C",
+   "B67C44",
+   "DCA868"
+  ],
+  "mf_smooth_tan": [
+   "472624",
+   "8A5334",
+   "C4884E",
+   "F5D596",
+   "FFF6D6"
+  ],
+  "mf_smooth_dark_brown": [
+   "21121A",
+   "442422",
+   "6A3E2C",
+   "AA7549",
+   "D8AA74"
+  ],
+  "mf_smooth_black": [
+   "0E0C16",
+   "1B1928",
+   "2C2A3E",
+   "565471",
+   "8C8AAA"
+  ],
+  "mf_smooth_white": [
+   "655D7E",
+   "A29BB5",
+   "D0CCDA",
+   "F5F2EE",
+   "FFFFFA"
+  ],
+  "mf_smooth_red": [
+   "37091C",
+   "701424",
+   "AA242A",
+   "E6684C",
+   "FFAE86"
+  ],
+  "mf_reptile_red": [
+   "420720",
+   "891228",
+   "C82A2E",
+   "FA895A",
+   "FFDAAC"
+  ],
+  "mf_reptile_black": [
+   "0C0D1A",
+   "191D32",
+   "2A324C",
+   "576A86",
+   "9AB0C6"
+  ],
+  "mf_reptile_green": [
+   "0C2622",
+   "1B502C",
+   "3A8032",
+   "91C24E",
+   "DAEC92"
+  ],
+  "mf_reptile_dark_blue": [
+   "0B0F32",
+   "14225C",
+   "223C8A",
+   "5984CB",
+   "A6CAF0"
+  ],
+  "mf_pinkleather": [
+   "7C4465",
+   "C17C98",
+   "EAAABE",
+   "FDDBE2",
+   "FFF4F4"
+  ],
+  "metal_iron": [
+   "231F2E",
+   "3B3B4C",
+   "5C6070",
+   "868C96",
+   "B8BAB6"
+  ],
+  "metal_brass": [
+   "5A3420",
+   "8E5C22",
+   "BC8A2C",
+   "DEB44A",
+   "F5DE8A"
+  ],
+  "steel": [
+   "262C48",
+   "43507A",
+   "6C80AA",
+   "A3B6D8",
+   "E4EEFA"
+  ],
+  "polished": [
+   "2C3766",
+   "4F68A4",
+   "87A2D6",
+   "C4D6F4",
+   "FAFCFF"
+  ],
+  "blued": [
+   "191C4A",
+   "2B3A8C",
+   "4562C2",
+   "7394E6",
+   "B3CBFA"
+  ],
+  "gold": [
+   "6A3008",
+   "A85E14",
+   "E0A020",
+   "F8D458",
+   "FFF4B0"
+  ],
+  "brass": [
+   "5A3410",
+   "946018",
+   "CC9630",
+   "EEC858",
+   "FFF0A0"
+  ],
+  "iron": [
+   "34343E",
+   "55545F",
+   "7E7C88",
+   "AAA7B2",
+   "D6D3DA"
+  ],
+  "rust": [
+   "4A1E0E",
+   "7E3412",
+   "B4561C",
+   "DE8834",
+   "F6BC62"
+  ],
+  "copper": [
+   "4A2418",
+   "8A4228",
+   "C46A38",
+   "E89A58",
+   "F8CC8C"
+  ],
+  "blacksteel": [
+   "0C0A14",
+   "1E1A30",
+   "383052",
+   "64588C",
+   "B0A2E2"
+  ],
+  "whitesteel": [
+   "3C4664",
+   "6C7CA2",
+   "A6B6D4",
+   "DCE6F6",
+   "FFFFFF"
+  ],
+  "crimson": [
+   "2A0408",
+   "5C0C16",
+   "9C1A2A",
+   "DA3A46",
+   "FF8E8A"
+  ],
+  "ironcool": [
+   "1C2026",
+   "3A424C",
+   "64707E",
+   "9AA8B6",
+   "DCE6EE"
+  ],
+  "rustpatch": [
+   "2A140A",
+   "5A2C12",
+   "8E4A1E",
+   "C47432",
+   "EAA860"
+  ],
+  "mf_red": [
+   "440E1B",
+   "801B21",
+   "B9342E",
+   "F48C6E",
+   "FFE2CE"
+  ],
+  "mf_silver": [
+   "323440",
+   "5F6472",
+   "949AA7",
+   "DEE2E8",
+   "FFFFFA"
+  ],
+  "mf_darkgrey": [
+   "15161D",
+   "292C35",
+   "434853",
+   "7C828E",
+   "BEC4CE"
+  ],
+  "mf_aqua": [
+   "083448",
+   "0F667B",
+   "28A0AF",
+   "96F0EC",
+   "FFFFFF"
+  ],
+  "mf_copper": [
+   "441B17",
+   "7E3920",
+   "B45D30",
+   "EEA468",
+   "FFE2B8"
+  ],
+  "mf_gold": [
+   "64390A",
+   "B1760F",
+   "E8B323",
+   "FFF08C",
+   "FFFFE6"
+  ],
+  "mf_patina_bronze": [
+   "1A4240",
+   "4A5E44",
+   "8A6C39",
+   "D2A462",
+   "FADEAA"
+  ],
+  "mf_violet_steel": [
+   "241448",
+   "4A2F87",
+   "7657C3",
+   "C4AAFA",
+   "FAF0FF"
+  ],
+  "mail": [
+   "1E2230",
+   "3A4158",
+   "646E8C",
+   "9AA6C4",
+   "D4DCF0"
+  ],
+  "mail_dark": [
+   "141420",
+   "262838",
+   "43465E",
+   "6C7092",
+   "A4A8C8"
+  ],
+  "coat_deer": [
+   "4A2C2A",
+   "7E4A34",
+   "A66C44",
+   "C8925E",
+   "E6C89C"
+  ],
+  "coat_wolf_grey": [
+   "2E2C3E",
+   "4C4848",
+   "706A66",
+   "948D86",
+   "BCB4AA"
+  ],
+  "bone_antler": [
+   "6A5050",
+   "9C8470",
+   "C9B48E",
+   "E6D8B6",
+   "FAF2DC"
+  ],
+  "rope": [
+   "5A3A2E",
+   "8A6040",
+   "B48C58",
+   "D6B47C",
+   "EEDCAE"
+  ],
+  "rope_plate": [
+   "5A4220",
+   "8C6A36",
+   "BC9856",
+   "E0C484",
+   "F6E6B4"
+  ],
+  "mf_hemp_twine": [
+   "4A372F",
+   "82693F",
+   "B39A56",
+   "E6D394",
+   "FBF3D8"
+  ],
+  "mf_linen_cord": [
+   "454252",
+   "79747E",
+   "B3AB9F",
+   "EBE2D2",
+   "FFFAF0"
+  ],
+  "mf_chestnut_horsehair": [
+   "180D08",
+   "331B0F",
+   "55311A",
+   "936438",
+   "C79A62"
+  ],
+  "mf_black_horsehair": [
+   "0D0C14",
+   "1E1D29",
+   "333243",
+   "615F74",
+   "918EA2"
+  ],
+  "mf_silk": [
+   "5A5262",
+   "9C929A",
+   "CFC6C2",
+   "F5F0E4",
+   "FFFEF8"
+  ],
+  "mf_sinew": [
+   "3E1C12",
+   "763E20",
+   "A86836",
+   "DBAB72",
+   "F5DFBC"
+  ],
+  "mf_red_thread": [
+   "2F0B17",
+   "591426",
+   "8F2337",
+   "D9635E",
+   "FFB7A0"
+  ],
+  "mf_blue_silk": [
+   "141A44",
+   "24407E",
+   "3C70AE",
+   "90BEE0",
+   "E2F0FA"
+  ],
+  "mf_green_twine": [
+   "14281A",
+   "2A4E26",
+   "4A7634",
+   "92B660",
+   "D8E6AC"
+  ],
+  "mf_oak": [
+   "231522",
+   "402625",
+   "613C2B",
+   "926440",
+   "C2966A"
+  ],
+  "mf_palm": [
+   "6D4F4B",
+   "9D7C61",
+   "C4A77D",
+   "ECDAB2",
+   "FFF8E0"
+  ],
+  "mf_redwood": [
+   "501621",
+   "8B2C1E",
+   "BE4B25",
+   "F08A48",
+   "FFC68C"
+  ],
+  "mf_swamp": [
+   "1E2423",
+   "384131",
+   "555F40",
+   "868E60",
+   "B8BE8C"
+  ],
+  "mf_birch": [
+   "5E4E4F",
+   "A08F7D",
+   "D2C4A8",
+   "F4ECD4",
+   "FFFCF0"
+  ],
+  "mf_ebony": [
+   "0E0806",
+   "1C110C",
+   "2B1C15",
+   "443025",
+   "554032"
+  ],
+  "mf_cherry": [
+   "5A1827",
+   "943137",
+   "C3544E",
+   "EE9684",
+   "FFD4C4"
+  ],
+  "mf_bleached_bone": [
+   "5A5058",
+   "988E88",
+   "C6BEB0",
+   "EEEADD",
+   "FFFDF8"
+  ],
+  "mf_aged_bone": [
+   "46342A",
+   "806A4C",
+   "B09868",
+   "E2D0A4",
+   "F9F2E0"
+  ],
+  "mf_mother_of_pearl": [
+   "5A4E50",
+   "988E84",
+   "C0CABC",
+   "D8ECE4",
+   "FFFAF2"
+  ],
+  "mf_conch_shell": [
+   "5C2230",
+   "A24A54",
+   "D67C76",
+   "F6C8B2",
+   "FFF2E6"
+  ],
+  "lacquer_red": [
+   "360408",
+   "6A0C12",
+   "AC1C1E",
+   "E2442E",
+   "FF9A72"
+  ],
+  "lacquer_black": [
+   "0A0A12",
+   "1A1A28",
+   "30304A",
+   "56587C",
+   "A0A4CC"
+  ],
+  "lacquer_blue": [
+   "081428",
+   "142C64",
+   "2A58B0",
+   "5A8AE8",
+   "B0D0FF"
+  ],
+  "lacquer_pink": [
+   "4A1020",
+   "8A2A40",
+   "C45A6A",
+   "E8909A",
+   "FFD0D4"
+  ],
+  "odoshi": [
+   "060C26",
+   "122264",
+   "2240B0",
+   "4A74E8",
+   "A4C4FF"
+  ],
+  "paleblue": [
+   "1A3A70",
+   "3A6AC0",
+   "6A9AE8",
+   "A6C8FF",
+   "E8F4FF"
+  ],
+  "mf_ruby": [
+   "36061C",
+   "7D0C2A",
+   "C42038",
+   "FB9892",
+   "FFF0E8"
+  ],
+  "mf_sapphire": [
+   "080D3E",
+   "102583",
+   "1E50CC",
+   "88BCFC",
+   "ECF8FF"
+  ],
+  "mf_emerald": [
+   "052D23",
+   "0A5F36",
+   "1A9C4A",
+   "90E99C",
+   "ECFFEC"
+  ],
+  "mf_amethyst": [
+   "290A44",
+   "561981",
+   "8C36BE",
+   "D89EF5",
+   "FAECFF"
+  ],
+  "mf_topaz": [
+   "57200C",
+   "A4500D",
+   "E69018",
+   "FFE27D",
+   "FFFCE4"
+  ],
+  "mf_diamond": [
+   "444F78",
+   "8396BC",
+   "C0D2EA",
+   "F0F7FE",
+   "FFFFFF"
+  ],
+  "mf_onyx": [
+   "0A0811",
+   "16141F",
+   "242232",
+   "646882",
+   "DEE4F2"
+  ],
+  "shadow": [
+   "05040A",
+   "0A0812",
+   "120E1C",
+   "1C1628",
+   "262036"
+  ],
+  "glow_red": [
+   "6A0010",
+   "C4102A",
+   "FF2E3E",
+   "FF8A8A",
+   "FFF0E8"
+  ],
+  "quilt_brown_fx": [
+   "2E1A0E",
+   "4C2E18",
+   "704826",
+   "986838",
+   "C49458"
+  ],
+  "cf_linen": [
+   "5C564A",
+   "8C8574",
+   "BDB59E",
+   "DDD6C0",
+   "F2EDDC"
+  ],
+  "cf_wool_natural": [
+   "4A443C",
+   "7A7266",
+   "A89E8E",
+   "CFC6B2",
+   "EDE6D4"
+  ],
+  "cf_leather_tan": [
+   "3A2A22",
+   "5E4636",
+   "8A6A4C",
+   "B08E68",
+   "D2B48E"
+  ],
+  "cf_leather_brown": [
+   "2A1E1A",
+   "45332A",
+   "6A503C",
+   "8E7254",
+   "B09470"
+  ],
+  "cf_felt_grey": [
+   "2A2A2E",
+   "4A4A4C",
+   "74726E",
+   "9C9890",
+   "C4C0B6"
+  ],
+  "cf_oilskin": [
+   "34301E",
+   "5A5234",
+   "847A4C",
+   "A89E6C",
+   "CCC49A"
+  ],
+  "cf_oilskin_dark": [
+   "14181C",
+   "262E32",
+   "3E4A4C",
+   "5E6E6A",
+   "94A49A"
+  ],
+  "cf_felt_brown": [
+   "24140E",
+   "43281A",
+   "674026",
+   "8C5E38",
+   "B88A58"
+  ],
+  "cf_felt_black": [
+   "0E0C12",
+   "1E1A22",
+   "322C36",
+   "4C4450",
+   "76687A"
+  ],
+  "cf_dye_indigo": [
+   "141C34",
+   "24345C",
+   "3C5084",
+   "6074A8",
+   "92A4CC"
+  ],
+  "cf_dye_madder": [
+   "381616",
+   "642626",
+   "943C3A",
+   "BC6258",
+   "DE9484"
+  ],
+  "cf_dye_olive": [
+   "262A18",
+   "474C2A",
+   "6C7440",
+   "939C62",
+   "B8C08C"
+  ],
+  "cf_dye_charcoal": [
+   "16161A",
+   "2C2C32",
+   "484850",
+   "6C6C74",
+   "98989E"
+  ],
+  "cf_straw": [
+   "6A4418",
+   "A06E24",
+   "D0A040",
+   "ECCC6C",
+   "FAEAA8"
+  ]
+ },
+ "pool_of": {
+  "canvas_cream": "cloth",
+  "canvas_dye_red": "cloth",
+  "canvas_dye_blue": "cloth",
+  "canvas_sun_bleached": "cloth",
+  "dye_mustard": "cloth",
+  "dye_cream_white": "cloth",
+  "dye_red_muted": "cloth",
+  "dye_blue_muted": "cloth",
+  "dye_navy": "cloth",
+  "wanderers_tweed": "cloth",
+  "cloth": "cloth",
+  "cloth_dark": "cloth",
+  "linen": "cloth",
+  "tabard_blue": "cloth",
+  "quilt_navy": "cloth",
+  "quilt_brown": "cloth",
+  "cf_linen": "cloth",
+  "cf_oilskin": "cloth",
+  "cf_oilskin_dark": "cloth",
+  "cf_dye_indigo": "cloth",
+  "cf_dye_madder": "cloth",
+  "cf_dye_olive": "cloth",
+  "cf_dye_charcoal": "cloth",
+  "leather_tan": "hide",
+  "leather_dark": "hide",
+  "leather": "hide",
+  "mf_smooth_tan": "hide",
+  "mf_smooth_dark_brown": "hide",
+  "mf_smooth_black": "hide",
+  "mf_smooth_white": "hide",
+  "mf_smooth_red": "hide",
+  "mf_reptile_red": "hide",
+  "mf_reptile_black": "hide",
+  "mf_reptile_green": "hide",
+  "mf_reptile_dark_blue": "hide",
+  "mf_pinkleather": "hide",
+  "cf_leather_tan": "hide",
+  "cf_leather_brown": "hide",
+  "metal_iron": "metal",
+  "metal_brass": "metal",
+  "steel": "metal",
+  "polished": "metal",
+  "blued": "metal",
+  "gold": "metal",
+  "brass": "metal",
+  "iron": "metal",
+  "rust": "metal",
+  "copper": "metal",
+  "blacksteel": "metal",
+  "whitesteel": "metal",
+  "crimson": "metal",
+  "ironcool": "metal",
+  "rustpatch": "metal",
+  "mf_red": "metal",
+  "mf_silver": "metal",
+  "mf_darkgrey": "metal",
+  "mf_aqua": "metal",
+  "mf_copper": "metal",
+  "mf_gold": "metal",
+  "mf_patina_bronze": "metal",
+  "mf_violet_steel": "metal",
+  "mail": "mail",
+  "mail_dark": "mail",
+  "coat_deer": "fur",
+  "coat_wolf_grey": "fur",
+  "bone_antler": "fur",
+  "cf_wool_natural": "fur",
+  "cf_felt_grey": "fur",
+  "cf_felt_brown": "fur",
+  "cf_felt_black": "fur",
+  "rope": "fiber",
+  "rope_plate": "fiber",
+  "mf_hemp_twine": "fiber",
+  "mf_linen_cord": "fiber",
+  "mf_chestnut_horsehair": "fiber",
+  "mf_black_horsehair": "fiber",
+  "mf_silk": "fiber",
+  "mf_sinew": "fiber",
+  "mf_red_thread": "fiber",
+  "mf_blue_silk": "fiber",
+  "mf_green_twine": "fiber",
+  "cf_straw": "fiber",
+  "mf_oak": "wood",
+  "mf_palm": "wood",
+  "mf_redwood": "wood",
+  "mf_swamp": "wood",
+  "mf_birch": "wood",
+  "mf_ebony": "wood",
+  "mf_cherry": "wood",
+  "mf_bleached_bone": "bone",
+  "mf_aged_bone": "bone",
+  "mf_mother_of_pearl": "bone",
+  "mf_conch_shell": "bone",
+  "lacquer_red": "lacquer",
+  "lacquer_black": "lacquer",
+  "lacquer_blue": "lacquer",
+  "lacquer_pink": "lacquer",
+  "odoshi": "lacquer",
+  "paleblue": "lacquer",
+  "mf_ruby": "gem",
+  "mf_sapphire": "gem",
+  "mf_emerald": "gem",
+  "mf_amethyst": "gem",
+  "mf_topaz": "gem",
+  "mf_diamond": "gem",
+  "mf_onyx": "gem",
+  "shadow": "fixed",
+  "glow_red": "fixed",
+  "quilt_brown_fx": "fixed"
+ }
+}

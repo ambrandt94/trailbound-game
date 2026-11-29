@@ -7,7 +7,7 @@ import { CF_PIN } from '../../src/app/version';
 import { characterForgePaths, readCfPin } from '../../src/render/characters/cf-pin';
 import { syncCharacterBundle } from '../../tools/sync-character-bundle.mjs';
 
-test('current.json and current-v2.json both pin 2.6.0 and the old skeleton is gone', async () => {
+test('current.json and current-v2.json both pin 2.7.0 and the old skeleton is gone', async () => {
   const pin = JSON.parse(await readFile('public/vendor/character-forge/current.json', 'utf8')) as {
     version: string;
     generatorVersion: number;
@@ -15,7 +15,7 @@ test('current.json and current-v2.json both pin 2.6.0 and the old skeleton is go
   const v2 = JSON.parse(
     await readFile('public/vendor/character-forge/current-v2.json', 'utf8'),
   ) as { version: string; generatorVersion: number };
-  expect(pin).toEqual({ version: '2.6.0', generatorVersion: 1 });
+  expect(pin).toEqual({ version: '2.7.0', generatorVersion: 1 });
   expect(v2).toEqual(pin);
   expect(CF_PIN).toEqual({ version: pin.version, generatorVersion: String(pin.generatorVersion) });
   expect(characterForgePaths().runtime).toBe(
@@ -26,6 +26,7 @@ test('current.json and current-v2.json both pin 2.6.0 and the old skeleton is go
   expect(existsSync('public/vendor/character-forge/1.2.0')).toBe(false);
   expect(existsSync('public/vendor/character-forge/1.2.1')).toBe(false);
   expect(existsSync('public/vendor/character-forge/2.2.1')).toBe(false);
+  expect(existsSync('public/vendor/character-forge/2.6.0')).toBe(false);
 });
 
 test('a pin that is not a version triple is refused', () => {

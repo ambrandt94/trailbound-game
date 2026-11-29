@@ -1,0 +1,871 @@
+{
+ "format": "cf-kit/1",
+ "namespace": "traveler",
+ "version": "0.2.1",
+ "label": "Traveler wardrobe (wagon trail)",
+ "license": "CF-authored (Character Forge, procedural traveler_wardrobe/scripts/make_traveler.py): meshes and textures. No third-party or licensed (KI) content.",
+ "generator": "Character Forge traveler_wardrobe/scripts/make_traveler.py",
+ "authoredOn": {
+  "race": "human",
+  "bodyType": "neutral"
+ },
+ "rig": {
+  "id": "cf-humanoid-29"
+ },
+ "materials": {
+  "library": "../materials.json",
+  "encoding": "mat.png R = slot*16, G = step*60 (step 0..4 of a 5-step ramp); slot 0 = fixed"
+ },
+ "slots": {
+  "head_outer": {
+   "band": "outer",
+   "region": "head",
+   "label": "Hat",
+   "group": "head",
+   "order": 20,
+   "layerOrder": 46,
+   "paired": false,
+   "anchor": {
+    "bone": "Head",
+    "bones": [
+     "Head"
+    ],
+    "side": null
+   }
+  },
+  "pack": {
+   "band": "outer",
+   "region": "torso",
+   "label": "Pack",
+   "group": "back_carried",
+   "order": 20,
+   "layerOrder": 47,
+   "paired": false,
+   "anchor": {
+    "bone": "Chest",
+    "bones": [
+     "Spine",
+     "Chest"
+    ],
+    "side": "back"
+   }
+  },
+  "roll": {
+   "band": "outer",
+   "region": "torso",
+   "label": "Bedroll",
+   "group": "back_carried",
+   "order": 30,
+   "layerOrder": 48,
+   "paired": false,
+   "anchor": {
+    "bone": "Chest",
+    "bones": [
+     "Chest"
+    ],
+    "side": "back"
+   }
+  }
+ },
+ "garments": {
+  "felt_hat": {
+   "slot": "head_outer",
+   "layer": 4,
+   "label": "Felt hat (wide brim)",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 10,
+    "minGapMm": 2
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "head_outer",
+    "style": [
+     "hat",
+     "felt"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "crown": "felt_hat_crown",
+    "brim": "felt_hat_brim"
+   },
+   "file": "garments/felt_hat.glb",
+   "texture": "textures/felt_hat_tex.png",
+   "materials": {
+    "map": "textures/felt_hat_mat.png",
+    "slots": [
+     {
+      "id": "felt",
+      "label": "Felt",
+      "pools": [
+       "fur",
+       "cloth",
+       "fiber",
+       "hide"
+      ],
+      "default": "cf_felt_grey"
+     },
+     {
+      "id": "band",
+      "label": "Hat band",
+      "pools": [
+       "cloth",
+       "hide",
+       "metal"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 336,
+   "bytes": 23828,
+   "texSize": 256,
+   "hiddenBy": [
+    "plate/scrap_helm",
+    "plate/scrap_helm_open",
+    "plate/munition_helm",
+    "plate/munition_helm_open",
+    "plate/knight_helm",
+    "plate/knight_helm_open",
+    "plate/noble_helm",
+    "plate/noble_helm_open",
+    "plate/paladin_helm",
+    "plate/samurai_helm",
+    "plate/scrap_helm_alt",
+    "plate/munition_helm_alt",
+    "plate/knight_helm_alt",
+    "plate/noble_helm_alt",
+    "plate/paladin_helm_alt",
+    "plate/samurai_helm_alt",
+    "plate/blackknight_helm"
+   ]
+  },
+  "sunbonnet": {
+   "slot": "head_outer",
+   "layer": 4,
+   "label": "Sunbonnet",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 10,
+    "minGapMm": 2
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "head_outer",
+    "style": [
+     "hat",
+     "bonnet"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "bonnet": "sunbonnet_bonnet"
+   },
+   "file": "garments/sunbonnet.glb",
+   "texture": "textures/sunbonnet_tex.png",
+   "materials": {
+    "map": "textures/sunbonnet_mat.png",
+    "slots": [
+     {
+      "id": "cloth",
+      "label": "Bonnet cloth",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "trim",
+      "label": "Trim",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_linen"
+     }
+    ]
+   },
+   "tris": 358,
+   "bytes": 24280,
+   "texSize": 256,
+   "hiddenBy": [
+    "plate/scrap_helm",
+    "plate/scrap_helm_open",
+    "plate/munition_helm",
+    "plate/munition_helm_open",
+    "plate/knight_helm",
+    "plate/knight_helm_open",
+    "plate/noble_helm",
+    "plate/noble_helm_open",
+    "plate/paladin_helm",
+    "plate/samurai_helm",
+    "plate/scrap_helm_alt",
+    "plate/munition_helm_alt",
+    "plate/knight_helm_alt",
+    "plate/noble_helm_alt",
+    "plate/paladin_helm_alt",
+    "plate/samurai_helm_alt",
+    "plate/blackknight_helm"
+   ]
+  },
+  "flat_cap": {
+   "slot": "head_outer",
+   "layer": 4,
+   "label": "Flat cap",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 10,
+    "minGapMm": 2
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "head_outer",
+    "style": [
+     "hat",
+     "cap"
+    ],
+    "face": "open"
+   },
+   "segments": {
+    "crown": "flat_cap_crown",
+    "visor": "flat_cap_visor"
+   },
+   "file": "garments/flat_cap.glb",
+   "texture": "textures/flat_cap_tex.png",
+   "materials": {
+    "map": "textures/flat_cap_mat.png",
+    "slots": [
+     {
+      "id": "cloth",
+      "label": "Cap cloth",
+      "pools": [
+       "cloth",
+       "fur",
+       "hide"
+      ],
+      "default": "cf_wool_natural"
+     },
+     {
+      "id": "band",
+      "label": "Band",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 204,
+   "bytes": 17924,
+   "texSize": 256,
+   "hiddenBy": [
+    "plate/scrap_helm",
+    "plate/scrap_helm_open",
+    "plate/munition_helm",
+    "plate/munition_helm_open",
+    "plate/knight_helm",
+    "plate/knight_helm_open",
+    "plate/noble_helm",
+    "plate/noble_helm_open",
+    "plate/paladin_helm",
+    "plate/samurai_helm",
+    "plate/scrap_helm_alt",
+    "plate/munition_helm_alt",
+    "plate/knight_helm_alt",
+    "plate/noble_helm_alt",
+    "plate/paladin_helm_alt",
+    "plate/samurai_helm_alt",
+    "plate/blackknight_helm"
+   ]
+  },
+  "poncho": {
+   "slot": "outer",
+   "layer": 4,
+   "label": "Oilskin poncho",
+   "hides": [
+    "slot:outer",
+    "slot:neck_wrap"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 14,
+    "minGapMm": 3,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "outer",
+    "style": [
+     "outer",
+     "oilskin"
+    ]
+   },
+   "segments": {
+    "poncho": "poncho_poncho"
+   },
+   "file": "garments/poncho.glb",
+   "texture": "textures/poncho_tex.png",
+   "materials": {
+    "map": "textures/poncho_mat.png",
+    "slots": [
+     {
+      "id": "oil",
+      "label": "Poncho",
+      "pools": [
+       "cloth",
+       "hide",
+       "fur"
+      ],
+      "default": "cf_oilskin"
+     },
+     {
+      "id": "trim",
+      "label": "Hem band",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_oilskin"
+     },
+     {
+      "id": "fringe",
+      "label": "Fringe",
+      "pools": [
+       "hide",
+       "fiber",
+       "cloth"
+      ],
+      "default": "cf_leather_tan"
+     }
+    ]
+   },
+   "tris": 864,
+   "bytes": 46200,
+   "texSize": 256
+  },
+  "prairie_skirt": {
+   "slot": "skirt",
+   "layer": 2,
+   "label": "Prairie skirt",
+   "hides": [
+    "slot:skirt",
+    "slot:chaps",
+    "body:thigh_L",
+    "body:thigh_R"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 14,
+    "minGapMm": 3,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "skirt",
+    "style": [
+     "skirt"
+    ]
+   },
+   "segments": {
+    "skirt": "prairie_skirt_skirt"
+   },
+   "file": "garments/prairie_skirt.glb",
+   "texture": "textures/prairie_skirt_tex.png",
+   "materials": {
+    "map": "textures/prairie_skirt_mat.png",
+    "slots": [
+     {
+      "id": "cloth",
+      "label": "Skirt",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "sash",
+      "label": "Waistband",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "ruffle",
+      "label": "Hem ruffle",
+      "pools": [
+       "cloth"
+      ],
+      "default": "cf_linen"
+     }
+    ]
+   },
+   "tris": 288,
+   "bytes": 19636,
+   "texSize": 256
+  },
+  "work_apron": {
+   "slot": "apron",
+   "layer": 3,
+   "label": "Work apron (canvas / leather)",
+   "hides": [
+    "slot:apron"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 20,
+    "minGapMm": 3,
+    "weights": "garment"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "apron",
+    "style": [
+     "apron"
+    ]
+   },
+   "segments": {
+    "apron": "work_apron_apron",
+    "straps": "work_apron_straps"
+   },
+   "file": "garments/work_apron.glb",
+   "texture": "textures/work_apron_tex.png",
+   "materials": {
+    "map": "textures/work_apron_mat.png",
+    "slots": [
+     {
+      "id": "apron",
+      "label": "Apron",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "pocket",
+      "label": "Pocket",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_leather_tan"
+     },
+     {
+      "id": "strap",
+      "label": "Ties",
+      "pools": [
+       "hide",
+       "cloth",
+       "fiber"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 312,
+   "bytes": 24228,
+   "texSize": 256
+  },
+  "knapsack": {
+   "slot": "pack",
+   "layer": 4,
+   "label": "Knapsack",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 40,
+    "minGapMm": 3,
+    "weights": "surface"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "pack",
+    "style": [
+     "pack"
+    ]
+   },
+   "segments": {
+    "sack": "knapsack_sack",
+    "straps": "knapsack_straps"
+   },
+   "file": "garments/knapsack.glb",
+   "texture": "textures/knapsack_tex.png",
+   "materials": {
+    "map": "textures/knapsack_mat.png",
+    "slots": [
+     {
+      "id": "canvas",
+      "label": "Pack canvas",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "leather",
+      "label": "Flap",
+      "pools": [
+       "hide",
+       "cloth"
+      ],
+      "default": "cf_leather_tan"
+     },
+     {
+      "id": "strap",
+      "label": "Straps",
+      "pools": [
+       "hide",
+       "fiber"
+      ],
+      "default": "cf_leather_brown"
+     },
+     {
+      "id": "buckle",
+      "label": "Buckles",
+      "pools": [
+       "metal"
+      ],
+      "default": "metal_iron"
+     }
+    ]
+   },
+   "tris": 448,
+   "bytes": 32856,
+   "texSize": 256
+  },
+  "bedroll": {
+   "slot": "roll",
+   "layer": 4,
+   "label": "Bedroll",
+   "hides": [],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 40,
+    "minGapMm": 3,
+    "weights": "surface"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "roll",
+    "style": [
+     "pack"
+    ]
+   },
+   "segments": {
+    "roll": "bedroll_roll"
+   },
+   "file": "garments/bedroll.glb",
+   "texture": "textures/bedroll_tex.png",
+   "materials": {
+    "map": "textures/bedroll_mat.png",
+    "slots": [
+     {
+      "id": "blanket",
+      "label": "Blanket",
+      "pools": [
+       "cloth",
+       "fur"
+      ],
+      "default": "cf_wool_natural"
+     },
+     {
+      "id": "strap",
+      "label": "Straps",
+      "pools": [
+       "hide",
+       "fiber"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 220,
+   "bytes": 19144,
+   "texSize": 128
+  },
+  "gambeson": {
+   "slot": "chest",
+   "layer": 2,
+   "label": "Gambeson (padded jack)",
+   "hides": [
+    "slot:torso_mid",
+    "body:torso",
+    "body:upperarm_L",
+    "body:upperarm_R"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 40,
+    "minGapMm": 3,
+    "smoothD": 30,
+    "weights": "surface"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "chest",
+    "style": [
+     "armor",
+     "padded"
+    ]
+   },
+   "segments": {
+    "torso": "gambeson_torso",
+    "sleeve_L": "gambeson_sleeve_L",
+    "sleeve_R": "gambeson_sleeve_R"
+   },
+   "file": "garments/gambeson.glb",
+   "texture": "textures/gambeson_tex.png",
+   "materials": {
+    "map": "textures/gambeson_mat.png",
+    "slots": [
+     {
+      "id": "quilt",
+      "label": "Padded cloth",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_linen"
+     },
+     {
+      "id": "trim",
+      "label": "Binding",
+      "pools": [
+       "cloth",
+       "hide"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 644,
+   "bytes": 124560,
+   "texSize": 256
+  },
+  "tool_belt": {
+   "slot": "belt",
+   "layer": 3,
+   "label": "Tool belt",
+   "hides": [
+    "slot:belt"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 20,
+    "minGapMm": 3,
+    "weights": "surface"
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "belt",
+    "style": [
+     "belt",
+     "tools"
+    ]
+   },
+   "segments": {
+    "belt": "tool_belt_belt"
+   },
+   "file": "garments/tool_belt.glb",
+   "texture": "textures/tool_belt_tex.png",
+   "materials": {
+    "map": "textures/tool_belt_mat.png",
+    "slots": [
+     {
+      "id": "belt",
+      "label": "Belt",
+      "pools": [
+       "hide",
+       "cloth"
+      ],
+      "default": "cf_leather_brown"
+     },
+     {
+      "id": "pouch",
+      "label": "Pouches",
+      "pools": [
+       "hide",
+       "cloth"
+      ],
+      "default": "cf_leather_tan"
+     },
+     {
+      "id": "buckle",
+      "label": "Buckle",
+      "pools": [
+       "metal"
+      ],
+      "default": "metal_iron"
+     },
+     {
+      "id": "tool",
+      "label": "Hammer head",
+      "pools": [
+       "metal"
+      ],
+      "default": "metal_iron"
+     },
+     {
+      "id": "wood",
+      "label": "Handle",
+      "pools": [
+       "wood"
+      ],
+      "default": "mf_oak"
+     }
+    ]
+   },
+   "tris": 340,
+   "bytes": 27424,
+   "texSize": 256
+  },
+  "chaps": {
+   "slot": "chaps",
+   "layer": 2,
+   "label": "Hide chaps",
+   "hides": [
+    "slot:chaps"
+   ],
+   "fit": {
+    "mode": "hug",
+    "hugMm": 30,
+    "minGapMm": 3,
+    "smoothD": 30
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "chaps",
+    "style": [
+     "chaps",
+     "hide"
+    ]
+   },
+   "segments": {
+    "leg_L": "chaps_leg_L",
+    "leg_R": "chaps_leg_R",
+    "belt": "chaps_belt"
+   },
+   "file": "garments/chaps.glb",
+   "texture": "textures/chaps_tex.png",
+   "materials": {
+    "map": "textures/chaps_mat.png",
+    "slots": [
+     {
+      "id": "hide",
+      "label": "Chaps hide",
+      "pools": [
+       "hide",
+       "fur"
+      ],
+      "default": "cf_leather_tan"
+     },
+     {
+      "id": "belt",
+      "label": "Belt",
+      "pools": [
+       "hide"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 337,
+   "bytes": 64876,
+   "texSize": 256
+  },
+  "work_gloves": {
+   "slot": "hand_l",
+   "layer": 2,
+   "label": "Work gloves (gauntlet cuff)",
+   "hides": [
+    "slot:hand_l",
+    "slot:hand_r",
+    "body:hand_L",
+    "body:hand_R",
+    "body:forearm_L",
+    "body:forearm_R"
+   ],
+   "fit": {
+    "mode": "auto",
+    "hugMm": 8,
+    "minGapMm": 4,
+    "smoothD": 16
+   },
+   "tags": {
+    "sets": [
+     "trailbound/traveler"
+    ],
+    "slot": "hand_l",
+    "style": [
+     "gloves",
+     "leather"
+    ]
+   },
+   "segments": {
+    "glove_L": "work_gloves_glove_L",
+    "glove_R": "work_gloves_glove_R"
+   },
+   "file": "garments/work_gloves.glb",
+   "texture": "textures/work_gloves_tex.png",
+   "materials": {
+    "map": "textures/work_gloves_mat.png",
+    "slots": [
+     {
+      "id": "glove",
+      "label": "Gloves",
+      "pools": [
+       "hide",
+       "cloth",
+       "fur"
+      ],
+      "default": "cf_leather_tan"
+     },
+     {
+      "id": "cuff",
+      "label": "Gauntlet cuff",
+      "pools": [
+       "hide",
+       "cloth",
+       "fur"
+      ],
+      "default": "cf_leather_brown"
+     }
+    ]
+   },
+   "tris": 432,
+   "bytes": 29484,
+   "texSize": 256
+  }
+ },
+ "slotsNote": "2.7.0 slot metadata: group (head | torso | arms_hands | legs_feet | back_carried), order (inside the group), layerOrder (dress order, low = skin), paired, anchor (cf-humanoid-29 bone(s) to highlight). Builtin slots used here (belt, apron, ...) take their metadata from the runtime (CF.listSlots)."
+}

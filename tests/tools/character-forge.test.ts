@@ -140,7 +140,7 @@ test('a v2 preload failure stays failed and does not load another runtime', asyn
     [
       'const api = {',
       '  api: 2,',
-      "  version: '2.6.0',",
+      "  version: '2.7.0',",
       '  generatorVersion: 1,',
       '  freeCpuGeometry: true,',
       '  async init() {},',
@@ -332,7 +332,7 @@ test('v2 builds a character, migrates a cf1 recipe in memory, and ignores KI unl
       platform: platformWithFetch(platform),
     });
     const catalog = backend.catalog();
-    expect(catalog?.version).toBe('2.6.0');
+    expect(catalog?.version).toBe('2.7.0');
     expect(catalog?.raceMetrics?.human).toMatchObject({ heightM: 0.946, strideM: 0.539 });
     expect(catalog?.raceMetrics?.human?.walkDuration).toBeCloseTo(1.375, 3);
     expect(catalog?.flyerRaces).toEqual(expect.arrayContaining(['pixie', 'imp']));

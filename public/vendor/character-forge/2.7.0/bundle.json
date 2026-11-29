@@ -1,0 +1,699 @@
+{
+ "format": "cf.bundle",
+ "name": "character-forge",
+ "engine": {
+  "name": "character-forge",
+  "version": "2.7.0"
+ },
+ "generator": {
+  "version": 1
+ },
+ "recipe": {
+  "version": 2,
+  "schema": "recipe.schema.json",
+  "io": [
+   "serialize",
+   "deserialize"
+  ]
+ },
+ "api": 2,
+ "three": {
+  "peer": true,
+  "range": ">=0.187 <0.190",
+  "builtAgainst": "0.187.0"
+ },
+ "entry": "cf-runtime.mjs",
+ "types": "cf-runtime.d.ts",
+ "assets": "assets.json",
+ "baseUrl": "relative to this folder (pass CF.init({ baseUrl }))",
+ "wardrobe": {
+  "tags": "cf-wardrobe-tags/1 (garment.tags = { sets, slot, style })",
+  "access": "cf-access/1: CF.init({ access | accessUrl }) / CF.setAccess / CF.loadAccess; default = everything loaded",
+  "sets": [
+   "blitzball/swimwear",
+   "trailbound/basics",
+   "trailbound/homestead",
+   "trailbound/western",
+   "trailbound/adventurer",
+   "trailbound/armor"
+  ]
+ },
+ "clips": {
+  "builtin": [
+   "Idle",
+   "Walk",
+   "Run"
+  ],
+  "locomotion": "2.2.1 policy.locomotion 'full' (default): Idle/Walk/Run = KI_* (private, when enabled) else CC0 Quaternius; CF_Idle/CF_Walk = CF-authored",
+  "flyerAliases": [
+   "Hover",
+   "FlyMove"
+  ],
+  "optionalCC0": "policy animationSet: \"cf+cc0\" (Quaternius UAL, CC0)",
+  "excluded": "Kevin Iglesias (private licence) never bundled"
+ },
+ "licenses": "LICENSES.md",
+ "kits": {
+  "format": "cf-kit/1",
+  "rig": "cf-humanoid-29",
+  "api": [
+   "registerSlot",
+   "registerGarment",
+   "registerRace",
+   "registerClip",
+   "loadKit",
+   "unloadKit",
+   "registry",
+   "validateKit",
+   "loadBundledKit",
+   "bundledKits"
+  ],
+  "recipeField": "kits (optional, written only when a recipe uses a kit)",
+  "bundled": [
+   {
+    "namespace": "traveler",
+    "version": "0.2.1",
+    "label": "Traveler wardrobe (wagon trail)",
+    "manifest": "kits/traveler/traveler.cfkit.json",
+    "garments": 12,
+    "slots": [
+     "head_outer",
+     "pack",
+     "roll"
+    ],
+    "license": "CF-authored (Character Forge, procedural traveler_wardrobe/scripts/make_traveler.py): meshes and textures. No third-party or licensed (KI) content."
+   },
+   {
+    "namespace": "plate",
+    "version": "1.1.0",
+    "label": "Plate armor v1 (scrap, munition, knightly, noble, black knight, paladin, samurai)",
+    "manifest": "kits/plate/plate.cfkit.json",
+    "garments": 52,
+    "slots": [
+     "plate_torso",
+     "plate_shoulders",
+     "plate_arms",
+     "plate_legs",
+     "plate_under",
+     "plate_head"
+    ],
+    "license": "CF-authored (Character Forge, procedural plate1/make_plate.py): meshes and textures. No third-party or licensed (KI) content."
+   }
+  ],
+  "materials": "kits/materials.json (cf-materials/1; the same library is built into the runtime)"
+ },
+ "colors": {
+  "format": "cf-materials/1",
+  "api": [
+   "listMaterials",
+   "listMaterialGroups",
+   "listPresets",
+   "rampColors",
+   "setItemColor",
+   "getItemColor",
+   "applyColorPreset",
+   "body.setItemColor",
+   "body.applyColorPreset"
+  ],
+  "presets": [
+   "Default",
+   "Natural",
+   "Indigo",
+   "Madder",
+   "Olive",
+   "Charcoal"
+  ],
+  "recipeField": "colors (optional, written only when a recipe has colour choices)",
+  "rgb": "tint over the channel ramp (OKLab lightness steps kept; step 2 = the picked colour)"
+ },
+ "slots": {
+  "meta": "slot_meta.json (builtin slots; kit slots carry the same fields in their manifest)",
+  "groups": [
+   "head",
+   "torso",
+   "arms_hands",
+   "legs_feet",
+   "back_carried"
+  ],
+  "api": [
+   "listSlots",
+   "listSlotGroups",
+   "slotInfo",
+   "body.anchor"
+  ]
+ },
+ "outfits": {
+  "api": [
+   "listOutfitPresets",
+   "applyOutfitPreset"
+  ],
+  "presets": [
+   "wagoneer",
+   "handler",
+   "scout",
+   "driver",
+   "cook",
+   "guard"
+  ],
+  "needs": "kit traveler"
+ },
+ "files": {
+  "API.md": {
+   "bytes": 26113,
+   "sha256": "b4a7148e9ac3646740bc7f8ad4af2a8be03efa16e1d9610ee0ae88acb0d6d7be"
+  },
+  "CHANGELOG.md": {
+   "bytes": 19812,
+   "sha256": "0b6f798ff4e212eb08d8f89a90724e6d4a6617fcb8122664de2315476a0e6577"
+  },
+  "LICENSES.md": {
+   "bytes": 13217,
+   "sha256": "7e8fe495fc5dbb817572ea2d2300e6566b5ffbce40c5cda2ccd1cd7c7504752a"
+  },
+  "README.md": {
+   "bytes": 20316,
+   "sha256": "9fa3ae231dda29f17482edc04772443a1a411941a0d6610fdd14debe36e8e96b"
+  },
+  "assets.json": {
+   "bytes": 18475,
+   "sha256": "393c8868691851afd0523c81331ac158004ae2562e06213ba56395d7e5493ddc"
+  },
+  "cf-runtime.d.ts": {
+   "bytes": 18272,
+   "sha256": "4c56d4cbc929f44e1e1b2ab59be79224face0b60db3f88d7b8ede9cee999189c"
+  },
+  "cf-runtime.mjs": {
+   "bytes": 158395,
+   "sha256": "ad293dd109e7bb768a8d55b4ac6b124d2b8d7efeddd0cd04f435020ec3254f71"
+  },
+  "chunks/chunk-5Y4F7EHF.mjs": {
+   "bytes": 3395,
+   "sha256": "846619ab9665a2db53404fd0d9644f4c066c6a15b0670d09c976bfeec15366ec"
+  },
+  "chunks/chunk-G2FODNQY.mjs": {
+   "bytes": 71979,
+   "sha256": "bc0a3f256d2956da1e7b11c6b8018388e1e8b1ce0604d0e66bfd5cdf63e01d98"
+  },
+  "chunks/chunk-HTM2F53E.mjs": {
+   "bytes": 11426,
+   "sha256": "71c848108bf94ba0556eb59a814df94be8cb144cea7759bd583deea1725dfd0d"
+  },
+  "chunks/engine_entry-LEYG6G4S.mjs": {
+   "bytes": 237477,
+   "sha256": "074618c9570ed1169137f57455cc2c7b2517afbae89d129830d748bb967a3c31"
+  },
+  "chunks/kitmesh-ORQOIGIA.mjs": {
+   "bytes": 16061,
+   "sha256": "f14a83289b821c3aa51a54b322ec6a1d3a6274758b9f88c5555988db47f6bf9f"
+  },
+  "kits/materials.json": {
+   "bytes": 24534,
+   "sha256": "f1027d16c0cba02b26156029f3e98ebdd09b5fb2deefe07e3f67c9404d6a8261"
+  },
+  "kits/plate/garments/blackknight_arms.glb": {
+   "bytes": 102188,
+   "sha256": "44a042ded158e18528ae1370bc33e1c409517714a7554bdd281bde1953fced92"
+  },
+  "kits/plate/garments/blackknight_cuirass.glb": {
+   "bytes": 121200,
+   "sha256": "f348e9addd357d380e45161ff451f63232adfb8bf86a8822edf5bc6982ff6539"
+  },
+  "kits/plate/garments/blackknight_helm.glb": {
+   "bytes": 107392,
+   "sha256": "ccdc0077bea31e9479a8bd26cb74a2bca15a02e59965dda2f4b0d1e319a60c54"
+  },
+  "kits/plate/garments/blackknight_legs.glb": {
+   "bytes": 78696,
+   "sha256": "862c8e46701285f723654fc281bb11da357c2ff1c97e718281dce11c25749706"
+  },
+  "kits/plate/garments/blackknight_pauldrons.glb": {
+   "bytes": 74488,
+   "sha256": "6b2c061a06c8a99d659d3aa2dd60ec40a57eac270f09d90cc34d579463ac7139"
+  },
+  "kits/plate/garments/blackknight_under.glb": {
+   "bytes": 75120,
+   "sha256": "0a2d55850314a634ddfe55fd29ad1a963e893b61b8fec385fc4ab2478352395b"
+  },
+  "kits/plate/garments/knight_arms.glb": {
+   "bytes": 92668,
+   "sha256": "c57d304969d5106d6962ba303796283fb49a2562223ba8c55b3b96f78888eb17"
+  },
+  "kits/plate/garments/knight_cuirass.glb": {
+   "bytes": 55840,
+   "sha256": "bbf4491b72dd52a31e922eac3d4d0bbfeb83499538581089bf126bd85d530c68"
+  },
+  "kits/plate/garments/knight_helm.glb": {
+   "bytes": 67036,
+   "sha256": "3051faadbd10de1de2052b6a6439dfe5c4a45ef3ad5e35f2df7b83b089b72335"
+  },
+  "kits/plate/garments/knight_helm_alt.glb": {
+   "bytes": 90748,
+   "sha256": "29504649a752def54eaae9884f37cb39c3e7b881649bb14a94b7d0de9a07060b"
+  },
+  "kits/plate/garments/knight_helm_open.glb": {
+   "bytes": 52984,
+   "sha256": "b3d946192b5808907153f879b3b8146a62c975c790543393adb26540f6a6f898"
+  },
+  "kits/plate/garments/knight_legs.glb": {
+   "bytes": 78612,
+   "sha256": "285e68d7ebe4e31ac28b835a2c1ae1a1e0775d4573cbe5eeb0b5a7f1bd1bc48f"
+  },
+  "kits/plate/garments/knight_pauldrons.glb": {
+   "bytes": 50204,
+   "sha256": "4f1bd10059c16189f9ee4a36614aa476eb978f718feb6ac3e0a73c9701ca4d57"
+  },
+  "kits/plate/garments/knight_under.glb": {
+   "bytes": 75000,
+   "sha256": "c794e59387dc5dd37eb36037783bc3c424de9826d2f0ee1dae68807412945a8e"
+  },
+  "kits/plate/garments/munition_arms.glb": {
+   "bytes": 76796,
+   "sha256": "2f1eb9f5bcf4d29362a63c6aa4699adc86db00a08bd0763e74ac54bdd2b9f7e8"
+  },
+  "kits/plate/garments/munition_cuirass.glb": {
+   "bytes": 80940,
+   "sha256": "e3355868bf585f1e099946166a69b62c32d5e9c636e9679fcedfc7a653a9b4aa"
+  },
+  "kits/plate/garments/munition_helm.glb": {
+   "bytes": 61804,
+   "sha256": "45c0df0e6e7a5286a141c5cfaa4ad29727de2898bc775d1d596b62cc61f46281"
+  },
+  "kits/plate/garments/munition_helm_alt.glb": {
+   "bytes": 51416,
+   "sha256": "aff9dc421a41ad237a99956101a328c29dc6af269a547edac0baa915e37c679a"
+  },
+  "kits/plate/garments/munition_helm_open.glb": {
+   "bytes": 34032,
+   "sha256": "286e09b1f131e8023159faebe6e74389a6f7935e2ae3856be2b01bd6e677c940"
+  },
+  "kits/plate/garments/munition_legs.glb": {
+   "bytes": 67048,
+   "sha256": "c8d860d4bbb619b1443f6ba10dfa2316f4664904bdae8b0413451b7f105433a0"
+  },
+  "kits/plate/garments/munition_pauldrons.glb": {
+   "bytes": 41656,
+   "sha256": "1776cd5dfaac877686b12121431d2c84e1dccd3ebe1005ed2a17f45bff250dd9"
+  },
+  "kits/plate/garments/munition_under.glb": {
+   "bytes": 75048,
+   "sha256": "fdcee7be0c60296885c4cd7d508b3b866a8130b16c16047e1f2054aafb7872fe"
+  },
+  "kits/plate/garments/noble_arms.glb": {
+   "bytes": 92648,
+   "sha256": "74e0e29dccb6ba6fa92cea911ed753642c2cbbbd5fbc2cb5da6c3047e34f2e1b"
+  },
+  "kits/plate/garments/noble_cuirass.glb": {
+   "bytes": 89184,
+   "sha256": "a1ec722d83f7de77db820556ef77dffb283d8ac281c606933e14171c4ebaffc6"
+  },
+  "kits/plate/garments/noble_helm.glb": {
+   "bytes": 74300,
+   "sha256": "e2a0958c42b5d7bcccf6612d0c7a40eafb3a847750e9422eb399298c6c30a279"
+  },
+  "kits/plate/garments/noble_helm_alt.glb": {
+   "bytes": 155912,
+   "sha256": "3a11d3524f86f5297c28a2104d31cb687da02dece391b7d4635b9ae05fb8f1c8"
+  },
+  "kits/plate/garments/noble_helm_open.glb": {
+   "bytes": 44416,
+   "sha256": "6e619dc2f2c6db0855f35f214fe0ad0289590eaa225d5dcbe55eaed4074d17d2"
+  },
+  "kits/plate/garments/noble_legs.glb": {
+   "bytes": 78600,
+   "sha256": "cbca131cfbe7e8d2c3c1ebd57f4831fdc270c5f240b7727b9255c970051795f6"
+  },
+  "kits/plate/garments/noble_pauldrons.glb": {
+   "bytes": 57484,
+   "sha256": "d1c352d7a5afd498bfdb27917dd313fdd97a82cd8820a50a9103220754232acc"
+  },
+  "kits/plate/garments/noble_under.glb": {
+   "bytes": 74976,
+   "sha256": "ac4fcb5eac73c07c3c7ee66961985ff314702936f59efe5ed052a0b63386ad48"
+  },
+  "kits/plate/garments/paladin_arms.glb": {
+   "bytes": 102132,
+   "sha256": "177b6316d1a9d6d89ba34a83b2372b2395cc2be1342fd6dacf4ee679861fd2af"
+  },
+  "kits/plate/garments/paladin_cuirass.glb": {
+   "bytes": 110740,
+   "sha256": "0c8e627c167455b7d83b0ebd1c92fb8e64e7490210bab267bf5293f2af025e9d"
+  },
+  "kits/plate/garments/paladin_helm.glb": {
+   "bytes": 76708,
+   "sha256": "d1998ee38fd7c5c5eef09f3cf860598ce7502b18492882354028a8b2edfec26b"
+  },
+  "kits/plate/garments/paladin_helm_alt.glb": {
+   "bytes": 75088,
+   "sha256": "e5785ef6755268d7184e2b0a91b79d26b5f25ee15885242ab2de13ddc87ab9e5"
+  },
+  "kits/plate/garments/paladin_legs.glb": {
+   "bytes": 89352,
+   "sha256": "2c56b4bc88445dbe77aa4baf01649099f0039e82cde465ae724c331ff8635023"
+  },
+  "kits/plate/garments/paladin_pauldrons.glb": {
+   "bytes": 74196,
+   "sha256": "a5c92ee6267a874feb8757e89a06fc480bba8e2098312262934c84cd9ff6e5ed"
+  },
+  "kits/plate/garments/paladin_under.glb": {
+   "bytes": 75024,
+   "sha256": "bd9997be0118a5ed0b151f6098c99ec267955b3eddb45e137a8f47f1d7baf1fb"
+  },
+  "kits/plate/garments/samurai_arms.glb": {
+   "bytes": 53308,
+   "sha256": "7bf4a823c790e9658a57547752294492f0c9c2bfe6b35541cd4a88de76149d41"
+  },
+  "kits/plate/garments/samurai_cuirass.glb": {
+   "bytes": 121488,
+   "sha256": "8940df24f5aed75adc750ca2f344d84886df30811d14c5e5573d31b16a6485c4"
+  },
+  "kits/plate/garments/samurai_helm.glb": {
+   "bytes": 72268,
+   "sha256": "f22c98aea2a4a5e8fe3436f842e3bcdd0f3dbd85254d2e519f430bf6ca906af4"
+  },
+  "kits/plate/garments/samurai_helm_alt.glb": {
+   "bytes": 115476,
+   "sha256": "da3bb9e262c9c333b8ff120b26fc3a3bd4e6b54cd44332c05db8e28eb8b6f714"
+  },
+  "kits/plate/garments/samurai_legs.glb": {
+   "bytes": 60628,
+   "sha256": "97a984fe220fcee563320d792688142b8a8b61a7051090e66fd0e9fb568ce34a"
+  },
+  "kits/plate/garments/samurai_pauldrons.glb": {
+   "bytes": 67876,
+   "sha256": "d07b8dc9cd61e45c781113a07270352ec3fe60e9987ccc1cfaa6a92c32c631df"
+  },
+  "kits/plate/garments/samurai_under.glb": {
+   "bytes": 75024,
+   "sha256": "2981d6ad969715e53ceffd5a8e13ffc9ad202a5c3758df1dd1f94dab413dcaba"
+  },
+  "kits/plate/garments/scrap_arms.glb": {
+   "bytes": 36980,
+   "sha256": "45ce8c27c474546e429f5142d6fb046e021720820b3e242e48c3860c80b21513"
+  },
+  "kits/plate/garments/scrap_cuirass.glb": {
+   "bytes": 22196,
+   "sha256": "3daa57ff20b88030ac856b66d45b0de1ece518fa95a5de0517897b4b91b2f6fd"
+  },
+  "kits/plate/garments/scrap_helm.glb": {
+   "bytes": 56536,
+   "sha256": "8a5ac570ef340fc96285db528001270ff9c42ddee068df7f8519d9746a693a62"
+  },
+  "kits/plate/garments/scrap_helm_alt.glb": {
+   "bytes": 53152,
+   "sha256": "2f639870c55c08966cbb8c81a24eb35c3a72a2d62c1fee9d1b07bb4cdd6ed8d6"
+  },
+  "kits/plate/garments/scrap_helm_open.glb": {
+   "bytes": 28448,
+   "sha256": "ce3645c0193f0765423487ecc12bbde210b409f07ed08139835eb76d58b0ca5f"
+  },
+  "kits/plate/garments/scrap_legs.glb": {
+   "bytes": 25416,
+   "sha256": "9994590a8deaf08598304430a2c2873be84a89902252e092d9b26f774d9705ae"
+  },
+  "kits/plate/garments/scrap_pauldrons.glb": {
+   "bytes": 24400,
+   "sha256": "fef277992b1023ac384959f7a6c549988853c4d7d7066bb15824245071c64b08"
+  },
+  "kits/plate/garments/scrap_under.glb": {
+   "bytes": 74976,
+   "sha256": "fee8881c33c0f102307591ccccae3e50530fcc22506dab7f8b19236d92e02103"
+  },
+  "kits/plate/plate.cfkit.json": {
+   "bytes": 82026,
+   "sha256": "1b31867fb19b92944cceb34273740956737e52d0a4694ec56e10aad327b21fe6"
+  },
+  "kits/plate/textures/blackknight_helm_mat.png": {
+   "bytes": 9043,
+   "sha256": "490b4ae2478e7938e44ae7ecb3a6b7439c048f7526a56b26172c2d0553042b9a"
+  },
+  "kits/plate/textures/blackknight_helm_tex.png": {
+   "bytes": 10359,
+   "sha256": "f0e345d1faf17b633ac677405441efa83b1a45ae5930e943ef2b6367ddf0a131"
+  },
+  "kits/plate/textures/blackknight_mat.png": {
+   "bytes": 18116,
+   "sha256": "0ef1fbea82661ff56287ce6f85b5943a9440388d201b016db2ab2b73cbdd34e9"
+  },
+  "kits/plate/textures/blackknight_tex.png": {
+   "bytes": 17926,
+   "sha256": "b67b8a1401f6c259882e6e898de64a55dbcb8dac5c3eb3b71b7aaaea908f5bf7"
+  },
+  "kits/plate/textures/knight_helm_alt_mat.png": {
+   "bytes": 9695,
+   "sha256": "b3d9a9bc34647a655d79a363833fb52c9b7619e823a898c36e7e5e621c38c54c"
+  },
+  "kits/plate/textures/knight_helm_alt_tex.png": {
+   "bytes": 10762,
+   "sha256": "4e908797bbf788bcfd01a9d639d5808c7ff3a3e12887f7ae960c40bfedd93e4c"
+  },
+  "kits/plate/textures/knight_mat.png": {
+   "bytes": 18342,
+   "sha256": "6274e92dca8ac5f4001c4f340b00032e86524f41706761fda83908dffc4c99a1"
+  },
+  "kits/plate/textures/knight_tex.png": {
+   "bytes": 17391,
+   "sha256": "32f81a4703ce1b248a987106c1ec621bd04fdbd167d6f130de2a0c260681dc00"
+  },
+  "kits/plate/textures/munition_helm_alt_mat.png": {
+   "bytes": 4464,
+   "sha256": "4670e441d363fc362c1bb3b44638f96720a0824234a16eb4ae5801f24544206c"
+  },
+  "kits/plate/textures/munition_helm_alt_tex.png": {
+   "bytes": 4976,
+   "sha256": "2c2f10d439e79b6413a4d616fe61674a2b462e2cc2cdf04a86b44983fc654664"
+  },
+  "kits/plate/textures/munition_mat.png": {
+   "bytes": 15961,
+   "sha256": "e76da67250383bb0e72b81216c2afe25a8fcdaa98934601bc44187c3f6ea9a57"
+  },
+  "kits/plate/textures/munition_tex.png": {
+   "bytes": 15733,
+   "sha256": "84202b48c75af2eec49c7a1121069b02bee45c18eeab4509c334e1fc03246535"
+  },
+  "kits/plate/textures/noble_helm_alt_mat.png": {
+   "bytes": 12813,
+   "sha256": "ba4dc9ca884483b80222e9cf51c4c47fe876faede705b92fa93693f1b470939f"
+  },
+  "kits/plate/textures/noble_helm_alt_tex.png": {
+   "bytes": 13731,
+   "sha256": "3f1b5278eeb26f7af1b7e44f8ff93d48758a1646e82bacfe4d49dcdbdcf5cbd7"
+  },
+  "kits/plate/textures/noble_mat.png": {
+   "bytes": 19803,
+   "sha256": "369ca21971c613a5ada2d56772e661e61877e0dc91f10948f09b054dc294e235"
+  },
+  "kits/plate/textures/noble_tex.png": {
+   "bytes": 20080,
+   "sha256": "7b3fd54de725b328e441123fbbd6e8efddd9ba2117a268df8cdd0ff18e7cb81d"
+  },
+  "kits/plate/textures/paladin_helm_alt_mat.png": {
+   "bytes": 8471,
+   "sha256": "6e38576d2e8088fb3d7ee707ee3b3e78b9391e1e20294acf574d1413f65fe916"
+  },
+  "kits/plate/textures/paladin_helm_alt_tex.png": {
+   "bytes": 9456,
+   "sha256": "d830afab086405d1e1ff84bb8974082f642fe9c803e50f4345a62d4dc4b5513a"
+  },
+  "kits/plate/textures/paladin_mat.png": {
+   "bytes": 17875,
+   "sha256": "0b11bb871ac8559cb6c281319a5f7cc43f9fb6163b8487cd04b4ae9e664ba9c6"
+  },
+  "kits/plate/textures/paladin_tex.png": {
+   "bytes": 17733,
+   "sha256": "0f32d58937ac5cb8e2cd5697648ec92fa7c622752e2eb6e15dd133d53a85a188"
+  },
+  "kits/plate/textures/samurai_helm_alt_mat.png": {
+   "bytes": 13103,
+   "sha256": "d87e2cf432f1926d317a3e124e3aac146b25f479085702c0afe617c3bbf801d5"
+  },
+  "kits/plate/textures/samurai_helm_alt_tex.png": {
+   "bytes": 14049,
+   "sha256": "6fe160c94528238c10409db41cf5f6f1c814f09f51a56b0f552551344b87855e"
+  },
+  "kits/plate/textures/samurai_mat.png": {
+   "bytes": 17179,
+   "sha256": "0111a4744ded2aded019d18914b6caf777601f73f26ed7ff16af4b5950ce5e1f"
+  },
+  "kits/plate/textures/samurai_tex.png": {
+   "bytes": 17700,
+   "sha256": "1d396efc80392ccd11f360eaa5dae5d439a09d2e95911ce6bb58e91e67cf5810"
+  },
+  "kits/plate/textures/scrap_helm_alt_mat.png": {
+   "bytes": 4943,
+   "sha256": "b1d9fee2f74281d11cfeefd0ee1f3dcd93a00d22fd5924f2bcb2132161461d93"
+  },
+  "kits/plate/textures/scrap_helm_alt_tex.png": {
+   "bytes": 5548,
+   "sha256": "dea79fb7e8b113ebf29ce3a340c1fc232f91e283df9981803e0b662b3fd31277"
+  },
+  "kits/plate/textures/scrap_mat.png": {
+   "bytes": 20760,
+   "sha256": "af0be5068f58dc389814cc6164f917394f706450642bf4c79982e4dbb2d01ba5"
+  },
+  "kits/plate/textures/scrap_tex.png": {
+   "bytes": 24936,
+   "sha256": "19a6870cfef67be26c950f96169968202b2b44f5bb7d9c948eea75e0ae94e60d"
+  },
+  "kits/traveler/garments/bedroll.glb": {
+   "bytes": 19144,
+   "sha256": "ecc39bea633d3e836ecbfe57288c49981d44025f6022e41a89446c38aeb15495"
+  },
+  "kits/traveler/garments/chaps.glb": {
+   "bytes": 64876,
+   "sha256": "29c3b09072839254647a33ca29e9b7b453120adf6b8f57b1e1e1cd378f063e21"
+  },
+  "kits/traveler/garments/felt_hat.glb": {
+   "bytes": 23828,
+   "sha256": "ddbc5ed98dfaf24f7a99c3b997d30f8fad8d92c28c87894a3d5a78a1d3e0a357"
+  },
+  "kits/traveler/garments/flat_cap.glb": {
+   "bytes": 17924,
+   "sha256": "e0517ac7e1e6bf308b30cfcf254f46d4cd02f2166b81a716c4faba177de6ef3d"
+  },
+  "kits/traveler/garments/gambeson.glb": {
+   "bytes": 124560,
+   "sha256": "57ffb9a0822496ff495e3c6d3de4450279751e1d2bfc00cc4936ffb1cdb54dd6"
+  },
+  "kits/traveler/garments/knapsack.glb": {
+   "bytes": 32856,
+   "sha256": "33054c686589b738c13b6c58765e700ccbc43723b0bbf26690a44ae9f06c4c38"
+  },
+  "kits/traveler/garments/poncho.glb": {
+   "bytes": 46200,
+   "sha256": "eb88e60a89d8ec8da9015b5ae10ec5ee564a744c18f75d27cc6e5ea9db33eb47"
+  },
+  "kits/traveler/garments/prairie_skirt.glb": {
+   "bytes": 19636,
+   "sha256": "cd6885a5b17325118a92b588d8f4fe878699358a3ba31b8d7e39a274c83d4583"
+  },
+  "kits/traveler/garments/sunbonnet.glb": {
+   "bytes": 24280,
+   "sha256": "223acb9dc35c67ce748c30a133b2f4f7598dae64563a84fdd539fede134bb398"
+  },
+  "kits/traveler/garments/tool_belt.glb": {
+   "bytes": 27424,
+   "sha256": "ac114206f20f9d49d7780db0c4538466de60142642b39ae3b19ab678efa5d4d5"
+  },
+  "kits/traveler/garments/work_apron.glb": {
+   "bytes": 24228,
+   "sha256": "909c12d74262ded4383c82f15a96ba92a9e58a92de9690d3dd510f052da25c69"
+  },
+  "kits/traveler/garments/work_gloves.glb": {
+   "bytes": 29484,
+   "sha256": "40bbe71604c24cba23c6351723a6c8f88cabece77fe64ca79253615c4b156443"
+  },
+  "kits/traveler/textures/bedroll_mat.png": {
+   "bytes": 726,
+   "sha256": "7f21dbf4e7687069db8b24ab8c5e326a56f748cd67066126fb5255b21956dd0d"
+  },
+  "kits/traveler/textures/bedroll_tex.png": {
+   "bytes": 624,
+   "sha256": "8477e29ef8870dddd17043935043c45397ea4aa1b3693b019dac2e043e477040"
+  },
+  "kits/traveler/textures/chaps_mat.png": {
+   "bytes": 1850,
+   "sha256": "096629b15b7f5cc2405d5cbe96b46f8950d8f22d3b16724be8e8e279ef52ae0a"
+  },
+  "kits/traveler/textures/chaps_tex.png": {
+   "bytes": 1765,
+   "sha256": "226fb54a44f1199cd275cdf94637f60cd4883801e2dc1153009f4ccd30d6506b"
+  },
+  "kits/traveler/textures/felt_hat_mat.png": {
+   "bytes": 1221,
+   "sha256": "30ca177acac5406555cf44a0edddf8521417c0106223b1dc8fdadf1514553c09"
+  },
+  "kits/traveler/textures/felt_hat_tex.png": {
+   "bytes": 1184,
+   "sha256": "32ca8cdf816e56b3cb87c97fafb7a9a3ba3241a8d29da6e19c576f5ac55dac64"
+  },
+  "kits/traveler/textures/flat_cap_mat.png": {
+   "bytes": 1223,
+   "sha256": "9702e4615a678de03de3b91c08a4585e1139d44984ed4277d900184c24712b33"
+  },
+  "kits/traveler/textures/flat_cap_tex.png": {
+   "bytes": 1138,
+   "sha256": "984bceea4faaaafc8eeb060b9953d82a5aa195596d8ca82162a7c55da6dc5567"
+  },
+  "kits/traveler/textures/gambeson_mat.png": {
+   "bytes": 2501,
+   "sha256": "5f54de7bf1a150025411943020f5aec425578aeff5ace14dae7851d83245e0e1"
+  },
+  "kits/traveler/textures/gambeson_tex.png": {
+   "bytes": 2391,
+   "sha256": "7bf2798daab6b728a393c096201e47694d3a08cf5cc25ea0f49195df8ed5de40"
+  },
+  "kits/traveler/textures/knapsack_mat.png": {
+   "bytes": 2338,
+   "sha256": "d4997426e96c85718268ec03f8b03da34db5eedddfc5e35935903dc422159d13"
+  },
+  "kits/traveler/textures/knapsack_tex.png": {
+   "bytes": 1907,
+   "sha256": "5587fba30b047fa32a5a9dac210cfbedc4cbe80d45beb1c5bfbd40420fdfb976"
+  },
+  "kits/traveler/textures/poncho_mat.png": {
+   "bytes": 1416,
+   "sha256": "eb6165b3f9010326924c6fa8c4d9acc1ea5888619d2b486d8a434ad76dd0c3e5"
+  },
+  "kits/traveler/textures/poncho_tex.png": {
+   "bytes": 1300,
+   "sha256": "ffc0fb34c91e88e390aa4c022cc9116adf1906736462fed66e369ee466817273"
+  },
+  "kits/traveler/textures/prairie_skirt_mat.png": {
+   "bytes": 909,
+   "sha256": "ec9e81a91dd2a29fe9624d1657aac450ea0a5effdab2a7f97aea8656d913bcc2"
+  },
+  "kits/traveler/textures/prairie_skirt_tex.png": {
+   "bytes": 814,
+   "sha256": "3de698b04229e2b0d77cef0849d80330a9638de082391e89935e7dceb86bc1c4"
+  },
+  "kits/traveler/textures/sunbonnet_mat.png": {
+   "bytes": 1389,
+   "sha256": "995012ba7bcacb1194917373255981e253ba260a6ea9a0bac140dd5d208fa033"
+  },
+  "kits/traveler/textures/sunbonnet_tex.png": {
+   "bytes": 1103,
+   "sha256": "3bf3801a3801a5745a1fcb986a571871b5f7fd02ff9def50da6c1faeba8ad94f"
+  },
+  "kits/traveler/textures/tool_belt_mat.png": {
+   "bytes": 1331,
+   "sha256": "b6ff12e0c3d380be616ce3c7a2e6ba7ac743842c658b95ef36e8603c4406fde6"
+  },
+  "kits/traveler/textures/tool_belt_tex.png": {
+   "bytes": 1283,
+   "sha256": "ca531fd6c51f5015826e1463397ebce07c4739bcd778b7b304e0480fb3b95b87"
+  },
+  "kits/traveler/textures/work_apron_mat.png": {
+   "bytes": 1737,
+   "sha256": "a75b03f81a8c8964575e57bfd73fcd76769552c87ca603d682ba9e6b878f917c"
+  },
+  "kits/traveler/textures/work_apron_tex.png": {
+   "bytes": 1642,
+   "sha256": "6c6e353146d315a28a897021458e0aeb38c9ac9d0e44e282b89f6449b5910fce"
+  },
+  "kits/traveler/textures/work_gloves_mat.png": {
+   "bytes": 921,
+   "sha256": "e3f86dcbab23d8f33516573356f75187d2d322700e6813ae0c2d28ea713f256f"
+  },
+  "kits/traveler/textures/work_gloves_tex.png": {
+   "bytes": 853,
+   "sha256": "9be1323f4c82a55ce58ce9256e6dec80bc24fd064b7fb83a563840790d7df59d"
+  },
+  "kits/traveler/traveler.cfkit.json": {
+   "bytes": 16004,
+   "sha256": "3316464db3bc7b8fdf29deffa707d983d90f19bb3d31e15eddc93ae338c3a120"
+  },
+  "licenses.json": {
+   "bytes": 28215,
+   "sha256": "6c39bab142e98363afa2431e9816e54d238c3bc99418e6036e02b502a61ee3ab"
+  },
+  "recipe.schema.json": {
+   "bytes": 6164,
+   "sha256": "cd4326156e533df3cdfdfe109d89da547c7c7dc94067d0a918b205cea686e803"
+  },
+  "slot_meta.json": {
+   "bytes": 6210,
+   "sha256": "6a9563efbbbf34f7f58cc2a04e68794b262180482799e3f38d1c52da64aa018d"
+  }
+ },
+ "builtAt": "2026-11-29T17:57:39.215Z"
+}

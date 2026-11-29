@@ -7,7 +7,7 @@ import { manifestFor } from '../../src/platform/storage/slot';
 import { createMemorySettings } from '../../src/platform/settings';
 import { createFetchContentSource } from '../../src/platform/content-source';
 import type { PackedWorld, SaveManifest } from '../../src/core/save/types';
-import { characterForgePaths } from '../../src/render/characters/cf-pin';
+import { characterForgePaths, characterForgeV2Paths } from '../../src/render/characters/cf-pin';
 import { MapRenderer } from '../../src/render/map/map-renderer';
 import { describeRecipe, recipeFromStored, recipeHashOf } from '../../src/render/characters/forge';
 import {
@@ -27,9 +27,7 @@ const vendor = path.resolve('public', characterForgePaths().base);
 
 vi.mock('../../src/render/characters/forge', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/render/characters/forge')>();
-  const runtimeUrl = pathToFileURL(
-    path.resolve('public/vendor/character-forge/2.6.0/cf-runtime.mjs'),
-  ).href;
+  const runtimeUrl = pathToFileURL(path.resolve('public', characterForgeV2Paths().runtime)).href;
   class CanvasShim {
     width: number;
     height: number;
@@ -97,7 +95,7 @@ vi.mock('../../src/render/characters/forge', async (importOriginal) => {
 });
 
 beforeAll(() => {
-  // The paperdoll runs on the default runtime (Character Forge 2.6.0).
+  // The paperdoll runs on the default runtime (Character Forge 2.7.0).
   (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL(
     `${window.location.origin}${window.location.pathname}`,
   );
@@ -176,11 +174,16 @@ test('cancel writes nothing, undo restores exact hashes, focus does not, and con
     );
     expect(creatorView.value.paperdoll).toBe(false);
     const rolled = creatorView.value.hash;
-    // 2.6.0 has no v1 edit catalog, so upper/lower regions stay closed.
-    expect(creatorView.value.regionsReady).toBe(false);
-    creatorCommands.setFocus('upper');
+    expect(creatorView.value.groups.map((group) => group.id)).toEqual([
+      'head',
+      'torso',
+      'arms_hands',
+      'legs_feet',
+      'back_carried',
+    ]);
+    creatorCommands.setGroup('legs_feet');
     expect(creatorView.value.hash).toBe(rolled);
-    expect(creatorView.value.focus).toBe('full');
+    expect(creatorView.value.group).toBe('legs_feet');
     expect(creatorView.value.slots).toContain('torso_inner');
     expect(creatorView.value.slots).toContain('feet');
 

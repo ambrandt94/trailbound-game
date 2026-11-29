@@ -1,7 +1,7 @@
 /**
  * Character engine seam. `forge.ts` talks to this, never to a Forge runtime.
  *
- * `backends/v2.ts` wraps Character Forge 2.6.0. The method map:
+ * `backends/v2.ts` wraps Character Forge 2.7.0. The method map:
  *
  *   CF.init({ THREE, baseUrl })                          -> init
  *   randomRecipe(seed, { race, bodyType, role, tier,
@@ -25,7 +25,18 @@
  */
 import type { AnimationClip, AnimationMixer, Camera, Object3D } from 'three';
 import type { AvatarEngine, PlayerProfileEntry } from '../../../core/people/avatar';
-import type { EditIssue, EditPatch, ForgeCatalog, ProfileReport } from '../forge';
+import type {
+  ColorCatalog,
+  EditIssue,
+  EditPatch,
+  ForgeCatalog,
+  ItemColorState,
+  ItemPaint,
+  OutfitPresetRow,
+  ProfileReport,
+  WardrobeGroupRow,
+  WardrobeSlotRow,
+} from '../forge';
 
 export type { AvatarEngine };
 
@@ -95,6 +106,10 @@ export interface BuiltCharacter {
   socket?(name: CharacterSocket): Object3D | null;
   /** v2 live recipe swap. */
   setRecipe?(recipe: unknown): void;
+  /** v2 live colour. Returns the runtime recipe. */
+  paintItem?(slot: string, spec: ItemPaint, options?: { split?: boolean }): Promise<unknown>;
+  /** v2 bones for a slot or a slot group. */
+  anchor?(id: string): Object3D[];
   dispose(): void;
   info?: {
     ms?: number;
@@ -178,6 +193,28 @@ export interface CharacterBackend {
   dye?(recipe: unknown, colors: unknown): CharacterEquipResult;
   /** v2 `migrate`. Save schema migration is separate and lives in core. */
   migrateRecipe?(recipe: unknown): unknown;
+  /** v2 slot groups and the slots that have garments for this race. */
+  wardrobeListing(race: string): { groups: WardrobeGroupRow[]; slots: WardrobeSlotRow[] };
+  /** v2 dye presets and material ramps. */
+  colorCatalog(): ColorCatalog;
+  /** v2 colour currently on one worn slot. Null when the slot is empty. */
+  itemColor(recipe: unknown, slot: string): ItemColorState | null;
+  /** v2 `setItemColor`. Does not build a body. */
+  paintItem(
+    recipe: unknown,
+    slot: string,
+    spec: ItemPaint,
+    options?: { split?: boolean },
+  ): { recipe: unknown; warnings: string[] };
+  /** v2 role outfits. `available` is false until the traveler kit is loaded. */
+  outfitPresets(): OutfitPresetRow[];
+  /** v2 `applyOutfitPreset`. */
+  applyOutfitPreset(
+    recipe: unknown,
+    id: string,
+  ): { recipe: unknown; warnings: string[]; errors: string[] };
+  /** Dev flavor only. Loads the bundled traveler kit so role outfits can be worn. */
+  ensureDevKits(): Promise<void>;
   /**
    * Warm the runtime and the race assets during the loading screen.
    * v1 has no equivalent. v2 calls `CF.preload`.

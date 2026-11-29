@@ -1,5 +1,5 @@
 /**
- * Character Forge 2.6.0 backend. This is the only file that imports the
+ * Character Forge 2.7.0 backend. This is the only file that imports the
  * runtime or calls `CF.*`.
  *
  * With `VITE_CF_PRIVATE_ANIM_URL` unset, animation policy stays `cf`.
@@ -16,7 +16,17 @@ import * as THREE from 'three';
 import type { PlayerProfileEntry } from '../../../core/people/avatar';
 import { HERO_HEIGHT_M } from '../../../core/state/area-pace';
 import { CF2_PIN } from '../cf-pin';
-import type { EditPatch, ForgeCatalog, ProfileReport } from '../forge';
+import type {
+  ColorCatalog,
+  EditPatch,
+  ForgeCatalog,
+  ItemColorState,
+  ItemPaint,
+  OutfitPresetRow,
+  ProfileReport,
+  WardrobeGroupRow,
+  WardrobeSlotRow,
+} from '../forge';
 import { notePlaceholderRaces, v2RaceId, V1_TO_V2_RACE } from './race-map';
 import type {
   BuiltCharacter,
@@ -77,6 +87,12 @@ interface CfBody {
   setTimeScale(scale: number): void;
   socket(name: string): THREE.Object3D | null;
   setRecipe(next: unknown, opts?: { budgetMs?: number; signal?: AbortSignal }): Promise<unknown>;
+  setItemColor(
+    slot: string,
+    spec: unknown,
+    options?: { split?: boolean; channel?: string },
+  ): Promise<{ recipe: unknown; warnings?: CfIssue[] }>;
+  anchor(id: string): { bones?: THREE.Object3D[] } | null;
   dispose(): void;
 }
 
@@ -149,6 +165,46 @@ interface Cf2Api {
     region: string | Record<string, string>,
     value?: string,
   ): CharacterEquipResult;
+  listSlotGroups(): Array<{ id?: string; label?: string; order?: number }>;
+  listSlots(options?: { race?: string; withGarments?: boolean }): Array<{
+    id?: string;
+    label?: string;
+    group?: string;
+    groupLabel?: string;
+    order?: number;
+    paired?: boolean;
+    pairWith?: string | null;
+    garments?: Array<{ id?: string; label?: string }>;
+  }>;
+  listPresets(): Array<{ id?: string; label?: string; swatch?: string | null; order?: number }>;
+  listMaterialGroups(): Array<{ id?: string; label?: string; order?: number }>;
+  listMaterials(options?: { group?: string }): Array<{
+    id?: string;
+    label?: string;
+    group?: string;
+    swatch?: string;
+  }>;
+  getItemColor(
+    recipe: unknown,
+    slot: string,
+  ): {
+    linked?: boolean;
+    pair?: string | null;
+    spec?: { preset?: string; ramp?: string; rgb?: string } | null;
+    channels?: Array<{ primary?: boolean; swatch?: string }>;
+  } | null;
+  setItemColor(
+    recipe: unknown,
+    slot: string,
+    spec: unknown,
+    options?: { split?: boolean },
+  ): { recipe: unknown; warnings?: CfIssue[] };
+  listOutfitPresets(): Array<{ id?: string; label?: string; available?: boolean }>;
+  applyOutfitPreset(
+    recipe: unknown,
+    id: string,
+  ): { recipe: unknown; warnings?: CfIssue[]; errors?: CfIssue[] };
+  loadBundledKit(namespace: string): Promise<unknown>;
   migrate(
     recipe: unknown,
     options?: { to?: 2 },
@@ -171,6 +227,13 @@ interface Cf2Api {
 export function createV2Backend(): CharacterBackend {
   let api: Cf2Api | null = null;
   let catalog: ForgeCatalog | null = null;
+  let travelerLoaded = false;
+
+  async function ensureTravelerKit(): Promise<void> {
+    if (!IS_DEV || !api || travelerLoaded) return;
+    await api.loadBundledKit('traveler');
+    travelerLoaded = true;
+  }
 
   return {
     id: 'cf2',
@@ -190,7 +253,7 @@ export function createV2Backend(): CharacterBackend {
         THREE,
         baseUrl: options.baseUrl,
         animationSet,
-        // `flyerIdle` is left at the 2.6.0 default `hover`. Ground idle is
+        // `flyerIdle` is left at the runtime default `hover`. Ground idle is
         // chosen per call site by playing `Idle` (the dojo) instead of `Hover`.
         policy: { missingRaces: { ...V1_TO_V2_RACE } },
         ...(privateUrl ? { privateAnimBaseUrl: privateUrl } : {}),
@@ -331,6 +394,7 @@ export function createV2Backend(): CharacterBackend {
 
     async build(recipe: unknown, options: CharacterBuildOptions): Promise<BuiltCharacter> {
       if (!api) throw new Error('forge is not ready');
+      if (recipeNeedsTraveler(recipe)) await ensureTravelerKit();
       const budgetMs = options.budgetMs ?? DEFAULT_BUDGET_MS;
       const texSize = options.texSize === 128 || options.texSize === 512 ? options.texSize : 256;
       const body = await api.build(recipe, {
@@ -375,6 +439,13 @@ export function createV2Backend(): CharacterBackend {
         },
         setRecipe(next) {
           return body.setRecipe(next, { budgetMs, signal: options.signal });
+        },
+        async paintItem(slot, spec, paintOptions) {
+          const painted = await body.setItemColor(slot, spec, paintOptions);
+          return painted.recipe;
+        },
+        anchor(id) {
+          return body.anchor(id)?.bones ?? [];
         },
         dispose() {
           body.dispose();
@@ -452,6 +523,161 @@ export function createV2Backend(): CharacterBackend {
         typeof record.region === 'string' ? record.region : '',
         typeof record.value === 'string' ? record.value : undefined,
       );
+    },
+
+    wardrobeListing(race: string): { groups: WardrobeGroupRow[]; slots: WardrobeSlotRow[] } {
+      if (!api) return { groups: [], slots: [] };
+      return {
+        groups: api.listSlotGroups().flatMap((group) => {
+          if (!group.id) return [];
+          return [
+            {
+              id: group.id,
+              label: group.label || group.id,
+              order: typeof group.order === 'number' ? group.order : 0,
+            },
+          ];
+        }),
+        slots: api.listSlots({ race: v2RaceId(race), withGarments: true }).flatMap((slot) => {
+          if (!slot.id) return [];
+          return [
+            {
+              id: slot.id,
+              label: slot.label || slot.id,
+              group: slot.group || '',
+              groupLabel: slot.groupLabel || slot.group || '',
+              order: typeof slot.order === 'number' ? slot.order : 0,
+              paired: slot.paired === true,
+              pairWith: typeof slot.pairWith === 'string' ? slot.pairWith : null,
+              garments: (slot.garments ?? []).flatMap((garment) => {
+                if (!garment.id) return [];
+                return [{ id: garment.id, label: garment.label || garment.id }];
+              }),
+            },
+          ];
+        }),
+      };
+    },
+
+    colorCatalog(): ColorCatalog {
+      if (!api) return { presets: [], groups: [], ramps: [] };
+      return {
+        presets: api
+          .listPresets()
+          .slice()
+          .sort((left, right) => (left.order ?? 0) - (right.order ?? 0))
+          .flatMap((preset) => {
+            if (!preset.id) return [];
+            return [
+              {
+                id: preset.id,
+                label: preset.label || preset.id,
+                swatch: typeof preset.swatch === 'string' ? preset.swatch : '',
+              },
+            ];
+          }),
+        groups: api
+          .listMaterialGroups()
+          .slice()
+          .sort((left, right) => (left.order ?? 0) - (right.order ?? 0))
+          .flatMap((group) => {
+            if (!group.id) return [];
+            return [
+              {
+                id: group.id,
+                label: group.label || group.id,
+                order: typeof group.order === 'number' ? group.order : 0,
+              },
+            ];
+          }),
+        ramps: api.listMaterials().flatMap((ramp) => {
+          if (!ramp.id || !ramp.swatch) return [];
+          return [
+            {
+              id: ramp.id,
+              label: ramp.label || ramp.id,
+              group: ramp.group || '',
+              swatch: ramp.swatch,
+            },
+          ];
+        }),
+      };
+    },
+
+    itemColor(recipe: unknown, slot: string): ItemColorState | null {
+      if (!api) return null;
+      let color: ReturnType<Cf2Api['getItemColor']>;
+      try {
+        color = api.getItemColor(recipe, slot);
+      } catch {
+        return null;
+      }
+      if (!color) return null;
+      const spec = color.spec ?? null;
+      const preset = spec && typeof spec.preset === 'string' ? spec.preset : '';
+      const ramp = spec && typeof spec.ramp === 'string' ? spec.ramp : '';
+      const rgb = spec && typeof spec.rgb === 'string' ? spec.rgb : '';
+      let kind: ItemColorState['kind'] = 'default';
+      if (preset && preset !== 'Default') kind = 'preset';
+      else if (ramp) kind = 'ramp';
+      else if (rgb) kind = 'rgb';
+      const primary = color.channels?.find((channel) => channel.primary) ?? color.channels?.[0];
+      return {
+        linked: color.linked !== false,
+        pairWith: typeof color.pair === 'string' ? color.pair : null,
+        kind,
+        preset,
+        ramp,
+        rgb,
+        swatch: primary?.swatch || rgb || '',
+      };
+    },
+
+    paintItem(
+      recipe: unknown,
+      slot: string,
+      spec: ItemPaint,
+      options?: { split?: boolean },
+    ): { recipe: unknown; warnings: string[] } {
+      if (!api) throw new Error('forge is not ready');
+      const painted = api.setItemColor(
+        recipe,
+        slot,
+        spec,
+        options?.split ? { split: true } : undefined,
+      );
+      return { recipe: painted.recipe, warnings: issueLines(painted.warnings) };
+    },
+
+    outfitPresets(): OutfitPresetRow[] {
+      if (!api) return [];
+      return api.listOutfitPresets().flatMap((preset) => {
+        if (!preset.id) return [];
+        return [
+          {
+            id: preset.id,
+            label: preset.label || preset.id,
+            available: preset.available === true,
+          },
+        ];
+      });
+    },
+
+    applyOutfitPreset(
+      recipe: unknown,
+      id: string,
+    ): { recipe: unknown; warnings: string[]; errors: string[] } {
+      if (!api) throw new Error('forge is not ready');
+      const applied = api.applyOutfitPreset(recipe, id);
+      return {
+        recipe: applied.recipe,
+        warnings: issueLines(applied.warnings),
+        errors: issueLines(applied.errors),
+      };
+    },
+
+    async ensureDevKits(): Promise<void> {
+      await ensureTravelerKit();
     },
 
     migrateRecipe(recipe: unknown): unknown {
@@ -926,6 +1152,11 @@ function strings(value: unknown): string[] {
 
 function num(value: unknown, fallback = 0): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function recipeNeedsTraveler(recipe: unknown): boolean {
+  if (!isRecord(recipe) || !Array.isArray(recipe.kits)) return false;
+  return recipe.kits.some((kit) => isRecord(kit) && kit.namespace === 'traveler');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
