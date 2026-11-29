@@ -3,6 +3,7 @@
    three r187: colorSpace, colorspace_fragment, per-fragment Lambert cel, asset root.
 */
 import { THREE } from './three-runtime.js';
+import { interiorKind } from '../../../core/world/door-trigger.ts';
 /* Interiors for AreaExport buildings.
    One room exists at a time, parked at x>=5000 so it never shares a camera
    layer with the trail or the town. The test cabin in main.js stays on its
@@ -22,13 +23,7 @@ if(x<0||y<0||x>=w||y>=h)return 0;
 return grid[y*w+x];
 }
 function kindOf(row){
-const t=String(row.type||""),r=row.rec&&row.rec.recipe||"";
-if(/inn|tavern/.test(t)||r==="inn")return "inn";
-if(/shop|market/.test(t)||r==="shop")return "shop";
-if(/church|temple/.test(t)||r==="church")return "church";
-if(/blacksmith|smith/.test(t)||r==="smith")return "smith";
-if(/house|cottage|farm/.test(t)||r==="house"||r==="farm")return "house";
-return "generic";
+return interiorKind(String(row.type||""),row.rec&&row.rec.recipe||"",row.form||"");
 }
 function rng(seed){
 let s=seed>>>0||1;
