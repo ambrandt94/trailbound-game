@@ -11,3 +11,5 @@ playwright-report/
 .env
 .env.*
 !.env.example
+# Private animation pack. The dev deploy copies this in from TB_PRIVATE_PACK.
+/a/*
