@@ -149,16 +149,16 @@ export class MapRenderer {
       zones: state.bare ? null : (state.zones ?? null),
       markers: !state.bare,
       biomeWash: state.bare ? null : (state.biomeWash ?? null),
-      roleOverlay: roleDebugEnabled(),
+      roleOverlay: IS_DEV && roleDebugEnabled(),
     });
     if (!state.bare) {
       drawBuildingRoleLabels(ctx, world, drawn, this.worldRenderer.mapStep, cssW, cssH);
     }
-    if (!state.bare && roleDebugEnabled()) {
+    if (IS_DEV && !state.bare && roleDebugEnabled()) {
       drawRoleLegend(ctx, cssW);
       drawRoleInset(ctx, world, state.heroX, state.heroY, cssW, cssH);
     }
-    if (state.roleHover)
+    if (IS_DEV && state.roleHover)
       drawRoleTip(ctx, state.roleHover.sx, state.roleHover.sy, state.roleHover.text);
     const paintMs = performance.now() - paintStarted;
     this.drawMs = this.drawMs === 0 ? paintMs : this.drawMs * 0.8 + paintMs * 0.2;

@@ -1170,6 +1170,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function queryDisablesForge(): boolean {
+  if (!IS_DEV) return false;
   try {
     return new URLSearchParams(globalThis.location?.search ?? '').get('cf') === '0';
   } catch {

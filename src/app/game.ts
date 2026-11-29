@@ -117,10 +117,8 @@ import { SceneStack } from './scene-stack';
 import { AreaView } from './scenes/area-view';
 import { MinigameScene } from './scenes/minigame-scene';
 import { BootScene } from './scenes/boot';
-import { DojoScene } from './scenes/dojo';
 import { CharacterCreatorScene } from './scenes/character-creator';
 import { MapView } from './scenes/map-view';
-import { WorldGenScene } from './scenes/world-gen';
 import { TransitionScene } from './scenes/transition';
 import { DIVE_BARE_MAGNIFY, DIVE_MAP_MAGNIFY, DIVE_MAX_MAGNIFY, DiveScene } from './scenes/dive';
 import { DIVE_CAM_DIST_M, areaPxPerMetre } from '../render/area/dive-camera';
@@ -219,7 +217,7 @@ export class Game implements GameHost {
       },
       options.baseUrl ?? './',
     );
-    Object.assign(globalThis, { __tbMusic: this.musicConductor.debug() });
+    if (IS_DEV) Object.assign(globalThis, { __tbMusic: this.musicConductor.debug() });
     this.bindUi();
     this.setMode('boot');
     this.setFade(0);
@@ -594,7 +592,9 @@ export class Game implements GameHost {
         ? this.pendingArea.areaExport
         : !this.world.data || this.townFixture
           ? await loadTownFixture(
-              townFixtureId(this.townFixture ?? globalThis.location?.search ?? ''),
+              townFixtureId(
+                this.townFixture ?? (IS_DEV ? (globalThis.location?.search ?? '') : ''),
+              ),
             )
           : null;
       if (!areaExport) throw new Error('Open water. Walk ashore to enter.');
@@ -780,6 +780,7 @@ export class Game implements GameHost {
         void this.openNewWorldGen();
       },
       openWorldGen: (view) => {
+        if (!IS_DEV) return;
         void this.openWorldGenFor(view);
       },
       mapView: (kind) => {
@@ -858,13 +859,19 @@ export class Game implements GameHost {
         void this.editAvatar();
       },
       openDojo: () => {
-        if (this.stack.current()?.id === 'dojo') return;
-        settingsOpen.value = false;
-        void this.stack.replace(new DojoScene(this));
+        if (!IS_DEV) return;
+        void import('./scenes/dojo').then(({ DojoScene }) => {
+          if (this.stack.current()?.id === 'dojo') return;
+          settingsOpen.value = false;
+          void this.stack.replace(new DojoScene(this));
+        });
       },
       leaveDojo: () => {
-        const current = this.stack.current();
-        if (current instanceof DojoScene) void current.leave();
+        if (!IS_DEV) return;
+        void import('./scenes/dojo').then(({ DojoScene }) => {
+          const current = this.stack.current();
+          if (current instanceof DojoScene) void current.leave();
+        });
       },
     });
   }
@@ -892,8 +899,13 @@ export class Game implements GameHost {
     await this.openCreator('new');
   }
 
-  /** Title → New: the World step, before the character. */
+  /** Title → New: the World step, before the character. Demo skips straight to the creator. */
   private async openNewWorldGen(): Promise<void> {
+    if (!IS_DEV) {
+      await this.newGame();
+      return;
+    }
+    const { WorldGenScene } = await import('./scenes/world-gen');
     if (this.stack.current()?.id === 'WorldGen') return;
     settingsOpen.value = false;
     savedFlash.value = '';
@@ -925,6 +937,8 @@ export class Game implements GameHost {
    * is open (only the top scene updates) and its chunk maps are dropped on close.
    */
   private async openWorldGenFor(view: 'globe' | 'flat' = 'globe'): Promise<void> {
+    if (!IS_DEV) return;
+    const { WorldGenScene } = await import('./scenes/world-gen');
     const data = this.world.data;
     if (!data || this.stack.current()?.id === 'WorldGen') return;
     if (this.mode !== 'map' && this.mode !== 'area') return;

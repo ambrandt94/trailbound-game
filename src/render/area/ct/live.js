@@ -572,7 +572,9 @@ css.textContent="#tb-live-badge{position:absolute;top:10px;left:10px;z-index:6;p
 if(document.head)document.head.appendChild(css);
 }
 let replayUrl=null;
+if(IS_DEV){
 try{replayUrl=new URLSearchParams(location.search).get("replay");}catch(e){}
+}
 if(replayUrl&&typeof fetch==="function"){
 const start=function(){
 fetch(replayUrl).then(function(r){return r.text();}).then(function(text){

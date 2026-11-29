@@ -96,9 +96,11 @@ function TitleScreen() {
           <button type="button" class="action secondary" onClick={() => commands.openSettings()}>
             Settings
           </button>
-          <button type="button" class="action secondary" onClick={() => commands.openDojo()}>
-            Dojo
-          </button>
+          {IS_DEV ? (
+            <button type="button" class="action secondary" onClick={() => commands.openDojo()}>
+              Dojo
+            </button>
+          ) : null}
         </div>
       </div>
     </section>
@@ -221,19 +223,23 @@ function Toolbar() {
 }
 
 /**
- * Chunk · World · Globe on the map. Chunk and Globe glide the map camera (the
- * globe fades in over the map's last frame); World opens World Gen read-only
- * on the flat world map. Globe shows a spinner until the planet is baked.
+ * Chunk · Globe on the map, plus World in dev builds. Chunk and Globe glide
+ * the map camera (the globe fades in over the map's last frame). Globe shows
+ * a spinner until the planet is baked.
  */
 function MapViewToggle() {
   if (travelHud.value?.view !== 'map') return null;
   const g = mapGlobe.value;
-  const at = g.on ? 2 : 0;
+  const at = g.on ? (IS_DEV ? 2 : 1) : 0;
   const biomes = mapBiomeOverlay.value;
   return (
     <>
       <div class="hud-viewrow">
-        <div class="wg-modes hud-views" role="group" aria-label="Map view">
+        <div
+          class={IS_DEV ? 'wg-modes hud-views' : 'wg-modes hud-views hud-views-two'}
+          role="group"
+          aria-label="Map view"
+        >
           <span
             class="wg-mode-thumb"
             aria-hidden="true"
@@ -248,15 +254,17 @@ function MapViewToggle() {
           >
             Chunk
           </button>
-          <button
-            type="button"
-            class="wg-mode"
-            aria-pressed={false}
-            title="The flattened world map (World Gen, read-only)"
-            onClick={() => commands.openWorldGen('flat')}
-          >
-            World
-          </button>
+          {IS_DEV ? (
+            <button
+              type="button"
+              class="wg-mode"
+              aria-pressed={false}
+              title="The flattened world map (World Gen, read-only)"
+              onClick={() => commands.openWorldGen('flat')}
+            >
+              World
+            </button>
+          ) : null}
           <button
             type="button"
             class={`wg-mode${g.on ? ' on' : ''}`}
@@ -302,17 +310,19 @@ function MoreMenu() {
         <HudIcon name="person" />
         Avatar
       </button>
-      <button
-        type="button"
-        class="menu-item"
-        onClick={() => {
-          hudMenuOpen.value = false;
-          commands.openWorldGen();
-        }}
-      >
-        <HudIcon name="globe" />
-        World Gen
-      </button>
+      {IS_DEV ? (
+        <button
+          type="button"
+          class="menu-item"
+          onClick={() => {
+            hudMenuOpen.value = false;
+            commands.openWorldGen();
+          }}
+        >
+          <HudIcon name="globe" />
+          World Gen
+        </button>
+      ) : null}
       <label class="menu-item skin">
         <span>Map</span>
         <select
@@ -772,8 +782,8 @@ export function Shell() {
   useHudKeys();
   if (screen.value === 'boot') return <BootScreen />;
   if (screen.value === 'creator') return <CreatorScreen />;
-  if (screen.value === 'worldgen') return <WorldGenScreen />;
-  if (screen.value === 'dojo') return <DojoScreen />;
+  if (IS_DEV && screen.value === 'worldgen') return <WorldGenScreen />;
+  if (IS_DEV && screen.value === 'dojo') return <DojoScreen />;
   if (settingsOpen.value && screen.value !== 'play') return <SettingsPanel />;
   return (
     <>

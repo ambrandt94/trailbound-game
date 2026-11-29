@@ -254,58 +254,60 @@ export class RegionsController {
         this.zoomMul = 1;
       },
     });
-    // Debug hook for shots and tuning (World Gen only; gone on exit).
-    const g = globalThis as unknown as { __tbRegions?: unknown };
-    g.__tbRegions = {
-      state: () => this.debug(),
-      set: (patch: Partial<RegionsDebug>) => {
-        regionsDebug.value = { ...regionsDebug.value, ...patch };
-      },
-      /** Absolute zoom for screenshot harnesses. 1 is the fitted view. */
-      setZoom: (mul: number) => {
-        if (!this.cur) return;
-        const next = Math.max(0.25, Math.min(8, mul));
-        const factor = next / Math.max(1e-6, this.zoomMul);
-        this.zoom(factor);
-      },
-      commands: regionsCommands,
-      rumors: () => regionsRumors.value,
-      /** Add a rumour `east` / `north` chunk widths from the centre chunk. */
-      addRumor: (east: number, north: number, confidence: number, directionKnown: boolean) => {
-        const n = this.host.n();
-        const c = chunkToSphere(n, this.centreChunk());
-        const ca = chunkAngle(n);
-        const ax = frameAxes(c);
-        const at = normalize3([
-          c[0] + (ax.east[0] * east + ax.north[0] * north) * ca,
-          c[1] + (ax.east[1] * east + ax.north[1] * north) * ca,
-          c[2] + (ax.east[2] * east + ax.north[2] * north) * ca,
-        ]);
-        const r = makeRumor(
-          n,
-          this.nextRumorId++,
-          at,
-          confidence,
-          directionKnown,
-          this.host.seed(),
-        );
-        regionsRumors.value = [...regionsRumors.value, r];
-        regionsSelected.value = r.id;
-        return r.id;
-      },
-      /** Screen point (client px) of a sphere point, for scripted clicks. */
-      screenOf: (p: Vec3) => {
-        if (!this.cur) return null;
-        const s = regionsProject(this.frameNow(), p);
-        const rect = this.stage.getBoundingClientRect();
-        return s
-          ? { x: s.x + rect.left + rect.width / 2, y: s.y + rect.top + rect.height / 2 }
-          : null;
-      },
-    };
-    this.cleanups.push(() => {
-      delete g.__tbRegions;
-    });
+    // Debug hook for shots and tuning (dev flavor only; gone on exit).
+    if (IS_DEV) {
+      const g = globalThis as unknown as { __tbRegions?: unknown };
+      g.__tbRegions = {
+        state: () => this.debug(),
+        set: (patch: Partial<RegionsDebug>) => {
+          regionsDebug.value = { ...regionsDebug.value, ...patch };
+        },
+        /** Absolute zoom for screenshot harnesses. 1 is the fitted view. */
+        setZoom: (mul: number) => {
+          if (!this.cur) return;
+          const next = Math.max(0.25, Math.min(8, mul));
+          const factor = next / Math.max(1e-6, this.zoomMul);
+          this.zoom(factor);
+        },
+        commands: regionsCommands,
+        rumors: () => regionsRumors.value,
+        /** Add a rumour `east` / `north` chunk widths from the centre chunk. */
+        addRumor: (east: number, north: number, confidence: number, directionKnown: boolean) => {
+          const n = this.host.n();
+          const c = chunkToSphere(n, this.centreChunk());
+          const ca = chunkAngle(n);
+          const ax = frameAxes(c);
+          const at = normalize3([
+            c[0] + (ax.east[0] * east + ax.north[0] * north) * ca,
+            c[1] + (ax.east[1] * east + ax.north[1] * north) * ca,
+            c[2] + (ax.east[2] * east + ax.north[2] * north) * ca,
+          ]);
+          const r = makeRumor(
+            n,
+            this.nextRumorId++,
+            at,
+            confidence,
+            directionKnown,
+            this.host.seed(),
+          );
+          regionsRumors.value = [...regionsRumors.value, r];
+          regionsSelected.value = r.id;
+          return r.id;
+        },
+        /** Screen point (client px) of a sphere point, for scripted clicks. */
+        screenOf: (p: Vec3) => {
+          if (!this.cur) return null;
+          const s = regionsProject(this.frameNow(), p);
+          const rect = this.stage.getBoundingClientRect();
+          return s
+            ? { x: s.x + rect.left + rect.width / 2, y: s.y + rect.top + rect.height / 2 }
+            : null;
+        },
+      };
+      this.cleanups.push(() => {
+        delete g.__tbRegions;
+      });
+    }
     this.cleanups.push(
       effect(() => {
         const d = regionsDebug.value;

@@ -659,7 +659,7 @@ export class MapView implements Scene {
  * `?world=procedural`). The home map itself is unchanged.
  */
 function globePreviewSource(): Exclude<WorldSource, 'island'> | null {
-  if (typeof location === 'undefined') return null;
+  if (!IS_DEV || typeof location === 'undefined') return null;
   const want = new URLSearchParams(location.search).get('world');
   return want === 'trailbound' || want === 'procedural' ? want : null;
 }

@@ -6,5 +6,13 @@
     "jsxImportSource": "preact",
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "vite.config.ts", "tools/**/*.d.mts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "tests/**/*.ts",
+    "vite.config.ts",
+    "tools/**/*.d.mts",
+    "deploy/**/*.d.mts"
+  ]
 }

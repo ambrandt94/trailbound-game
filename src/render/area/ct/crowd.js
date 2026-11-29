@@ -77,6 +77,7 @@ n=Math.imul(n^(n>>>13),3266489917);
 return ((n^(n>>>16))>>>0)/4294967295;
 }
 function queryNum(name){
+if(!IS_DEV)return null;
 try{
 if(typeof location==="undefined"||!location.search) return null;
 const v=new URLSearchParams(location.search).get(name);
@@ -798,7 +799,7 @@ const planned=TBCharacters.planCrowd(p, count);
 memberPlan=planned.members;
 count=planned.count;
 }else memberPlan=null;
-if(window.__tbEntry)window.__tbEntry.count=count;
+if(IS_DEV&&window.__tbEntry)window.__tbEntry.count=count;
 if(canDraw()&&window.TBCharacters&&TBCharacters.crowdProvider)setBodyProvider(TBCharacters.crowdProvider());
 if(count>0) spawnAll(count);
 builtToken++;

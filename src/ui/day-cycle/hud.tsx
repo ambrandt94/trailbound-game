@@ -9,15 +9,17 @@ import { loadHudSprites } from './sprites';
 // Debug hook, like the other `__tb*` globals:
 //   __tbDayCycle.options.value = { ...__tbDayCycle.options.value, season: 'winter', fogUnits: 15 }
 //   __tbDayCycle.forceBiome('Desert')  // a biome name or recipe id; forceBiome(null) follows the party again
-Object.assign(globalThis, {
-  __tbDayCycle: {
-    options: dayCycleOptions,
-    view: dayCycle,
-    forceBiome(biome: string | null): void {
-      dayCycleOptions.value = { ...dayCycleOptions.value, biome };
+if (IS_DEV) {
+  Object.assign(globalThis, {
+    __tbDayCycle: {
+      options: dayCycleOptions,
+      view: dayCycle,
+      forceBiome(biome: string | null): void {
+        dayCycleOptions.value = { ...dayCycleOptions.value, biome };
+      },
     },
-  },
-});
+  });
+}
 
 function viewScale(small = settings.peek().hud.daySmall): number {
   const dpr = window.devicePixelRatio || 1;

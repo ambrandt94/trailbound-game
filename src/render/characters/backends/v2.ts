@@ -2,13 +2,15 @@
  * Character Forge 2.6.0 backend. This is the only file that imports the
  * runtime or calls `CF.*`.
  *
- * Public builds keep animation policy `cf`. Locomotion defaults to `full`, so
- * Idle, Walk, and Run are the CC0 Quaternius clips retargeted to the v2
- * skeleton. `flyerIdle` stays the runtime default `hover`: a winged race
- * stands in Hover. Callers that want the ground idle (the dojo) play `Idle`
- * themselves. `VITE_CF_PRIVATE_ANIM_URL` is the only switch to the private
- * Kevin Iglesias pack (`cf+ki`), and that URL must be the v2-rig pack
- * (Character Forge store `runtime_v2/private_ki/`). The pack is never vendored.
+ * With `VITE_CF_PRIVATE_ANIM_URL` unset, animation policy stays `cf`.
+ * Locomotion defaults to `full`, so Idle, Walk, and Run are the CC0
+ * Quaternius clips retargeted to the v2 skeleton. `flyerIdle` stays the
+ * runtime default `hover`: a winged race stands in Hover. Callers that want
+ * the ground idle (the dojo) play `Idle` themselves. Dev and demo builds both
+ * read `VITE_CF_PRIVATE_ANIM_URL` from the environment at build time. That is
+ * the only switch to the Kevin Iglesias pack (`cf+ki`), and the URL must be
+ * the v2-rig pack (Character Forge store `runtime_v2/private_ki/` or
+ * `private_ki_mega/`). The pack and the URL value are never committed.
  */
 import * as THREE from 'three';
 import type { PlayerProfileEntry } from '../../../core/people/avatar';
