@@ -3,6 +3,7 @@
    three r187: colorSpace, colorspace_fragment, per-fragment Lambert cel, asset root.
 */
 import { THREE } from './three-runtime.js';
+import { SIGN_FLIP_Y, assembleSign, paintSign } from '../signpost.ts';
 /* Street buildings for an AreaExport.
    One row per world-map type (trailbound-world-map src/app/engine/buildings.ts).
    `model` stays null until a Model Forge glb replaces that type; the recipe is
@@ -901,30 +902,23 @@ TBTiles.addBox(g,0.4,0.95,0.4,(tx+0.55)*cell,row.floorY+row.wallTotal+row.rise*0
 }
 }
 const SIGN_TEX=new Map();
-function glyphTexture(text,ink){
-const key=text+"|"+ink;
+function signLabel(text){
+const key="sign|"+text;
 const hit=SIGN_TEX.get(key);
 if(hit)return hit;
-const c=document.createElement("canvas");
-c.width=64;c.height=32;
-const g=c.getContext("2d");
-g.imageSmoothingEnabled=false;
-g.fillStyle="#f0e2c4";
-g.fillRect(0,0,64,32);
-g.strokeStyle="#6b4a2a";
-g.lineWidth=4;
-g.strokeRect(2,2,60,28);
-g.fillStyle=ink||"#3a2a16";
-g.font=String(text||"?").length>8?"bold 13px monospace":"bold 18px monospace";
-g.textAlign="center";
-g.textBaseline="middle";
-g.fillText(String(text||"?"),32,17);
-const tex=new THREE.CanvasTexture(c);
+const paint=paintSign(String(text||"?"));
+const tex=new THREE.DataTexture(paint.rgba,paint.texW,paint.texH);
+tex.flipY=SIGN_FLIP_Y;
 tex.magFilter=THREE.NearestFilter;
 tex.minFilter=THREE.NearestFilter;
+tex.generateMipmaps=false;
+tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
 tex.colorSpace=THREE.SRGBColorSpace;
-SIGN_TEX.set(key,tex);
-return tex;
+tex.needsUpdate=true;
+const mat=new THREE.MeshBasicMaterial({map:tex,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const packed={paint,mat};
+SIGN_TEX.set(key,packed);
+return packed;
 }
 function pixelMaterial(hex,kind){
 const c=document.createElement("canvas");
@@ -1086,22 +1080,30 @@ transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,poly
 tint.rotation.x=-Math.PI/2;
 tint.position.set(row.cx,(groundY(row.cx,row.cz)||y)+0.05,row.cz);
 holder.add(tint);
+const packed=signLabel(String(row.roleLabel||row.role||"?"));
+const sign=assembleSign({x:x,y:y,z:z},yaw,packed.paint);
 const wood=pixelMaterial("#5c3a22","cabin");
-const post=new THREE.Mesh(new THREE.BoxGeometry(0.1,1.7,0.1),wood);
-post.position.set(x,y+0.85,z);
+const post=new THREE.Mesh(new THREE.BoxGeometry(sign.post.width,sign.post.height,sign.post.depth),wood);
+post.position.set(sign.post.x,sign.post.y,sign.post.z);
+post.rotation.y=sign.post.yaw;
+post.castShadow=post.receiveShadow=true;
 holder.add(post);
-const face=new THREE.Mesh(new THREE.PlaneGeometry(1.55,0.62),new THREE.MeshLambertMaterial({map:glyphTexture(row.roleLabel||row.role,"#2a1c10"),side:THREE.FrontSide}));
-face.position.set(x,y+1.55,z);
-face.rotation.order="YXZ";
-face.rotation.y=yaw;
-face.rotation.x=0.55;
-holder.add(face);
-const back=new THREE.Mesh(new THREE.PlaneGeometry(1.55,0.62),wood);
-back.position.set(x-fx*0.025,y+1.55,z-fz*0.025);
-back.rotation.order="YXZ";
-back.rotation.y=yaw+Math.PI;
-back.rotation.x=-0.55;
-holder.add(back);
+const plank=new THREE.Mesh(new THREE.BoxGeometry(sign.board.width,sign.board.height,sign.board.depth),wood);
+plank.position.set(sign.board.x,sign.board.y,sign.board.z);
+plank.rotation.y=sign.board.yaw;
+plank.castShadow=plank.receiveShadow=true;
+holder.add(plank);
+const faceGeo=new THREE.PlaneGeometry(sign.board.width,sign.board.height);
+const anchor=new THREE.Group();
+anchor.position.set(sign.board.x,sign.board.y,sign.board.z);
+anchor.rotation.y=sign.board.yaw;
+sign.faces.forEach(function(face){
+const mesh=new THREE.Mesh(faceGeo,packed.mat);
+mesh.position.set(face.localX,face.localY,face.localZ);
+mesh.rotation.y=face.yaw;
+anchor.add(mesh);
+});
+holder.add(anchor);
 }
 function instanceBoxes(holder,rows,groundY){
 const geo=new THREE.BoxGeometry(1,2.2,1);
