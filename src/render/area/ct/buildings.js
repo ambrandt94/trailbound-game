@@ -3,6 +3,7 @@
    three r187: colorSpace, colorspace_fragment, per-fragment Lambert cel, asset root.
 */
 import { THREE } from './three-runtime.js';
+import { buildingEntry } from '../../../core/world/door-trigger.ts';
 import { SIGN_FLIP_Y, assembleSign, paintSign } from '../signpost.ts';
 /* Street buildings for an AreaExport.
    One row per world-map type (trailbound-world-map src/app/engine/buildings.ts).
@@ -439,7 +440,14 @@ if(v===DOOR)doorCells.push({tx:tx,ty:ty,x:c.x,z:c.z});
 }
 if(!nStruct)return null;
 const side=SIDE[String(b.door||"S").toUpperCase()]||SIDE.S;
-let dx=0,dz=0;
+let dx=0,dz=0,nx=side.nx,nz=side.nz,yawOut=side.yaw;
+const entry=buildingEntry(g,w,h,b.yawDeg);
+if(entry){
+const c=cellCenter(originX,originZ,m,entry.tx,entry.ty);
+dx=c.x;dz=c.z;nx=entry.nx;nz=entry.nz;yawOut=Math.atan2(nx,nz);
+doorCells.length=0;
+doorCells.push({tx:entry.tx,ty:entry.ty,x:c.x,z:c.z});
+}else{
 if(!doorCells.length&&b.doorCell&&isFinite(+b.doorCell.x)){
 const tx=Math.floor(+b.doorCell.x-plotX),ty=Math.floor(+b.doorCell.y-plotY);
 const c=cellCenter(originX,originZ,m,tx,ty);
@@ -451,7 +459,8 @@ else{
 dx=originX+(minTX+maxTX+1)/2*m;
 dz=originZ+(maxTY+0.5)*m;
 }
-const outX=dx+side.nx*(0.5*m+0.8), outZ=dz+side.nz*(0.5*m+0.8);
+}
+const outX=dx+nx*(0.5*m+0.4), outZ=dz+nz*(0.5*m+0.4);
 const outGY=groundY(outX,outZ);
 let min=Infinity,max=-Infinity,sum=0,ns=0;
 structPts.forEach(function(c){
@@ -477,7 +486,7 @@ const roof=b.roof||{};
 const blocks=[];
 for(let ty=0;ty<h;ty++)for(let tx=0;tx<w;tx++){
 const v=g[ty*w+tx];
-if(v<FLOOR)continue;
+if(v<FLOOR||v===DOOR)continue;
 const c=cellCenter(originX,originZ,m,tx,ty);
 const top=found.floorY+wallTotal+(v===TOWER?storyH:0);
 blocks.push({x:c.x,z:c.z,w:m,d:m,h:top,tbBldg:1});
@@ -496,8 +505,8 @@ slate:slate,wall:wall,roofStyle:roof.style||"gable",ridge:roof.ridge||"E-W",
 masked:true,mask:{w:w,h:h,grid:g},originX:originX,originZ:originZ,cell:m,
 plotX:plotX,plotY:plotY,
 door:{
-side:String(b.door||"S").toUpperCase(),nx:side.nx,nz:side.nz,
-yawOut:side.yaw,yawIn:yawInOf(side.yaw),
+side:Math.abs(nx)>Math.abs(nz)?(nx>0?"E":"W"):(nz>0?"S":"N"),nx:nx,nz:nz,
+yawOut:yawOut,yawIn:yawInOf(yawOut),
 x:dx,z:dz,outX:outX,outZ:outZ,outY:isFinite(outGY)?outGY:found.floorY,
 cells:doorCells
 },
@@ -1024,6 +1033,12 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(w,2.1,d),mat);
 body.position.y=1.15;
 g.add(body);
 }
+if(row.form!=="cabin"&&row.form!=="hut"&&row.form!=="longhouse"){
+const depth=Math.max(2.2,Math.min(w,d)*0.92);
+const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.78,1.5,0.08),pixelMaterial("#3a2414","door"));
+leaf.position.set(0,0.82,depth/2);
+g.add(leaf);
+}
 g.traverse(function(n){if(n.isMesh)n.castShadow=n.receiveShadow=true;});
 holder.add(g);
 }
@@ -1422,7 +1437,8 @@ parent.add(holder);
 function sendBlocks(row){
 if(row._blocksSent)return;
 row._blocksSent=1;
-sendBlocks(row);
+if(!blocks||!row.blocks)return;
+for(let i=0;i<row.blocks.length;i++)blocks.push(row.blocks[i]);
 }
 function placeBody(into,row){
 const holder=into;

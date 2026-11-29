@@ -368,11 +368,19 @@ function buildShell(spec: KitBuilding): BuildingTemplate {
   const parts: BuildingPart[] = new Array(w * d).fill('yard');
   const sx0 = Math.floor((w - spec.structW) / 2);
   const sy0 = d - spec.structD;
+  let floors = 0;
   for (let y = 0; y < spec.structD; y++) {
     for (let x = 0; x < spec.structW; x++) {
       const edge = y === 0 || x === 0 || y === spec.structD - 1 || x === spec.structW - 1;
       parts[(sy0 + y) * w + (sx0 + x)] = edge ? 'wall' : 'floor';
+      if (!edge) floors += 1;
     }
+  }
+  if (floors === 0) {
+    // A stall is only one room deep, so the cell behind the door is the floor.
+    const ix = sx0 + Math.floor(spec.structW / 2);
+    const iy = sy0 + Math.max(0, spec.structD - 2);
+    parts[iy * w + ix] = 'floor';
   }
   const doorX = sx0 + Math.max(0, Math.floor((spec.structW - 1) / 2));
   const doorY = sy0 + spec.structD - 1;
