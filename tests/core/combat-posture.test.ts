@@ -43,8 +43,13 @@ test('sprint chest pitch stays inside the cap when the run clip is already hunch
   const world = chainPitch(baked, pose.pitch);
   expect(world.chest).toBeCloseTo(DEFAULT_POSTURE.maxSprintLean, 5);
   expect(Math.abs(pose.pitch.hips)).toBeLessThanOrEqual(4);
-  expect(Math.abs(pose.pitch.chest)).toBeGreaterThan(Math.abs(pose.pitch.spine));
-  expect(Math.abs(pose.pitch.spine)).toBeGreaterThan(Math.abs(pose.pitch.hips));
+  const spine = Math.abs(pose.pitch.spine);
+  const chest = Math.abs(pose.pitch.chest);
+  expect(spine).toBeGreaterThan(Math.abs(pose.pitch.hips));
+  expect(chest).toBeGreaterThan(Math.abs(pose.pitch.hips));
+  // Higher shoulders: the lower spine carries more of the sprint than the chest.
+  expect(spine).toBeGreaterThan(chest);
+  expect(chest / spine).toBeGreaterThan(0.6);
   expect(world.head).toBeCloseTo(0, 4);
 });
 
@@ -104,7 +109,8 @@ test('a skid plant is a short spine lean and a crouch, then it is over', () => {
   const world = chainPitch(bakedLean(IDLE), pose.pitch);
   expect(world.chest).toBeCloseTo(-DEFAULT_POSTURE.skidLean, 5);
   expect(Math.abs(pose.pitch.hips)).toBeLessThanOrEqual(4);
-  expect(Math.abs(pose.pitch.chest)).toBeGreaterThan(0);
+  expect(Math.abs(pose.pitch.chest)).toBeGreaterThan(Math.abs(pose.pitch.spine));
+  expect(Math.abs(pose.pitch.spine)).toBeGreaterThan(0);
   expect(pose.crouch).toBeCloseTo(DEFAULT_POSTURE.skidCrouch, 5);
   expect(pose.strideScale).toBeCloseTo(0, 5);
   expect(pose.roll.hips).toBe(0);

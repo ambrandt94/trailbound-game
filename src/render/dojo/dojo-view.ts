@@ -93,6 +93,7 @@ export class DojoView {
   private yawReady = false;
   private yawRate = 0;
   private shownPose: ReturnType<typeof resolvePosture> | null = null;
+  private appliedBlend: LocoBlend | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.scene.background = new Color('#d9c7a4');
@@ -339,8 +340,13 @@ export class DojoView {
       clips: body.clipNames(),
       tuning: this.postureTuning,
     });
-    const shown = this.shownPose ? approachPosture(this.shownPose, pose, dt) : pose;
+    // The mixer takes `blend` this frame. Easing the additive across a clip
+    // change leaves the sprint correction on Idle, and the higher 2.6.0
+    // shoulders and head then tip backward. Follow the clip while it mixes.
+    const clipMoved = this.appliedBlend !== null && blendTravel(this.appliedBlend, blend) > 0.02;
+    const shown = !this.shownPose || clipMoved ? pose : approachPosture(this.shownPose, pose, dt);
     this.shownPose = shown;
+    this.appliedBlend = blend;
     return {
       blend,
       rate: dojoPlaybackRate(speed, blend, pose.strideScale, metrics),
@@ -404,6 +410,12 @@ const REST_POSE: MotionPose = {
 
 function clamp01(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
+}
+
+function blendTravel(from: LocoBlend, to: LocoBlend): number {
+  return (
+    Math.abs(from.idle - to.idle) + Math.abs(from.walk - to.walk) + Math.abs(from.run - to.run)
+  );
 }
 
 function locomotionRate(speed: number): number {

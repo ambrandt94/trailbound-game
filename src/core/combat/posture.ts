@@ -9,7 +9,12 @@
 
 import type { Gait } from './motor';
 
-/** Local X pitch of the Quaternius CC0 clips in the 2.2.1 humanoid, averaged over the cycle. */
+/**
+ * Local X pitch of the Quaternius CC0 clips on the 2.6.0 humanoid, averaged
+ * over the cycle. The 2.6.0 re-retarget kept these spine pitches. It moved the
+ * head pivot about 25 mm up and the shoulder about 54 mm up, which is why the
+ * sprint lean sits more on the lower spine than on the chest.
+ */
 export const QUATERNIUS_BAKED = {
   idle: { hips: -4.8, spine: 0, chest: 21.3, neck: -10.6, head: 7.4 },
   walk: { hips: -0.1, spine: 0, chest: 18.1, neck: -9.1, head: 5.6 },
@@ -56,13 +61,29 @@ export const POSTURE_CLIP_NAMES: Record<'sprint' | 'start' | 'stop' | 'skid', re
   skid: ['Skid'],
 };
 
-/** Thigh and shin lengths on cf-humanoid-29, metres in skeleton space. */
-export const CROUCH_LEG = { thigh: 0.14, shin: 0.13 };
+/**
+ * Lengths the crouch actually pivots, metres in skeleton space.
+ * Thigh is the hip-to-shin-origin segment (the knee bone is not bent).
+ * Shin is the shin origin to the ankle. On 2.6.0 the ankle is about 18 mm
+ * higher than on 2.2.1, so the lower segment is shorter.
+ */
+export const CROUCH_LEG = { thigh: 0.161, shin: 0.093 };
 
 const HIP_SHARE = 0.12;
 const HIP_LIMIT = 4;
-const SPINE_SHARE = 0.38;
-const CHEST_SHARE = 0.62;
+/**
+ * Sprint and start. The higher 2.6.0 shoulder swings ahead of the hips when
+ * most of the fold is on the chest, so the lower spine takes the larger share.
+ * The two still sum to the chest cap.
+ */
+const FORWARD_SPINE_SHARE = 0.58;
+const FORWARD_CHEST_SHARE = 0.42;
+/**
+ * Stop and skid. Weight stays on the chest. Putting this backward pitch on
+ * the lower spine throws the higher shoulders behind the hips.
+ */
+const PLANT_SPINE_SHARE = 0.38;
+const PLANT_CHEST_SHARE = 0.62;
 /** (m/s) * (rad/s) that saturates the bank cap. */
 const BANK_FULL = 18;
 
@@ -198,13 +219,19 @@ export function crouchBend(drop: number): { thigh: number; shin: number } {
   return { thigh: (-hip * 180) / Math.PI, shin: ((Math.PI - knee) * 180) / Math.PI };
 }
 
-function distributePitch(baked: BakedLean, targetChest: number, headStab: number): BoneAngles {
+function distributePitch(
+  baked: BakedLean,
+  targetChest: number,
+  headStab: number,
+  spineShare: number,
+  chestShare: number,
+): BoneAngles {
   const bakedChest = baked.hips + baked.spine + baked.chest;
   const delta = targetChest - bakedChest;
   const hips = clamp(delta * HIP_SHARE, -HIP_LIMIT, HIP_LIMIT);
   const remain = delta - hips;
-  const spine = remain * SPINE_SHARE;
-  const chest = remain * CHEST_SHARE;
+  const spine = remain * spineShare;
+  const chest = remain * chestShare;
   const worldChest = bakedChest + hips + spine + chest;
   const bakedHead = worldChest + baked.neck + baked.head;
   const headTarget = bakedHead * (1 - clamp(headStab, 0, 1));
@@ -285,7 +312,13 @@ export function resolvePosture(input: PostureInput): PosturePose {
     poseGait = plant > 0;
   }
   const pitch = poseGait
-    ? distributePitch(baked, target, tuning.headStabilization)
+    ? distributePitch(
+        baked,
+        target,
+        tuning.headStabilization,
+        braking ? PLANT_SPINE_SHARE : FORWARD_SPINE_SHARE,
+        braking ? PLANT_CHEST_SHARE : FORWARD_CHEST_SHARE,
+      )
     : { ...ZERO_BONES };
   const product = Math.max(0, input.speed) * input.yawRate;
   const bankMax = Math.max(0, tuning.bankMax);

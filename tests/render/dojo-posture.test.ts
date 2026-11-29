@@ -34,16 +34,16 @@ function rig() {
   head.position.y = 0.04;
   const thigh = new Group();
   thigh.name = 'Thigh_L';
-  thigh.position.y = 0.02;
+  thigh.position.set(0.076, 0.02, -0.006);
   const knee = new Group();
   knee.name = 'Knee_L';
-  knee.position.y = 0.14;
+  knee.position.set(0.005, 0.14, -0.006);
   const shin = new Group();
   shin.name = 'Shin_L';
-  shin.position.y = 0.02;
+  shin.position.set(-0.005, 0.02, 0.006);
   const foot = new Group();
   foot.name = 'Foot_L';
-  foot.position.y = 0.11;
+  foot.position.set(0.011, 0.092, -0.005);
   root.add(trans);
   trans.add(hips);
   hips.add(pelvis, spine);
@@ -85,7 +85,7 @@ test('lean bends the spine and leaves the root and the foot alone', () => {
   expect(worldPitch(root, 'Chest')).toBeCloseTo(once, 1);
   const after = boneWorldY(root, 'Foot_L');
   expect(after).toBeCloseTo(before ?? 0, 4);
-  expect(foot.position.y).toBeCloseTo(0.11, 5);
+  expect(foot.position.y).toBeCloseTo(0.092, 5);
 });
 
 test('a crouch drops the hips and keeps the foot on the ground', () => {
