@@ -460,30 +460,6 @@ test('v2 builds a character, migrates a cf1 recipe in memory, and ignores KI unl
     expect(
       fetched.some((url) => url.toLowerCase().includes('ki_') || url.includes('ki_manifest')),
     ).toBe(false);
-
-    const opted = createV2Backend();
-    const privateFetches: string[] = [];
-    const restorePrivate = installFetch(vendor2, 'cf2-private/', privateFetches);
-    try {
-      await opted.init({
-        runtimeUrl: pathToFileURL(path.join(vendor2, 'cf-runtime.mjs')).href,
-        baseUrl: 'http://cf2-private/',
-        privateAnimBaseUrl: 'http://cf2-private/private-ki/',
-        platform: platformWithFetch(platform),
-      });
-      const recipe = opted.generate({
-        seed: 9,
-        profileEntry: { ages: { adult: 1 } },
-        race: 'human',
-      });
-      await expect(opted.build(recipe, { budgetMs: 0 })).rejects.toThrow(
-        /private|ki_manifest|HTTP/i,
-      );
-      expect(privateFetches.some((url) => url.includes('ki_manifest.json'))).toBe(true);
-    } finally {
-      restorePrivate();
-      opted.dispose();
-    }
   } finally {
     restoreFetch();
     backend.dispose();

@@ -9,6 +9,8 @@
  * Placement rotates a stamp in 90° steps so its door faces the street.
  * The stamp's bounding box is the plot; cells that are not yard or void are structure.
  */
+import { ensureBuildingEntry } from './door-trigger';
+
 export type Cardinal = 'N' | 'E' | 'S' | 'W';
 
 export type RoofStyle = 'gable' | 'hip' | 'shed' | 'flat' | 'cross-gable';
@@ -790,7 +792,9 @@ export function placedMaskAtYaw(
   yawDeg: number,
 ): { parts: BuildingPart[]; w: number; d: number } | null {
   const yaw = ((Math.round(yawDeg) % 360) + 360) % 360;
-  if (yaw % 90 === 0) return placedMask(id, yaw as BuildingRotation);
+  // Quarter turns go through the stamp rotator, which spins the other way
+  // from the lot yaw and the three.js mesh. 90° of lot yaw is 270° of stamp.
+  if (yaw % 90 === 0) return placedMask(id, ((360 - yaw) % 360) as BuildingRotation);
   const key = `${id}@${yaw}`;
   const cached = YAW_MASKS.get(key);
   if (cached) return cached;
@@ -814,8 +818,9 @@ export function placedMaskAtYaw(
   for (const [x, y] of corners) {
     const dx = x - cx;
     const dy = y - cy;
-    const rx = cx + dx * cos - dy * sin;
-    const ry = cy + dx * sin + dy * cos;
+    // Same rotation as the lot and the mesh: template south (the door) goes to (sin yaw, cos yaw).
+    const rx = cx + dx * cos + dy * sin;
+    const ry = cy - dx * sin + dy * cos;
     minX = Math.min(minX, rx);
     minY = Math.min(minY, ry);
     maxX = Math.max(maxX, rx);
@@ -841,7 +846,7 @@ export function placedMaskAtYaw(
           const wy = y0 + y + oy;
           const dx = wx - cx;
           const dy = wy - cy;
-          const part = sample(cx + dx * cos + dy * sin, cy - dx * sin + dy * cos);
+          const part = sample(cx + dx * cos - dy * sin, cy + dx * sin + dy * cos);
           counts.set(part, (counts.get(part) ?? 0) + 1);
         }
       }
@@ -849,7 +854,7 @@ export function placedMaskAtYaw(
       let n = 0;
       for (const [part, count] of counts) {
         if (part === 'void') continue;
-        if (count > n) {
+        if (count > n || (count === n && part === 'door')) {
           best = part;
           n = count;
         }
@@ -857,6 +862,7 @@ export function placedMaskAtYaw(
       parts[y * w + x] = n >= 2 ? best : 'void';
     }
   }
+  ensureBuildingEntry(parts, w, d, yaw);
   const mask = { parts, w, d };
   if (YAW_MASKS.size > 360) YAW_MASKS.clear();
   YAW_MASKS.set(key, mask);

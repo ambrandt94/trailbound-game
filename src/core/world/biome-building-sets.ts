@@ -366,7 +366,7 @@ export function roofMaterialForSet(setId: string): RoofMaterialId {
   }
 }
 
-/** Stone and timber townhouses. A capital stays a city even on grassland. */
+/** Stone and timber townhouses. A town or city stays built even on grassland. */
 export function urbanForm(setId: string, role: BuildingRole): BuildingForm {
   const civic =
     role === 'keep' ||

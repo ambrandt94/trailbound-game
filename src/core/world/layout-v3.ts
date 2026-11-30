@@ -258,10 +258,16 @@ export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
 
   const gateCount = Math.max(1, entries.length);
   const assigned = assignRoles(style, cls, lots, target, gateCount, rngRole, dropNotes, big);
+  // Towns and cities keep real buildings. Tents stay on camps, hamlets,
+  // villages, and orc war camps, including a grassland town that would
+  // otherwise fall through to the yurt set.
+  const urban =
+    style.id !== 'orc' &&
+    (cls === 'town' || cls === 'city' || cls === 'capital' || cls === 'metropolis');
   const buildings = assigned.flatMap((role, index) => {
     const lot = lots[index];
     if (!lot || !role) return [];
-    const built = makeBuilding(role, lot, style, set, index, big && style.id !== 'orc');
+    const built = makeBuilding(role, lot, style, set, index, urban);
     return built ? [built] : [];
   });
 

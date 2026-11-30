@@ -350,8 +350,6 @@ interface InitOptions {
   enabled?: boolean;
   profile?: unknown;
   force?: boolean;
-  /** Forwarded to the backend. Unset leaves the public animation set alone. */
-  privateAnimBaseUrl?: string;
   /** Headless Character Forge 2 hooks. v1 ignores them. */
   platform?: CharacterPlatform;
 }
@@ -786,7 +784,6 @@ async function bindBackend(selected: CharacterBackend, options: InitOptions): Pr
     runtimeUrl: options.runtimeUrl ?? resolvePublic(paths.runtime),
     baseUrl: options.baseUrl ?? resolvePublic(paths.base),
     profile: options.profile,
-    privateAnimBaseUrl: options.privateAnimBaseUrl,
     platform: options.platform,
   });
 }

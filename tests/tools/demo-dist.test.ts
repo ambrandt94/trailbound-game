@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 
 /**
- * Markers that a demo build must not ship. The private animation URL is not
- * one of them: both flavors inline VITE_CF_PRIVATE_ANIM_URL when it is set.
+ * Markers that a demo build must not ship. The private pack loader is one of
+ * them: a demo build constant-folds that path out, so the loader and the
+ * `cfpack` container name are absent even if the URL was set at build time.
  */
 const MARKERS = [
   'dojo-panel',
@@ -59,6 +60,36 @@ test('demo dist drops dev tools and ships a noindex header', () => {
     const text = readFileSync(file, 'utf8');
     for (const marker of MARKERS) {
       if (text.includes(marker)) hits.push(`${marker} in ${file.slice(dist.length + 1)}`);
+    }
+  }
+  expect(hits).toEqual([]);
+});
+
+/** Strings that only the private pack loader (or its container name) would leave behind. */
+const PACK_MARKERS = ['cfpack', 'cf-pack-loader', 'cfq/1', '[cf-pack]'];
+
+function everyFile(dir: string, out: string[]): void {
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    const info = statSync(path);
+    if (info.isDirectory()) everyFile(path, out);
+    else out.push(path);
+  }
+}
+
+test('demo dist has no private pack loader and no cfpack string', () => {
+  if (!existsSync(indexHtml)) return;
+  const files: string[] = [];
+  everyFile(dist, files);
+  const hits: string[] = [];
+  for (const file of files) {
+    const base = file.slice(dist.length + 1);
+    if (/cf-?pack/i.test(base)) hits.push(`pack path ${base}`);
+    if (!/\.(?:js|css|html)$/.test(file) || file.endsWith('.map')) continue;
+    const text = readFileSync(file, 'utf8');
+    for (const marker of PACK_MARKERS) {
+      if (text.includes(marker)) hits.push(`${marker} in ${base}`);
     }
   }
   expect(hits).toEqual([]);
