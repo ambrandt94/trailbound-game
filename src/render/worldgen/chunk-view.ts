@@ -13,6 +13,27 @@ export interface ChunkViewState {
   cy: number;
 }
 
+/** A location browser pin, in raster px. */
+export interface ChunkMarker {
+  id: string;
+  x: number;
+  y: number;
+  /** `settlement`, `site` or `poi`. */
+  kind: string;
+  /** Size class (or node kind) for the pin size. */
+  cls: string;
+}
+
+const PIN_R: Record<string, number> = {
+  metropolis: 6,
+  capital: 6,
+  city: 5,
+  town: 4.5,
+  village: 3.5,
+  hamlet: 2.8,
+  camp: 2.8,
+};
+
 export class ChunkView {
   readonly canvas: HTMLCanvasElement;
   private raster: ChunkRaster | null = null;
@@ -28,6 +49,10 @@ export class ChunkView {
   /** Biome the legend singles out, or null. */
   focus: number | null = null;
   private wash: { key: string; canvas: HTMLCanvasElement } | null = null;
+  /** Location browser pins (dev). Empty draws nothing. */
+  markers: ChunkMarker[] = [];
+  /** Selected pin id, ringed. */
+  selected: string | null = null;
 
   constructor(private readonly host: HTMLElement) {
     this.canvas = document.createElement('canvas');
@@ -37,6 +62,11 @@ export class ChunkView {
 
   get hasRaster(): boolean {
     return !!this.raster;
+  }
+
+  /** Side of the raster on show, px (0 when none). */
+  get rasterSize(): number {
+    return this.raster?.size ?? 0;
   }
 
   invalidate(): void {
@@ -77,6 +107,37 @@ export class ChunkView {
     if (!this.raster) return 1;
     const fit = (Math.min(this.w, this.h) * 0.92) / this.raster.size;
     return fit * this.state.zoom;
+  }
+
+  /** Pin under a client point (within a few px), or null. */
+  pickMarker(clientX: number, clientY: number, slopPx = 9): string | null {
+    if (!this.raster || !this.markers.length) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    const s = this.scale();
+    const x0 = rect.width / 2 - this.state.cx * s;
+    const y0 = rect.height / 2 - this.state.cy * s;
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    let best: string | null = null;
+    let bestD = slopPx;
+    for (const m of this.markers) {
+      const d = Math.hypot(x0 + m.x * s - px, y0 + m.y * s - py);
+      if (d <= bestD) {
+        bestD = d;
+        best = m.id;
+      }
+    }
+    return best;
+  }
+
+  /** Centre the view on a raster point, zooming in to at least `minZoom`. */
+  centreOn(x: number, y: number, minZoom = 1): void {
+    if (!this.raster) return;
+    this.state.zoom = Math.max(this.state.zoom, Math.min(24, minZoom));
+    this.state.cx = x;
+    this.state.cy = y;
+    this.clampCentre();
+    this.dirty = true;
   }
 
   pan(dx: number, dy: number): void {
@@ -140,6 +201,7 @@ export class ChunkView {
     g.strokeStyle = 'rgba(255,255,255,0.85)';
     g.lineWidth = 2;
     g.strokeRect(x0 - 1, y0 - 1, r.size * s + 2, r.size * s + 2);
+    this.drawMarkers(g, x0, y0, s, w, h);
     if (!this.showLabels) return true;
     g.font = '12px "Pixel Operator", monospace';
     g.textAlign = 'center';
@@ -163,6 +225,56 @@ export class ChunkView {
       }
     }
     return true;
+  }
+
+  private drawMarkers(
+    g: CanvasRenderingContext2D,
+    x0: number,
+    y0: number,
+    s: number,
+    w: number,
+    h: number,
+  ): void {
+    let picked: { x: number; y: number } | null = null;
+    for (const m of this.markers) {
+      const x = x0 + m.x * s;
+      const y = y0 + m.y * s;
+      if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      if (m.id === this.selected) picked = { x, y };
+      g.lineWidth = 1.5;
+      g.strokeStyle = '#2a1a0c';
+      if (m.kind === 'poi') {
+        const r = 3.2;
+        g.fillStyle = '#b48ce0';
+        g.beginPath();
+        g.moveTo(x, y - r);
+        g.lineTo(x + r, y);
+        g.lineTo(x, y + r);
+        g.lineTo(x - r, y);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      } else {
+        const r = PIN_R[m.cls] ?? 2.5;
+        g.fillStyle = m.kind === 'site' ? '#8fbf7a' : '#f1e3c0';
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+      }
+    }
+    if (picked) {
+      g.lineWidth = 2.5;
+      g.strokeStyle = '#ffd36e';
+      g.beginPath();
+      g.arc(picked.x, picked.y, 10, 0, Math.PI * 2);
+      g.stroke();
+      g.lineWidth = 1;
+      g.strokeStyle = '#2a1a0c';
+      g.beginPath();
+      g.arc(picked.x, picked.y, 12, 0, Math.PI * 2);
+      g.stroke();
+    }
   }
 
   /** The overlay / focus wash for the current raster, rebuilt only when either changes. */

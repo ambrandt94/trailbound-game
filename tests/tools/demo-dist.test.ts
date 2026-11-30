@@ -26,6 +26,8 @@ const MARKERS = [
   'Feel preset',
   'Opening the dojo',
   'World Gen',
+  'Location browser',
+  'Preview as a new player',
   'Role outfits',
   'wagoneer',
 ];

@@ -5,6 +5,7 @@
  */
 import { signal } from '@preact/signals';
 import type { ChunkAddr, StartCandidate } from '../core/planet';
+import type { ChunkContents } from '../core/world/location-contents';
 import type { Biome, WorldSettings } from '../core/world/models';
 
 export type WgMode = 'globe' | 'flat' | 'chunk' | 'regions';
@@ -98,6 +99,16 @@ export const wgChunk = signal<WgChunkView | null>(null);
 export const wgCached = signal<string[]>([]);
 /** Ticks while a chunk generates so the progress bar moves. */
 export const wgClock = signal(0);
+/** Location browser: everything in the chunk on show (dev only, never saved). */
+export const wgContents = signal<ChunkContents | null>(null);
+/** Selected settlement or point of interest id in the chunk on show. */
+export const wgLocation = signal<string | null>(null);
+/** Location browser: preview what a new player would see (prod gating). */
+export const wgRevealPreview = signal(false);
+/** Location browser tab: the chunk list or the picked place. */
+export const wgBrowserTab = signal<'chunk' | 'place'>('chunk');
+/** Location browser open on the chunk view. */
+export const wgBrowserOpen = signal(true);
 
 export interface WorldGenCommands {
   setSettings(patch: Partial<WorldSettings>): void;
@@ -111,6 +122,8 @@ export interface WorldGenCommands {
   /** Generate (or reuse) a chunk's local map and show it. */
   openChunk(addr: ChunkAddr): void;
   cancelChunk(): void;
+  /** Select a settlement or point of interest (null clears) and centre the map on it. */
+  selectLocation(id: string | null, centre?: boolean): void;
   /** From the chunk view back to the globe or world map it was opened from. */
   backToPlanet(): void;
   /** New world: go on to the character. */
@@ -132,6 +145,7 @@ export const wgCommands: WorldGenCommands = {
   togglePickStart() {},
   openChunk() {},
   cancelChunk() {},
+  selectLocation() {},
   backToPlanet() {},
   confirm() {},
   quickStart() {},

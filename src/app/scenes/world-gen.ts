@@ -23,10 +23,12 @@ import {
   type ChunkAddr,
   type PlanetField,
 } from '../../core/planet';
+import type { ChunkRaster } from '../../core/planet';
+import type { ChunkContents } from '../../core/world/location-contents';
 import { Biome, clampSettings, worldSizeKm, type WorldSettings } from '../../core/world/models';
 import { MIN_HOME_LAND, chunkLandShare, settingsShape } from '../../core/world/planet-chunk';
 import { ChunkCache } from '../../render/worldgen/chunk-cache';
-import { ChunkView } from '../../render/worldgen/chunk-view';
+import { ChunkView, type ChunkMarker } from '../../render/worldgen/chunk-view';
 import { JobRunner } from '../../render/worldgen/job-runner';
 import type { BakeDone, ChunkDone, WorldGenReply } from '../../render/worldgen/jobs';
 import {
@@ -57,12 +59,15 @@ import {
   bindWorldGen,
   DEFAULT_WG_LAYERS,
   wgBake,
+  wgBrowserTab,
   wgCached,
   wgChunk,
   wgClock,
+  wgContents,
   wgExisting,
   wgInspect,
   wgLayers,
+  wgLocation,
   wgMode,
   wgPickStart,
   wgStart,
@@ -108,7 +113,7 @@ export class WorldGenScene implements Scene {
   private regions: RegionsController | null = null;
   private readonly bakeRunner = new JobRunner((r) => this.onBake(r));
   private readonly chunkRunner = new JobRunner((r) => this.onChunk(r));
-  private readonly cache = new ChunkCache();
+  private readonly cache = new ChunkCache<{ raster: ChunkRaster; contents: ChunkContents }>();
   private bakeKey = '';
   private bakeStage: 'preview' | 'full' | '' = '';
   private debounce: ReturnType<typeof setTimeout> | null = null;
@@ -158,6 +163,8 @@ export class WorldGenScene implements Scene {
       wgLayers.value = { ...DEFAULT_WG_LAYERS };
       wgInspect.value = null;
       wgChunk.value = null;
+      wgContents.value = null;
+      wgLocation.value = null;
       wgCached.value = [];
       wgPickStart.value = false;
       wgStarts.value = [];
@@ -195,6 +202,7 @@ export class WorldGenScene implements Scene {
       },
       openChunk: (addr) => this.openChunk(addr),
       cancelChunk: () => this.cancelChunk(),
+      selectLocation: (id, centre) => this.selectLocation(id, centre ?? false),
       backToPlanet: () => this.backToPlanet(),
       confirm: () => void this.options.onConfirm(),
       quickStart: () => void this.options.onQuickStart(),
@@ -266,6 +274,8 @@ export class WorldGenScene implements Scene {
       wgExisting.value = null;
       wgInspect.value = null;
       wgChunk.value = null;
+      wgContents.value = null;
+      wgLocation.value = null;
       wgCached.value = [];
       wgStarts.value = [];
       wgStart.value = null;
@@ -301,6 +311,7 @@ export class WorldGenScene implements Scene {
     wgCached.value = [];
     this.cancelChunk();
     wgChunk.value = null;
+    this.showContents(null);
     wgInspect.value = null;
     this.requestBake(false);
     this.syncStart();
@@ -531,14 +542,15 @@ export class WorldGenScene implements Scene {
         estimateMs: 0,
         genMs: 0,
         cached: true,
-        land: hit.land,
-        minM: hit.minM,
-        maxM: hit.maxM,
-        towns: hit.nodes.length,
-        tiles: hit.tiles,
+        land: hit.raster.land,
+        minM: hit.raster.minM,
+        maxM: hit.raster.maxM,
+        towns: hit.raster.nodes.length,
+        tiles: hit.raster.tiles,
         message: '',
       };
-      this.chunkView?.setRaster(hit);
+      this.chunkView?.setRaster(hit.raster);
+      this.showContents(hit.contents);
       this.shownChunk = addr;
       this.view?.setOverlayImage(this.chunkView?.image() ?? null);
       this.setMode('chunk');
@@ -591,7 +603,7 @@ export class WorldGenScene implements Scene {
     }
     if (reply.type !== 'chunk') return;
     const done: ChunkDone = reply;
-    this.cache.set(job.key, done.raster);
+    this.cache.set(job.key, { raster: done.raster, contents: done.contents });
     wgCached.value = this.cache.keys();
     const s = this.settings();
     const guess = GEN_GUESS_MS[s.worldScale] ?? 3000;
@@ -612,9 +624,47 @@ export class WorldGenScene implements Scene {
       message: '',
     };
     this.chunkView?.setRaster(done.raster);
+    this.showContents(done.contents);
     this.shownChunk = done.addr;
     this.view?.setOverlayImage(this.chunkView?.image() ?? null);
     this.setMode('chunk');
+  }
+
+  // —— location browser (dev) ——
+
+  /** Put a chunk's contents on show: the browser list and the map pins. */
+  private showContents(contents: ChunkContents | null): void {
+    const prev = wgLocation.value;
+    batch(() => {
+      wgContents.value = contents;
+      wgLocation.value = contents && prev && contents.rows.some((r) => r.id === prev) ? prev : null;
+    });
+    const view = this.chunkView;
+    if (!view) return;
+    const step = contents ? contents.tiles / Math.max(1, view.rasterSize) : 1;
+    view.markers = contents
+      ? contents.rows.map((r): ChunkMarker => ({
+          id: r.id,
+          x: r.x / step,
+          y: r.y / step,
+          kind: r.kind,
+          cls: r.settlementClass,
+        }))
+      : [];
+    view.selected = wgLocation.value;
+    view.invalidate();
+  }
+
+  private selectLocation(id: string | null, centre: boolean): void {
+    wgLocation.value = id;
+    const view = this.chunkView;
+    if (!view) return;
+    view.selected = id;
+    if (id && centre) {
+      const m = view.markers.find((x) => x.id === id);
+      if (m) view.centreOn(m.x, m.y, 3);
+    }
+    view.invalidate();
   }
 
   // —— view ——
@@ -916,7 +966,15 @@ export class WorldGenScene implements Scene {
       this.regions?.click(x, y);
       return;
     }
-    if (wgMode.value === 'chunk' || this.anim) return;
+    if (this.anim) return;
+    if (wgMode.value === 'chunk') {
+      const id = this.chunkView?.pickMarker(x, y) ?? null;
+      if (id) {
+        wgBrowserTab.value = 'place';
+        this.selectLocation(id, false);
+      }
+      return;
+    }
     const addr = this.view?.pick(x, y);
     if (!addr) return;
     if (wgPickStart.value && !this.readOnly) this.pickStart(addr);
