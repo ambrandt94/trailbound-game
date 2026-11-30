@@ -822,10 +822,86 @@
   gap: calc(10px * var(--tb-ui-scale));
 }
 
+#ui .creator.tb-wardrobe {
+  width: min(36rem, calc(100% - 280px));
+}
+
+#ui .body-hit {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(28px * var(--tb-ui-scale));
+  padding: 0 calc(4px * var(--tb-ui-scale));
+  border-style: solid;
+  border-width: calc(4px * var(--tb-ui-scale));
+  border-radius: 0;
+  border-color: transparent;
+  color: var(--tb-ink);
+  background: var(--tb-cream);
+  font-size: calc(16px * var(--tb-ui-scale));
+  line-height: 1;
+  border-image-source: url('./sprites/tab_normal.png');
+  border-image-slice: 4 fill;
+  border-image-width: calc(4px * var(--tb-ui-scale));
+}
+
+#ui .body-hit.on,
+#ui .body-hit[aria-pressed='true'] {
+  color: var(--tb-cream);
+  background: var(--tb-leather);
+  border-image-source: url('./sprites/tab_selected.png');
+  box-shadow: none;
+  outline: calc(3px * var(--tb-ui-scale)) solid var(--tb-brass);
+  outline-offset: calc(-6px * var(--tb-ui-scale));
+}
+
+@media (max-width: 1100px) {
+  #ui .creator.tb-wardrobe {
+    position: absolute;
+    top: 28%;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    overflow: auto;
+  }
+
+  #ui .body-map {
+    display: none;
+  }
+
+  #ui .tb-wardrobe-columns {
+    min-height: 16rem;
+  }
+}
+
+#ui .color-well {
+  box-sizing: border-box;
+  width: calc(44px * var(--tb-ui-scale));
+  height: calc(36px * var(--tb-ui-scale));
+  padding: 0;
+  border: calc(4px * var(--tb-ui-scale)) solid var(--tb-ink);
+  background: var(--tb-cream);
+  cursor: pointer;
+}
+
+#ui .color-well.on {
+  outline: calc(3px * var(--tb-ui-scale)) solid var(--tb-brass);
+}
+
+#ui .ramp-swatches {
+  max-height: calc(120px * var(--tb-ui-scale));
+}
+
 #ui .tb-wardrobe {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto;
   min-height: 0;
   overflow: hidden;
 }
@@ -1142,6 +1218,12 @@
   background: var(--tb-leather);
 }
 
+@media (max-width: 1100px) {
+  #ui .tb-wardrobe-columns {
+    min-height: 16rem;
+  }
+}
+
 @media (max-width: 800px) {
   #ui .creator {
     border-top-width: calc(10px * var(--tb-ui-scale));
@@ -1151,6 +1233,7 @@
   #ui .tb-wardrobe-columns {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 18rem;
   }
 
   #ui .slider,

@@ -57,18 +57,21 @@ export function assertPackedWorld(value: PackedWorld): PackedWorld {
  * stored v1 recipe into `legacyRecipe` verbatim. The runtime migrates that copy in memory.
  * The schema 2 → 3 steps still land with people in G3.
  *
- * A save's `cfPin` is separate from the schema. Pins from Character Forge 1.x
- * and from 2.2.1 (the last old-skeleton runtime this game shipped) are rewritten
- * to {@link CURRENT_CF_PIN} on load. The avatar recipe is not rewritten here.
+ * A save's `cfPin` is separate from the schema. Pins from Character Forge 1.x,
+ * from 2.2.1 (the last old-skeleton runtime this game shipped), and from 2.6.0
+ * are rewritten to {@link CURRENT_CF_PIN} on load. The avatar recipe is not
+ * rewritten here. Item colours live on `recipe.colors` inside that recipe, so
+ * a 2.6.0 save with no colours still loads, and a recipe that already has
+ * colours keeps them.
  */
 export const SAVE_SCHEMA = 5;
 
 /** Character Forge runtime a migrated save records. Matches `current.json`. */
-export const CURRENT_CF_PIN: CfPin = { version: '2.6.0', generatorVersion: '1' };
+export const CURRENT_CF_PIN: CfPin = { version: '2.7.0', generatorVersion: '1' };
 
-/** True for a Character Forge 1.x pin or the old-skeleton 2.2.1 pin. */
+/** True for a pin this game used to write and no longer runs. */
 export function legacyCfPin(pin: CfPin): boolean {
-  return pin.version === '2.2.1' || /^1\.\d+\.\d+$/.test(pin.version);
+  return pin.version === '2.2.1' || pin.version === '2.6.0' || /^1\.\d+\.\d+$/.test(pin.version);
 }
 
 export function migrate(

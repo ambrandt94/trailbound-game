@@ -36,6 +36,44 @@ export interface DyeView {
   swatches: number[][];
 }
 
+export interface WardrobeSlotView {
+  id: string;
+  label: string;
+  paired: boolean;
+  pairWith: string | null;
+}
+
+export interface WardrobeGroupView {
+  id: string;
+  label: string;
+  slots: WardrobeSlotView[];
+}
+
+export interface SwatchHex {
+  id: string;
+  label: string;
+  swatch: string;
+  group?: string;
+}
+
+export interface ItemColorView {
+  /** Paired left/right slots can be coloured apart. */
+  canSplit: boolean;
+  split: boolean;
+  kind: 'default' | 'preset' | 'ramp' | 'rgb';
+  preset: string;
+  ramp: string;
+  rgb: string;
+  swatch: string;
+}
+
+export interface RolePresetView {
+  id: string;
+  label: string;
+}
+
+export type ItemPaintView = { preset: string } | { ramp: string } | { rgb: string } | null;
+
 export interface StateView {
   name: string;
   value: string;
@@ -80,11 +118,18 @@ export interface CreatorView {
   garment: string;
   garments: string[];
   worn: Record<string, string>;
+  /** Body regions that have something to wear for this race. */
+  groups: WardrobeGroupView[];
+  group: string;
   dyes: DyeView[];
+  presets: SwatchHex[];
+  rampGroups: Array<{ id: string; label: string }>;
+  ramps: SwatchHex[];
+  rampGroup: string;
+  itemColor: ItemColorView | null;
+  /** Dev flavor only. Empty in the demo. */
+  rolePresets: RolePresetView[];
   paperdoll: boolean;
-  focus: 'full' | 'upper' | 'lower';
-  /** Upper and lower lists exist only when the edit catalog published slot regions. */
-  regionsReady: boolean;
   states: StateView[];
   homes: string[];
   notice: string;
@@ -225,11 +270,19 @@ export interface CreatorCommands {
   setFacePreset(id: string): void;
   setFacePart(key: PartView['key'], value: string): void;
   setSlot(slot: string): void;
+  setGroup(group: string): void;
+  /** Null clears the hover glow. A slot id or a region id turns it on. */
+  hoverSlot(id: string | null): void;
   setGarment(id: string): void;
   setDye(region: string, rgb: number[]): void;
+  setItemColor(spec: ItemPaintView): void;
+  previewColor(spec: ItemPaintView): void;
+  commitColor(): void;
+  setSplit(on: boolean): void;
+  setRampGroup(id: string): void;
+  applyRolePreset(id: string): void;
   openPaperdoll(): void;
   closePaperdoll(): void;
-  setFocus(focus: 'full' | 'upper' | 'lower'): void;
   setGarmentState(name: string, value: string): void;
   setClip(clip: 'Idle' | 'Walk'): void;
   setTurntable(on: boolean): void;
@@ -265,11 +318,18 @@ export const creatorCommands: CreatorCommands = {
   setFacePreset: noop,
   setFacePart: noop,
   setSlot: noop,
+  setGroup: noop,
+  hoverSlot: noop,
   setGarment: noop,
   setDye: noop,
+  setItemColor: noop,
+  previewColor: noop,
+  commitColor: noop,
+  setSplit: noop,
+  setRampGroup: noop,
+  applyRolePreset: noop,
   openPaperdoll: noop,
   closePaperdoll: noop,
-  setFocus: noop,
   setGarmentState: noop,
   setClip: noop,
   setTurntable: noop,
@@ -321,10 +381,16 @@ export function emptyCreatorView(): CreatorView {
     garment: '',
     garments: [],
     worn: {},
+    groups: [],
+    group: '',
     dyes: [],
+    presets: [],
+    rampGroups: [],
+    ramps: [],
+    rampGroup: 'cloth',
+    itemColor: null,
+    rolePresets: [],
     paperdoll: false,
-    focus: 'full',
-    regionsReady: false,
     states: [],
     homes: [],
     notice: '',

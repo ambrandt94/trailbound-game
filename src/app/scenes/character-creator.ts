@@ -6,12 +6,15 @@ import {
 } from '../../core/people/avatar';
 import {
   adoptPlayerBody,
+  applyOutfit,
   buildAvatar,
   characterEngine,
   checkRecipeEdit,
   cloneRecipe,
+  colorCatalog,
   describeRecipe,
   editRecipe,
+  ensureDevKits,
   forgeBuildError,
   forgeCatalog,
   forgeEditCatalog,
@@ -19,13 +22,18 @@ import {
   generateRecipe,
   initForge,
   optionsFor,
+  outfitPresets,
+  paintRecipe,
   placeholderAvatar,
+  readItemColor,
   recipeForAvatar,
   recipeHashOf,
+  wardrobeListing,
   type CharacterRecipe,
   type EditOptions,
   type EditPatch,
   type EditSnapshot,
+  type ItemPaint,
 } from '../../render/characters/index';
 import { AvatarPreview } from '../../render/characters/preview';
 import { eyeColorPatch, paintCreatorSwatch } from '../creator-swatches';
@@ -38,20 +46,21 @@ import {
   creatorView,
   type CreatorCommands,
   type CreatorView,
+  type ItemColorView,
   type PartView,
   type SliderView,
 } from '../../ui/creator-state';
+import { rolePresetsForFlavor } from '../../ui/role-presets';
 import type { GameHost } from '../host';
 import type { Scene } from '../scene-stack';
+import { groupWardrobeSlots, type WardrobeGroupView } from '../wardrobe-regions';
 import {
   chooseStatePatch,
   diffOutfit,
   matchOccupation,
   readWardrobeCatalog,
   removedPieces,
-  slotsInRegion,
   type OccupationRow,
-  type SlotRegions,
   type WardrobeOutfit,
 } from '../wardrobe-edit';
 
@@ -87,10 +96,16 @@ export class CharacterCreatorScene implements Scene {
   private snap: EditSnapshot | null = null;
   private past: LookSnap[] = [];
   private future: LookSnap[] = [];
-  private slot = 'head_outer';
+  private slot = 'torso_inner';
   private paperdoll: boolean;
-  private focus: 'full' | 'upper' | 'lower' = 'full';
-  private slotRegions: SlotRegions | null = null;
+  private group = 'torso';
+  private highlight = 'torso';
+  private split = false;
+  private rampGroup = 'cloth';
+  private grouped: WardrobeGroupView[] = [];
+  private listingRace = '';
+  private rolePresets: CreatorView['rolePresets'] = [];
+  private colorGesture: CharacterRecipe | null = null;
   private occupation: Record<string, OccupationRow[]> = {};
   private notice = '';
   private noticeKept = '';
@@ -154,6 +169,15 @@ export class CharacterCreatorScene implements Scene {
           : `Forge did not start (${ready.reason}). Showing a stand-in.`;
     } else {
       this.restoreOrGenerate();
+    }
+    if (IS_DEV) {
+      try {
+        await ensureDevKits();
+        this.listingRace = '';
+        this.rolePresets = rolePresetsForFlavor(true, outfitPresets());
+      } catch (error) {
+        this.note = error instanceof Error ? error.message : 'Role outfits did not load.';
+      }
     }
     this.dirty = true;
     this.wait = DEBOUNCE_SECONDS;
@@ -232,34 +256,65 @@ export class CharacterCreatorScene implements Scene {
       setFacePart: (key, value) => this.apply({ face: { [key]: value } }, true),
       setSlot: (slot) => {
         this.slot = slot;
+        const home = this.grouped.find((group) => group.slots.some((item) => item.id === slot));
+        if (home) this.group = home.id;
+        this.highlight = slot;
+        this.syncSplit();
+        this.previewFocus(true);
+        this.publish();
+      },
+      hoverSlot: (id) => this.hover(id),
+      setGroup: (group) => {
+        if (!this.grouped.some((item) => item.id === group)) return;
+        this.group = group;
+        const listed = this.slotsInGroup(group);
+        if (listed.length > 0 && !listed.includes(this.slot)) this.slot = listed[0] ?? this.slot;
+        this.highlight = group;
+        this.syncSplit();
+        this.previewFocus(true);
         this.publish();
       },
       setGarment: (id) => {
         this.noticeKept = id;
         this.apply({ outfit: { [this.slot]: id || null } }, true);
       },
-      setDye: (region, rgb) => {
-        const worn = this.snap?.outfit[this.slot];
-        if (!worn) return;
-        this.apply({ dye: { [worn.id]: { [region]: rgb } } }, true);
+      setDye: () => {
+        return;
+      },
+      setItemColor: (spec) => {
+        void this.paint(spec, true);
+      },
+      previewColor: (spec) => {
+        void this.paint(spec, false);
+      },
+      commitColor: () => this.commitColorGesture(),
+      setSplit: (on) => {
+        this.split = on;
+        const current = this.currentPaint();
+        if (current) void this.paint(current, true);
+        else this.publish();
+      },
+      setRampGroup: (id) => {
+        this.rampGroup = id;
+        this.publish();
+      },
+      applyRolePreset: (id) => {
+        if (!IS_DEV) return;
+        void this.applyRole(id);
       },
       openPaperdoll: () => {
         this.paperdoll = true;
-        this.focus = 'full';
-        this.preview?.frameFocus('full');
+        this.ensureSelection();
+        this.highlight = this.group || this.slot;
+        this.previewFocus(true);
         this.publish();
       },
       closePaperdoll: () => {
         this.paperdoll = false;
+        this.working?.clearHighlight();
+        this.preview?.showHoverAnchors([]);
+        this.preview?.showAnchors([]);
         this.preview?.frameBody();
-        this.publish();
-      },
-      setFocus: (focus) => {
-        if (focus !== 'full' && !this.slotRegions) return;
-        this.focus = focus;
-        const listed = this.listedSlots();
-        if (listed.length > 0 && !listed.includes(this.slot)) this.slot = listed[0] ?? this.slot;
-        this.preview?.frameFocus(focus);
         this.publish();
       },
       setGarmentState: (name, value) => this.changeState(name, value),
@@ -531,8 +586,9 @@ export class CharacterCreatorScene implements Scene {
       this.working = body;
       creatorSource.value = body.source;
       creatorSerial.value += 1;
+      this.preview?.showAnchors([]);
       this.preview?.setBody(body.object3D);
-      if (this.paperdoll) this.preview?.frameFocus(this.focus);
+      if (this.paperdoll) this.previewFocus(false);
       if (previous && previous !== body) previous.dispose();
     } catch (error) {
       this.note = error instanceof Error ? error.message : 'Could not build this look.';
@@ -553,12 +609,181 @@ export class CharacterCreatorScene implements Scene {
 
   private readCatalog(): void {
     const parsed = readWardrobeCatalog(forgeEditCatalog());
-    this.slotRegions = parsed.slotRegions;
     this.occupation = parsed.occupation;
   }
 
-  private listedSlots(): string[] {
-    return slotsInRegion(Object.keys(this.options?.slots ?? {}), this.focus, this.slotRegions);
+  private refreshListing(): void {
+    if (this.listingRace === this.race) return;
+    const listing = wardrobeListing(this.race);
+    if (!listing) return;
+    this.grouped = groupWardrobeSlots(listing.groups, listing.slots);
+    this.listingRace = this.race;
+    this.ensureSelection();
+  }
+
+  private slotsInGroup(group: string): string[] {
+    return this.grouped.find((item) => item.id === group)?.slots.map((slot) => slot.id) ?? [];
+  }
+
+  private allWearableSlots(): string[] {
+    return this.grouped.flatMap((group) => group.slots.map((slot) => slot.id));
+  }
+
+  private ensureSelection(): void {
+    const wearable = this.allWearableSlots();
+    if (wearable.length === 0) return;
+    if (!wearable.includes(this.slot)) {
+      const inGroup = this.slotsInGroup(this.group);
+      this.slot = inGroup[0] ?? wearable[0] ?? this.slot;
+    }
+    const home = this.grouped.find((group) => group.slots.some((slot) => slot.id === this.slot));
+    if (!this.grouped.some((group) => group.id === this.group)) {
+      this.group = home?.id ?? this.grouped[0]?.id ?? this.group;
+    }
+  }
+
+  private selectedSlot() {
+    for (const group of this.grouped) {
+      const slot = group.slots.find((item) => item.id === this.slot);
+      if (slot) return slot;
+    }
+    return null;
+  }
+
+  private syncSplit(): void {
+    const slot = this.selectedSlot();
+    if (!this.recipe || !slot?.pairWith) {
+      this.split = false;
+      return;
+    }
+    const mine = readItemColor(this.recipe, this.slot);
+    const other = readItemColor(this.recipe, slot.pairWith);
+    if (!mine || !other || mine.kind === 'default' || other.kind === 'default') {
+      this.split = false;
+      return;
+    }
+    this.split =
+      mine.kind !== other.kind ||
+      mine.preset !== other.preset ||
+      mine.ramp !== other.ramp ||
+      mine.rgb !== other.rgb;
+  }
+
+  private currentPaint(): ItemPaint | null {
+    if (!this.recipe) return null;
+    const color = readItemColor(this.recipe, this.slot);
+    if (!color || color.kind === 'default') return null;
+    if (color.kind === 'preset') return { preset: color.preset };
+    if (color.kind === 'ramp') return { ramp: color.ramp };
+    if (color.kind === 'rgb') return { rgb: color.rgb };
+    return null;
+  }
+
+  private async paint(spec: ItemPaint, record: boolean): Promise<void> {
+    if (!this.recipe) return;
+    if (this.colorGesture && record) this.commitColorGesture();
+    const before = cloneRecipe(this.recipe);
+    if (!record && !this.colorGesture) this.colorGesture = before;
+    const options = this.split ? { split: true } : undefined;
+    try {
+      const next = await this.applyPaint(spec, options);
+      if (record) this.remember(before);
+      this.recipe = next;
+      this.snap = describeRecipe(next);
+      this.hash = recipeHashOf(next);
+      this.errors = [];
+      this.warnings = [];
+    } catch (error) {
+      this.errors = [error instanceof Error ? error.message : 'Could not colour that item'];
+    }
+    this.publish();
+    if (this.paperdoll) this.previewFocus(false);
+  }
+
+  private async applyPaint(
+    spec: ItemPaint,
+    options: { split?: boolean } | undefined,
+  ): Promise<CharacterRecipe> {
+    const live =
+      !this.building && !this.dirty && this.working?.source === 'forge' && !!this.working.paintItem;
+    if (live && this.working) {
+      const painted = await this.working.paintItem(this.slot, spec, options);
+      if (painted) return painted;
+    }
+    const next = paintRecipe(this.recipe!, this.slot, spec, options);
+    this.recipe = next;
+    this.schedule();
+    return next;
+  }
+
+  private commitColorGesture(): void {
+    if (!this.colorGesture || !this.recipe) {
+      this.colorGesture = null;
+      return;
+    }
+    const before = this.colorGesture;
+    this.colorGesture = null;
+    if (recipeHashOf(before) !== recipeHashOf(this.recipe)) this.remember(before);
+  }
+
+  private async applyRole(id: string): Promise<void> {
+    if (!this.recipe) return;
+    this.remember();
+    try {
+      const next = applyOutfit(this.recipe, id);
+      this.recipe = next;
+      this.snap = describeRecipe(next);
+      this.options = optionsFor(this.race, this.gender, 'adult');
+      this.hash = recipeHashOf(next);
+      this.errors = [];
+      this.warnings = [];
+      this.listingRace = '';
+      this.ensureSelection();
+      this.schedule();
+    } catch (error) {
+      this.errors = [error instanceof Error ? error.message : 'That outfit could not be worn'];
+      this.publish();
+    }
+  }
+
+  private hover(id: string | null): void {
+    if (!this.paperdoll || !this.working) return;
+    if (!id) {
+      this.working.clearHighlight();
+      this.preview?.showHoverAnchors([]);
+      return;
+    }
+    const split = this.split && !this.grouped.some((group) => group.id === id);
+    const glowing = this.working.highlightSlot(id, true, { split });
+    if (glowing) this.preview?.showHoverAnchors([]);
+    else this.preview?.showHoverAnchors(this.working.anchor(id));
+  }
+
+  private previewFocus(frame: boolean): void {
+    const bones = this.working?.anchor(this.highlight) ?? [];
+    this.preview?.showAnchors(bones);
+    if (!frame) return;
+    if (bones.length > 0) this.preview?.frameAnchors(bones);
+    else if (this.group === 'head') this.preview?.frameFace();
+    else if (this.group === 'legs_feet') this.preview?.frameFocus('lower');
+    else if (this.group === 'back_carried') this.preview?.frameFocus('full');
+    else this.preview?.frameFocus('upper');
+  }
+
+  private colorView(): ItemColorView | null {
+    const worn = this.snap?.outfit[this.slot];
+    if (!worn || !this.recipe) return null;
+    const color = readItemColor(this.recipe, this.slot);
+    const slot = this.selectedSlot();
+    return {
+      canSplit: !!slot?.pairWith,
+      split: this.split,
+      kind: color?.kind ?? 'default',
+      preset: color?.preset ?? '',
+      ramp: color?.ramp ?? '',
+      rgb: color?.rgb ?? '',
+      swatch: color?.swatch ?? '',
+    };
   }
 
   private homesFor(
@@ -577,11 +802,16 @@ export class CharacterCreatorScene implements Scene {
   }
 
   private publish(): void {
+    this.refreshListing();
     const options = this.options;
     const snap = this.snap;
     const worn = snap?.outfit[this.slot] ?? null;
-    const garments = options?.slots[this.slot] ?? [];
-    const wornOption = garments.find((item) => item.id === worn?.id);
+    const optionGarments = options?.slots[this.slot] ?? [];
+    const forgeGarments = this.selectedSlot()?.garments.map((item) => item.id) ?? [];
+    const garmentIds =
+      forgeGarments.length > 0 ? forgeGarments : optionGarments.map((item) => item.id);
+    const wornOption = optionGarments.find((item) => item.id === worn?.id);
+    const colors = colorCatalog();
     const style = options?.styles.find((item) => item.id === snap?.hairStyle);
     const view: CreatorView = {
       intent: this.optionsIn.intent,
@@ -631,21 +861,41 @@ export class CharacterCreatorScene implements Scene {
         step: spec.step,
         value: snap?.face.params[spec.id] ?? spec.default,
       })),
-      slots: this.listedSlots(),
+      slots: this.allWearableSlots(),
       slot: this.slot,
       garment: worn?.id ?? '',
-      garments: garments.map((item) => item.id),
+      garments: garmentIds,
       worn: Object.fromEntries(
         Object.entries(snap?.outfit ?? {}).map(([slot, piece]) => [slot, piece?.id ?? '']),
       ),
-      dyes: (wornOption?.dyeRegions ?? []).map((region) => ({
-        region,
-        rgb: snap?.dye[worn?.id ?? '']?.[region] ?? [],
-        swatches: dyeSwatches(region, options?.palettes ?? {}),
+      groups: this.grouped.map((group) => ({
+        id: group.id,
+        label: group.label,
+        slots: group.slots.map((slot) => ({
+          id: slot.id,
+          label: slot.label,
+          paired: slot.paired,
+          pairWith: slot.pairWith,
+        })),
       })),
+      group: this.group,
+      dyes: [],
+      presets: (colors?.presets ?? []).map((preset) => ({
+        id: preset.id,
+        label: preset.label,
+        swatch: preset.swatch,
+      })),
+      rampGroups: (colors?.groups ?? []).map((group) => ({ id: group.id, label: group.label })),
+      ramps: (colors?.ramps ?? []).map((ramp) => ({
+        id: ramp.id,
+        label: ramp.label,
+        swatch: ramp.swatch,
+        group: ramp.group,
+      })),
+      rampGroup: this.rampGroup,
+      itemColor: this.colorView(),
+      rolePresets: IS_DEV ? this.rolePresets : [],
       paperdoll: this.paperdoll,
-      focus: this.focus,
-      regionsReady: this.slotRegions !== null,
       states: Object.entries(wornOption?.states ?? {}).map(([name, spec]) => ({
         name,
         value: worn?.states?.[name] ?? spec.default,
@@ -798,14 +1048,6 @@ function hatNote(
     .slice(0, 3)
     .map(([garment, state]) => `${pretty(garment)} ${state.replaceAll('_', ' ')}`);
   return preview.length > 0 ? `Hat preview: ${preview.join(', ')}.` : '';
-}
-
-function dyeSwatches(region: string, palettes: Record<string, number[][]>): number[][] {
-  const direct = palettes[region];
-  if (direct && direct.length > 0) return direct.slice(0, 16);
-  const key = Object.keys(palettes).find((name) => region.includes(name) || name.includes(region));
-  const rows = (key && palettes[key]) || palettes.cloth || palettes.linen || [];
-  return rows.slice(0, 16);
 }
 
 function racesInProfile(profile: unknown): string[] {

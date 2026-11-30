@@ -42,7 +42,7 @@ function manifest(schema: number): SaveManifest {
 
 test('schema 5 on the current pin passes through', () => {
   expect(SAVE_SCHEMA).toBe(5);
-  expect(CURRENT_CF_PIN).toEqual({ version: '2.6.0', generatorVersion: '1' });
+  expect(CURRENT_CF_PIN).toEqual({ version: '2.7.0', generatorVersion: '1' });
   const current = manifest(5);
   current.cfPin = { ...CURRENT_CF_PIN };
   const packed: PackedWorld = { ...core, cfPin: { ...CURRENT_CF_PIN } };
@@ -51,8 +51,8 @@ test('schema 5 on the current pin passes through', () => {
   expect(result.core).toBe(packed);
 });
 
-test('schema 5 saves pinned to 1.x or 2.2.1 are re-pinned to 2.6.0', () => {
-  for (const version of ['1.0.0', '1.2.0', '1.2.1', '2.2.1']) {
+test('schema 5 saves pinned to 1.x, 2.2.1, or 2.6.0 are re-pinned to 2.7.0', () => {
+  for (const version of ['1.0.0', '1.2.0', '1.2.1', '2.2.1', '2.6.0']) {
     expect(legacyCfPin({ version, generatorVersion: '1' })).toBe(true);
     const saved = manifest(5);
     saved.cfPin = { version, generatorVersion: '1' };
@@ -67,7 +67,7 @@ test('schema 5 saves pinned to 1.x or 2.2.1 are re-pinned to 2.6.0', () => {
     expect(result.core?.player.avatar).toBe(packed.player.avatar);
     expect(result.core?.clockHours).toBe(packed.clockHours);
   }
-  expect(legacyCfPin({ version: '2.6.0', generatorVersion: '1' })).toBe(false);
+  expect(legacyCfPin({ version: '2.7.0', generatorVersion: '1' })).toBe(false);
   expect(legacyCfPin({ version: '1', generatorVersion: '1' })).toBe(false);
   const other = manifest(5);
   other.cfPin = { version: '9.9.9', generatorVersion: '3' };
@@ -75,6 +75,43 @@ test('schema 5 saves pinned to 1.x or 2.2.1 are re-pinned to 2.6.0', () => {
   const kept = migrate(other, otherCore);
   expect(kept.manifest).toBe(other);
   expect(kept.core).toBe(otherCore);
+});
+
+test('item colours on a 2.6.0 recipe survive the re-pin, and a recipe without colours still loads', () => {
+  const colored = {
+    ...avatar,
+    engine: 'cf2' as const,
+    recipe: {
+      format: 'cf.character',
+      v: 2,
+      colors: { torso_inner: { preset: 'Madder' }, hand_l: { rgb: '#336699' } },
+    },
+  };
+  const saved = manifest(5);
+  saved.cfPin = { version: '2.6.0', generatorVersion: '1' };
+  saved.player = { ...saved.player, avatar: colored };
+  const packed: PackedWorld = {
+    ...core,
+    cfPin: saved.cfPin,
+    player: saved.player,
+  };
+  const result = migrate(saved, packed);
+  expect(result.manifest.cfPin).toEqual({ version: '2.7.0', generatorVersion: '1' });
+  expect(result.core?.player.avatar?.recipe).toEqual(colored.recipe);
+  expect(isPlayerAvatar(result.core?.player.avatar)).toBe(true);
+
+  const plain = manifest(5);
+  plain.cfPin = { version: '2.6.0', generatorVersion: '1' };
+  const plainAvatar = {
+    ...avatar,
+    engine: 'cf2' as const,
+    recipe: { format: 'cf.character', v: 2 },
+  };
+  plain.player = { ...plain.player, avatar: plainAvatar };
+  const plainCore: PackedWorld = { ...core, cfPin: plain.cfPin, player: plain.player };
+  const kept = migrate(plain, plainCore);
+  expect(kept.core?.player.avatar?.recipe).toEqual(plainAvatar.recipe);
+  expect(kept.core?.player.avatar?.recipe).not.toHaveProperty('colors');
 });
 
 test('schema 3 gains a player avatar and keeps the hero', () => {

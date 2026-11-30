@@ -26,6 +26,8 @@ const MARKERS = [
   'Feel preset',
   'Opening the dojo',
   'World Gen',
+  'Role outfits',
+  'wagoneer',
 ];
 
 const root = fileURLToPath(new URL('../..', import.meta.url));

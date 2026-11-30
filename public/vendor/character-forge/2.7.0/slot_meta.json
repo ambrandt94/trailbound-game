@@ -1,0 +1,36 @@
+{
+ "format": "cf-slot-meta/1",
+ "note": "2.7.0 slot metadata for character / wardrobe screens. group = body region (Head, Torso, Arms & Hands, Legs & Feet, Back & Carried); order = display order inside the group; layerOrder = draw / dress order (low = on the skin); paired = left / right items (pairWith = the other side; 'hands' is one slot that dresses both hands); anchor.bone / anchor.bones = cf-humanoid-29 bone(s) to highlight the region on the preview (anchor.mixamo = the Mixamo equivalents). Builtin slots are listed here; kit slots carry the same fields in their cfkit manifest (slots.<id>).",
+ "groups": [
+  { "id": "head", "label": "Head", "order": 0, "anchor": { "bone": "Head", "bones": ["Neck", "Head"], "mixamo": ["Neck", "Head"], "side": null } },
+  { "id": "torso", "label": "Torso", "order": 1, "anchor": { "bone": "Chest", "bones": ["Hips", "Pelvis", "Spine", "Chest"], "mixamo": ["Hips", "Spine", "Spine1", "Spine2"], "side": null } },
+  { "id": "arms_hands", "label": "Arms & Hands", "order": 2, "anchor": { "bone": "LowerArm_L", "bones": ["Clavicle_L", "UpperArm_L", "LowerArm_L", "Hand_L", "Clavicle_R", "UpperArm_R", "LowerArm_R", "Hand_R"], "mixamo": ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand"], "side": null } },
+  { "id": "legs_feet", "label": "Legs & Feet", "order": 3, "anchor": { "bone": "Shin_L", "bones": ["Thigh_L", "Knee_L", "Shin_L", "Foot_L", "Thigh_R", "Knee_R", "Shin_R", "Foot_R"], "mixamo": ["LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"], "side": null } },
+  { "id": "back_carried", "label": "Back & Carried", "order": 4, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "mixamo": ["Spine1", "Spine2"], "side": "back" } }
+ ],
+ "slots": {
+  "hood":         { "label": "Hood / cloak",       "group": "head",         "order": 10, "layerOrder": 45, "anchor": { "bone": "Head", "bones": ["Neck", "Head"], "side": null } },
+  "neck_wrap":    { "label": "Neckwear",           "group": "head",         "order": 40, "layerOrder": 28, "anchor": { "bone": "Neck", "bones": ["Neck"], "side": null } },
+  "smallclothes": { "label": "Smallclothes",       "group": "torso",        "order": 10, "layerOrder": 0,  "anchor": { "bone": "Pelvis", "bones": ["Hips", "Pelvis", "Spine"], "side": null } },
+  "torso_inner":  { "label": "Shirt / top",        "group": "torso",        "order": 20, "layerOrder": 10, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "side": null } },
+  "torso_mid":    { "label": "Vest / bodice",      "group": "torso",        "order": 30, "layerOrder": 20, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "side": null } },
+  "chest":        { "label": "Chest armour",       "group": "torso",        "order": 40, "layerOrder": 30, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "side": null } },
+  "tabard":       { "label": "Tabard",             "group": "torso",        "order": 60, "layerOrder": 34, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "side": null } },
+  "apron":        { "label": "Apron",              "group": "torso",        "order": 70, "layerOrder": 24, "anchor": { "bone": "Pelvis", "bones": ["Pelvis", "Spine"], "side": null } },
+  "belt":         { "label": "Belt",               "group": "torso",        "order": 80, "layerOrder": 26, "anchor": { "bone": "Hips", "bones": ["Hips", "Pelvis"], "side": null } },
+  "outer":        { "label": "Coat / cloak",       "group": "torso",        "order": 90, "layerOrder": 40, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest", "Clavicle_L", "Clavicle_R"], "side": null } },
+  "hands":        { "label": "Gloves / bracers",   "group": "arms_hands",   "order": 10, "layerOrder": 32, "anchor": { "bone": "Hand_L", "bones": ["LowerArm_L", "Hand_L", "LowerArm_R", "Hand_R"], "side": null } },
+  "hand_l":       { "label": "Left hand",          "group": "arms_hands",   "order": 20, "layerOrder": 33, "anchor": { "bone": "Hand_L", "bones": ["Hand_L"], "side": null } },
+  "hand_r":       { "label": "Right hand",         "group": "arms_hands",   "order": 21, "layerOrder": 33, "anchor": { "bone": "Hand_R", "bones": ["Hand_R"], "side": null } },
+  "arm_l":        { "label": "Left arm",           "group": "arms_hands",   "order": 30, "layerOrder": 31, "anchor": { "bone": "LowerArm_L", "bones": ["UpperArm_L", "LowerArm_L"], "side": null } },
+  "arm_r":        { "label": "Right arm",          "group": "arms_hands",   "order": 31, "layerOrder": 31, "anchor": { "bone": "LowerArm_R", "bones": ["UpperArm_R", "LowerArm_R"], "side": null } },
+  "socks":        { "label": "Socks / stockings",  "group": "legs_feet",    "order": 10, "layerOrder": 1,  "anchor": { "bone": "Foot_L", "bones": ["Shin_L", "Foot_L", "Shin_R", "Foot_R"], "side": null } },
+  "legs":         { "label": "Trousers",           "group": "legs_feet",    "order": 20, "layerOrder": 11, "anchor": { "bone": "Thigh_L", "bones": ["Thigh_L", "Knee_L", "Shin_L", "Thigh_R", "Knee_R", "Shin_R"], "side": null } },
+  "skirt":        { "label": "Skirt",              "group": "legs_feet",    "order": 30, "layerOrder": 21, "anchor": { "bone": "Pelvis", "bones": ["Pelvis", "Thigh_L", "Thigh_R"], "side": null } },
+  "chaps":        { "label": "Chaps",              "group": "legs_feet",    "order": 40, "layerOrder": 22, "anchor": { "bone": "Thigh_L", "bones": ["Thigh_L", "Knee_L", "Shin_L", "Thigh_R", "Knee_R", "Shin_R"], "side": null } },
+  "shin_l":       { "label": "Left shin",          "group": "legs_feet",    "order": 50, "layerOrder": 35, "anchor": { "bone": "Shin_L", "bones": ["Knee_L", "Shin_L"], "side": null } },
+  "shin_r":       { "label": "Right shin",         "group": "legs_feet",    "order": 51, "layerOrder": 35, "anchor": { "bone": "Shin_R", "bones": ["Knee_R", "Shin_R"], "side": null } },
+  "feet":         { "label": "Footwear",           "group": "legs_feet",    "order": 70, "layerOrder": 12, "anchor": { "bone": "Foot_L", "bones": ["Foot_L", "Foot_R"], "side": null } },
+  "baldric":      { "label": "Baldric / strap",    "group": "back_carried", "order": 10, "layerOrder": 27, "anchor": { "bone": "Chest", "bones": ["Spine", "Chest"], "side": null } }
+ }
+}
