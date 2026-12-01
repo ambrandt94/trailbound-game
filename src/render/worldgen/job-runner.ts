@@ -5,10 +5,10 @@
  * slow 16x map. Without module workers, jobs run on the main thread.
  */
 import {
-  runBake,
-  runChunk,
+  runJob,
   type BakeJob,
   type ChunkJob,
+  type ExploreJob,
   type WorldGenJob,
   type WorldGenReply,
 } from './jobs';
@@ -30,7 +30,7 @@ export class JobRunner {
   }
 
   /** Start a job, replacing any running one. Returns its id. */
-  start(job: Omit<BakeJob, 'id'> | Omit<ChunkJob, 'id'>): number {
+  start(job: Omit<BakeJob, 'id'> | Omit<ChunkJob, 'id'> | Omit<ExploreJob, 'id'>): number {
     if (this.disposed) return 0;
     const id = this.nextId++;
     const full = { ...job, id } as WorldGenJob;
@@ -45,7 +45,7 @@ export class JobRunner {
       setTimeout(() => {
         if (this.current !== id || !this.busy) return;
         try {
-          const reply = full.type === 'bake' ? runBake(full) : runChunk(full);
+          const reply = runJob(full);
           this.accept(reply);
         } catch (error) {
           this.accept({ type: 'error', id, message: String(error) });

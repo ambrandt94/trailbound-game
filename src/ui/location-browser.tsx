@@ -35,6 +35,8 @@ import {
   wgLocation,
   wgRevealPreview,
 } from './worldgen-state';
+import { ExploreButton, ExploreNotes } from './explore-panel';
+import { exploreCommands } from './explore-state';
 
 type KindFilter = 'all' | 'settlement' | 'site' | 'poi';
 
@@ -240,6 +242,10 @@ function ChunkTab(props: { c: ChunkContents }) {
               class={r.id === sel ? 'on' : undefined}
               tabIndex={0}
               onClick={() => select(r.id)}
+              onDblClick={() => {
+                select(r.id);
+                exploreCommands.explore(r.id);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') select(r.id);
               }}
@@ -260,7 +266,8 @@ function ChunkTab(props: { c: ChunkContents }) {
         </tbody>
       </table>
       <p class="note">
-        * culture not written by siting (default). Click a row or a pin on the map.
+        * culture not written by siting (default). Click a row or a pin on the map; double-click a
+        row to explore it.
       </p>
       <Gaps gaps={c.gaps} />
     </div>
@@ -516,7 +523,13 @@ function PlaceTab(props: { c: ChunkContents }) {
   if (!hit) {
     return <p class="note">Pick a settlement or point of interest from the list or the map.</p>;
   }
-  return 'settlement' in hit ? <SettlementView s={hit.settlement} /> : <PoiView p={hit.poi} />;
+  const name = 'settlement' in hit ? hit.settlement.name : hit.poi.name;
+  return (
+    <>
+      <ExploreButton id={id!} name={name} />
+      {'settlement' in hit ? <SettlementView s={hit.settlement} /> : <PoiView p={hit.poi} />}
+    </>
+  );
 }
 
 export function LocationBrowser() {
@@ -579,6 +592,7 @@ export function LocationBrowser() {
             Preview as a new player (prod gating draft)
           </label>
           {t === 'chunk' ? <ChunkTab c={c} /> : <PlaceTab c={c} />}
+          <ExploreNotes locationId={wgLocation.value} />
         </>
       ) : null}
     </aside>

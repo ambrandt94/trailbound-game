@@ -31,6 +31,8 @@ import { ChunkCache } from '../../render/worldgen/chunk-cache';
 import { ChunkView, type ChunkMarker } from '../../render/worldgen/chunk-view';
 import { JobRunner } from '../../render/worldgen/job-runner';
 import type { BakeDone, ChunkDone, WorldGenReply } from '../../render/worldgen/jobs';
+import { bindExplore, exploreView } from '../../ui/explore-state';
+import type { ExploreRequest } from './explore';
 import {
   flatFitRadius,
   globeFitRadius,
@@ -102,7 +104,16 @@ export interface WorldGenOptions {
   onConfirm(): void | Promise<void>;
   onQuickStart(): void | Promise<void>;
   onClose(): void | Promise<void>;
+  /**
+   * Dev "Explore here": open a baked location in 3D over this screen. Resolves
+   * null once it is up, or with why it could not start. `onBack` runs when the
+   * explorer returns, with this screen as it was left.
+   */
+  onExplore?(req: ExploreRequest, onBack: () => void): Promise<string | null>;
 }
+
+/** Explore areas are baked at this hour (the 3D light still follows the game's clock). */
+const EXPLORE_HOUR = 10;
 
 export class WorldGenScene implements Scene {
   readonly id = 'WorldGen';
@@ -113,6 +124,11 @@ export class WorldGenScene implements Scene {
   private regions: RegionsController | null = null;
   private readonly bakeRunner = new JobRunner((r) => this.onBake(r));
   private readonly chunkRunner = new JobRunner((r) => this.onChunk(r));
+  private readonly exploreRunner = new JobRunner((r) => this.onExplore(r));
+  /** The explore job in flight: which location, and the chunk it was asked for. */
+  private exploreJob: { id: number; locationId: string; addr: ChunkAddr } | null = null;
+  /** True while the explore scene covers this screen. */
+  private suspended = false;
   private readonly cache = new ChunkCache<{ raster: ChunkRaster; contents: ChunkContents }>();
   private bakeKey = '';
   private bakeStage: 'preview' | 'full' | '' = '';
@@ -208,6 +224,8 @@ export class WorldGenScene implements Scene {
       quickStart: () => void this.options.onQuickStart(),
       close: () => void this.options.onClose(),
     });
+    exploreView.value = null;
+    bindExplore({ explore: (id) => this.explore(id) });
     this.requestBake(true);
     this.syncStart();
     // The legend's hover / tap focus singles a biome out in every view.
@@ -258,6 +276,10 @@ export class WorldGenScene implements Scene {
     if (this.debounce) clearTimeout(this.debounce);
     this.bakeRunner.dispose();
     this.chunkRunner.dispose();
+    this.exploreRunner.dispose();
+    this.exploreJob = null;
+    exploreView.value = null;
+    bindExplore({ explore() {} });
     this.cache.clear();
     for (const off of this.cleanups.splice(0)) off();
     clearBiomeFocus();
@@ -665,6 +687,80 @@ export class WorldGenScene implements Scene {
       if (m) view.centreOn(m.x, m.y, 3);
     }
     view.invalidate();
+  }
+
+  // —— explore here (dev) ——
+
+  /** Bake a location's area from the chunk on show and hop in on foot. */
+  private explore(locationId: string): void {
+    const addr = this.shownChunk;
+    const row = wgContents.value?.rows.find((r) => r.id === locationId);
+    if (!addr || !row || !this.options.onExplore || this.suspended) return;
+    if (this.exploreJob?.locationId === locationId) return;
+    exploreView.value = {
+      state: 'loading',
+      locationId,
+      name: row.name,
+      cls: row.poiKind ?? row.settlementClass,
+      message: '',
+    };
+    const id = this.exploreRunner.start({
+      type: 'explore',
+      seed: this.seed(),
+      settings: this.settings(),
+      addr,
+      locationId,
+      timeOfDayHours: EXPLORE_HOUR,
+    });
+    this.exploreJob = { id, locationId, addr };
+  }
+
+  private onExplore(reply: WorldGenReply): void {
+    const job = this.exploreJob;
+    if (!job || reply.id !== job.id || reply.type === 'progress') return;
+    this.exploreJob = null;
+    const shown = exploreView.peek();
+    const fail = (message: string) => {
+      exploreView.value = shown
+        ? { ...shown, state: 'error', message }
+        : { state: 'error', locationId: job.locationId, name: '', cls: '', message };
+    };
+    if (reply.type === 'error') {
+      fail(reply.message);
+      return;
+    }
+    if (reply.type !== 'explore') return;
+    if (!reply.area) {
+      fail('Nothing to stand on there (open water).');
+      return;
+    }
+    const onExplore = this.options.onExplore;
+    if (!onExplore || !shown) return;
+    const req: ExploreRequest = {
+      areaExport: reply.area.areaExport,
+      locationId: job.locationId,
+      name: shown.name || reply.area.placeName,
+      cls: shown.cls,
+      worldSeed: this.seed(),
+      chunk: chunkKey(job.addr),
+    };
+    exploreView.value = { ...shown, state: 'booting' };
+    this.suspend(true);
+    void onExplore(req, () => this.suspend(false)).then((why) => {
+      if (why === null) return;
+      this.suspend(false);
+      fail(why);
+    });
+  }
+
+  /** Hide this screen under the explore scene, or bring it back as it was. */
+  private suspend(on: boolean): void {
+    this.suspended = on;
+    if (this.stage) this.stage.style.display = on ? 'none' : '';
+    if (!on) {
+      this.view?.invalidate();
+      this.chunkView?.invalidate();
+    }
   }
 
   // —— view ——
