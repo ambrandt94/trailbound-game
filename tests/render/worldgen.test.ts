@@ -107,5 +107,9 @@ describe('World Gen jobs', () => {
     if (reply.type !== 'chunk') return;
     expect(reply.raster.size).toBe(64);
     expect(reply.addr).toEqual({ face: 1, cx: 2, cy: 1 });
+    expect(reply.contents.chunk).toEqual({ face: 1, cx: 2, cy: 1 });
+    expect(reply.contents.rows.length).toBe(
+      reply.contents.settlements.length + reply.contents.pois.length,
+    );
   }, 30000);
 });

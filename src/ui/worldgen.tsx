@@ -5,6 +5,7 @@
  */
 import { BiomeLegend } from './biome-legend';
 import { CityPlanPanel, CityPlanToggle } from './city-plan-panel';
+import { LocationBrowser } from './location-browser';
 import { RegionsPanel } from './regions-panel';
 import {
   chunkKey,
@@ -255,6 +256,7 @@ export function WorldGenScreen() {
       {layers.overlay && wgMode.value !== 'regions' ? <BiomeLegend class="wg-legend" /> : null}
       {wgMode.value === 'regions' ? <RegionsPanel /> : null}
       <CityPlanPanel />
+      {wgMode.value === 'chunk' ? <LocationBrowser /> : null}
       {wgMode.value === 'chunk' ? (
         <button
           type="button"

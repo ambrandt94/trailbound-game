@@ -6,8 +6,8 @@ import type { ChunkRaster } from '../../core/planet';
 
 export const CHUNK_CACHE_SIZE = 4;
 
-export class ChunkCache {
-  private readonly map = new Map<string, ChunkRaster>();
+export class ChunkCache<T = ChunkRaster> {
+  private readonly map = new Map<string, T>();
 
   constructor(private readonly max = CHUNK_CACHE_SIZE) {}
 
@@ -19,7 +19,7 @@ export class ChunkCache {
     return [...this.map.keys()];
   }
 
-  get(key: string): ChunkRaster | undefined {
+  get(key: string): T | undefined {
     const hit = this.map.get(key);
     if (!hit) return undefined;
     // Most recently used goes last.
@@ -28,7 +28,7 @@ export class ChunkCache {
     return hit;
   }
 
-  set(key: string, raster: ChunkRaster): void {
+  set(key: string, raster: T): void {
     this.map.delete(key);
     this.map.set(key, raster);
     while (this.map.size > this.max) {

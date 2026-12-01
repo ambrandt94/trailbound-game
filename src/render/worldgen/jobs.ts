@@ -4,7 +4,8 @@
  *
  * - `bake`: the whole planet as equirect layers plus the start candidates.
  * - `chunk`: one chunk's full local map, generated like the real thing and
- *   squeezed into an inspector raster. Never saved, never seen by game logic.
+ *   squeezed into an inspector raster, plus its location contents (every
+ *   settlement and point of interest). Never saved, never seen by game logic.
  */
 import {
   bakeWorld,
@@ -18,6 +19,7 @@ import {
   type StartCandidate,
   type WorldBake,
 } from '../../core/planet';
+import { chunkContents, type ChunkContents } from '../../core/world/location-contents';
 import type { WorldSettings } from '../../core/world/models';
 import { generateChunkAt } from '../../core/world/world-gen';
 import { planetFrame, settingsShape } from '../../core/world/planet-chunk';
@@ -58,6 +60,8 @@ export interface ChunkDone {
   id: number;
   addr: ChunkAddr;
   raster: ChunkRaster;
+  /** Every settlement and point of interest in the map, for the location browser. */
+  contents: ChunkContents;
   /** Generation time (the map, not the raster), ms. */
   genMs: number;
 }
@@ -109,6 +113,7 @@ export function runChunk(job: ChunkJob): ChunkDone {
     id: job.id,
     addr: job.addr,
     raster: chunkRaster(world, job.raster),
+    contents: chunkContents(world, job.addr),
     genMs,
   };
 }
