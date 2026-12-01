@@ -476,6 +476,47 @@ export class Game implements GameHost {
     });
   }
 
+  /**
+   * Dev "Explore here": a plain area renderer for the location browser's hop
+   * in. The game's keys and 3D look, no convoy, and the wagon menu and
+   * minigames stay shut so nothing can reach the world in play or its save.
+   */
+  makeExploreRenderer(hooks: {
+    getActions(): AreaActionSnapshot;
+    onExit(): void;
+    onBlocked(what: string): void;
+  }): AreaRenderer {
+    return new AreaRenderer(this.options.areaCanvas, {
+      getActions: () => hooks.getActions(),
+      onExit: () => hooks.onExit(),
+      getLook: () => this.areaLook(),
+      onLook: (patch) => {
+        this.applyLook(patch);
+      },
+      onWagon: () => hooks.onBlocked('The wagon'),
+      onMinigame: () => hooks.onBlocked('Minigames'),
+      getConvoy: () => null,
+    });
+  }
+
+  /**
+   * Dev: push the explore scene over World Gen. Null when it started, else
+   * why not (one 3D area runs at a time, so not while the game's is open).
+   */
+  private async exploreLocation(
+    req: import('./scenes/explore').ExploreRequest,
+    onBack: () => void,
+  ): Promise<string | null> {
+    if (!IS_DEV) return 'Explore is a dev tool';
+    if (this.areaScene) return 'Leave the 3D area first: one area runs at a time.';
+    if (this.stack.current()?.id !== 'WorldGen') return 'Open the location browser first';
+    const { ExploreScene } = await import('./scenes/explore');
+    // The saved character if one was built, else the placeholder rig.
+    if (!getPlayerBody()) this.warmAvatar();
+    await this.stack.push(new ExploreScene(this, req, onBack));
+    return null;
+  }
+
   /** Open a registered minigame. Instance games pause the area on the scene stack. */
   openMinigame(id: string): boolean {
     const def = getMinigame(id);
@@ -928,6 +969,7 @@ export class Game implements GameHost {
           await this.stack.pop();
           this.setMode('title');
         },
+        onExplore: (req, onBack) => this.exploreLocation(req, onBack),
       }),
     );
   }
@@ -959,6 +1001,7 @@ export class Game implements GameHost {
           this.setMode(returnMode);
           this.setView(returnView);
         },
+        onExplore: (req, onBack) => this.exploreLocation(req, onBack),
       }),
     );
   }

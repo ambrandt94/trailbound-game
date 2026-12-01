@@ -1,5 +1,5 @@
-/** Module worker for World Gen: planet bakes and on-demand chunk maps. */
-import { replyTransfer, runBake, runChunk, type WorldGenJob, type WorldGenReply } from './jobs';
+/** Module worker for World Gen: planet bakes, on-demand chunk maps and dev explore areas. */
+import { replyTransfer, runJob, type WorldGenJob, type WorldGenReply } from './jobs';
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<WorldGenJob>) => void) | null;
@@ -11,10 +11,9 @@ const scope = self as unknown as WorkerScope;
 scope.onmessage = (event) => {
   const job = event.data;
   try {
-    const reply =
-      job.type === 'bake'
-        ? runBake(job, (done) => scope.postMessage({ type: 'progress', id: job.id, done }, []))
-        : runChunk(job);
+    const reply = runJob(job, (done) =>
+      scope.postMessage({ type: 'progress', id: job.id, done }, []),
+    );
     scope.postMessage(reply, replyTransfer(reply));
   } catch (error) {
     scope.postMessage(

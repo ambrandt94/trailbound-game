@@ -6,6 +6,8 @@
  * - `chunk`: one chunk's full local map, generated like the real thing and
  *   squeezed into an inspector raster, plus its location contents (every
  *   settlement and point of interest). Never saved, never seen by game logic.
+ * - `explore`: the same chunk again, and one location's 3D area baked from it
+ *   (dev "Explore here"). Never saved either.
  */
 import {
   bakeWorld,
@@ -19,6 +21,8 @@ import {
   type StartCandidate,
   type WorldBake,
 } from '../../core/planet';
+import { exploreAreaFor } from '../../core/area/explore-area';
+import type { AreaExport } from '../../core/area/build-area';
 import { chunkContents, type ChunkContents } from '../../core/world/location-contents';
 import type { WorldSettings } from '../../core/world/models';
 import { generateChunkAt } from '../../core/world/world-gen';
@@ -66,6 +70,32 @@ export interface ChunkDone {
   genMs: number;
 }
 
+export interface ExploreJob {
+  type: 'explore';
+  id: number;
+  seed: number;
+  settings: WorldSettings;
+  addr: ChunkAddr;
+  /** Location browser row id (a node or a point of interest). */
+  locationId: string;
+  timeOfDayHours: number;
+}
+
+export interface ExploreDone {
+  type: 'explore';
+  id: number;
+  addr: ChunkAddr;
+  locationId: string;
+  /** Null when the location has nothing to stand on (open water) or is unknown. */
+  area: {
+    areaExport: AreaExport;
+    placeId: string;
+    placeName: string;
+    at: { x: number; y: number };
+  } | null;
+  ms: number;
+}
+
 export interface JobProgress {
   type: 'progress';
   id: number;
@@ -79,8 +109,8 @@ export interface JobFailed {
   message: string;
 }
 
-export type WorldGenJob = BakeJob | ChunkJob;
-export type WorldGenReply = BakeDone | ChunkDone | JobProgress | JobFailed;
+export type WorldGenJob = BakeJob | ChunkJob | ExploreJob;
+export type WorldGenReply = BakeDone | ChunkDone | ExploreDone | JobProgress | JobFailed;
 
 export function runBake(job: BakeJob, progress?: (done: number) => void): BakeDone {
   const t0 = performance.now();
@@ -116,6 +146,28 @@ export function runChunk(job: ChunkJob): ChunkDone {
     contents: chunkContents(world, job.addr),
     genMs,
   };
+}
+
+export function runExplore(job: ExploreJob): ExploreDone {
+  const t0 = performance.now();
+  const frame = planetFrame(job.seed, job.settings);
+  const world = generateChunkAt(job.seed, job.settings, job.addr, frame);
+  const area = exploreAreaFor(world, job.locationId, job.timeOfDayHours);
+  return {
+    type: 'explore',
+    id: job.id,
+    addr: job.addr,
+    locationId: job.locationId,
+    area,
+    ms: performance.now() - t0,
+  };
+}
+
+/** Any job, on whichever thread calls it (the worker, or the main-thread fallback). */
+export function runJob(job: WorldGenJob, progress?: (done: number) => void): WorldGenReply {
+  if (job.type === 'bake') return runBake(job, progress);
+  if (job.type === 'explore') return runExplore(job);
+  return runChunk(job);
 }
 
 /** Buffers to transfer with a reply (so nothing is copied). */

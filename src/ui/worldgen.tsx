@@ -6,6 +6,8 @@
 import { BiomeLegend } from './biome-legend';
 import { CityPlanPanel, CityPlanToggle } from './city-plan-panel';
 import { LocationBrowser } from './location-browser';
+import { ExploreOverlay } from './explore-panel';
+import { exploreView } from './explore-state';
 import { RegionsPanel } from './regions-panel';
 import {
   chunkKey,
@@ -239,6 +241,15 @@ function ChunkInspector() {
 }
 
 export function WorldGenScreen() {
+  const exploring = exploreView.value;
+  // Explore here (dev): the 3D area covers World Gen; only its bar and note box show.
+  if (exploring?.state === 'booting' || exploring?.state === 'live') {
+    return (
+      <div class="wg-screen" data-wg-mode="explore">
+        <ExploreOverlay />
+      </div>
+    );
+  }
   const existing = wgExisting.value;
   const readOnly = !!existing;
   const s = existing ? existing.settings : newWorldSettings();

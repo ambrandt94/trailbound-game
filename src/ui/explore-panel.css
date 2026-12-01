@@ -1,0 +1,192 @@
+/* Dev "Explore here" (World Gen only; demo builds drop it with World Gen). */
+
+.ex-go {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.ex-go-btn {
+  padding: 0.25rem 0.8rem;
+}
+
+.ex-error {
+  color: #8a1f12;
+  font-size: 12px;
+}
+
+.ex-notes h4 {
+  margin: 0.8rem 0 0.3rem;
+}
+
+.ex-notes-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ex-notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+#ui .ex-notes-tools .action {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.ex-note-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.ex-note {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  padding: 0.35rem 0;
+  border-top: 1px solid #d9ccb2;
+}
+
+.ex-thumb {
+  flex: none;
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border: 1px solid #3a2410;
+  border-radius: 3px;
+}
+
+.ex-note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-note-head {
+  display: flex;
+  flex-direction: column;
+}
+
+.ex-note-head small {
+  color: #6b5638;
+  font-size: 11px;
+}
+
+.ex-note-body p {
+  margin: 0.15rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ex-del {
+  flex: none;
+  border: 1px solid #c8b89c;
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #8a1f12;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.1rem 0.35rem;
+}
+
+.ex-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ex-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 24px);
+  padding: 0.35rem 0.6rem;
+  pointer-events: auto;
+  background: rgba(246, 241, 230, 0.95);
+  border: 2px solid #3a2410;
+  border-radius: 6px;
+}
+
+.ex-title small {
+  margin-left: 0.3rem;
+  color: #6b5638;
+}
+
+.ex-prompt,
+.ex-help,
+.ex-flash {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(20, 14, 8, 0.7);
+  color: #fdf6e6;
+  white-space: nowrap;
+}
+
+.ex-prompt {
+  bottom: 52px;
+}
+
+.ex-help {
+  bottom: 14px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.ex-flash {
+  top: 64px;
+  background: rgba(46, 90, 40, 0.9);
+}
+
+.ex-notebox {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  pointer-events: auto;
+  background: rgba(246, 241, 230, 0.97);
+  border: 2px solid #3a2410;
+  border-radius: 6px;
+}
+
+.ex-notebox textarea {
+  font: inherit;
+  font-family: system-ui, sans-serif;
+  resize: vertical;
+  padding: 0.35rem;
+  border: 1px solid #8a7150;
+  border-radius: 4px;
+}
+
+.ex-notebox-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ex-notebox-tools small {
+  flex: 1;
+  color: #6b5638;
+  font-size: 11px;
+}
