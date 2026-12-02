@@ -4,6 +4,7 @@
  * map entities from `residentCountFor`) are a separate tier:
  * crowd = max(0, count − named).
  */
+import { ROLE_FOR_SPECIALTY, type BuildingRole } from './building-roles';
 import { settlementLayout } from './buildings';
 import {
   DEFAULT_AVG_PER_HOUSE,
@@ -13,6 +14,49 @@ import {
   type WorldData,
   clampAvg,
 } from './models';
+
+/** Half-width of the seeded multiplier on the by-size census. */
+export const SIZE_CENSUS_JITTER = 0.12;
+/** Lot area (m²) that houses one person in a one-storey home. */
+export const HOME_LOT_M2_PER_PERSON = 18;
+/** Extra share of a home's people for each storey above the first. */
+export const HOME_STOREY_BONUS = 0.25;
+/** Structure area times storeys (m²) per person when a building has no lot. */
+export const HOME_M2_PER_PERSON = 11;
+
+/**
+ * People who live in (or are posted to) one building, by role. Homes are
+ * sized by structure area and storeys instead (`homeOccupancy`).
+ */
+export const ROLE_OCCUPANCY: Record<BuildingRole, number> = {
+  home: 3,
+  manor: 8,
+  market: 0,
+  shop: 3,
+  inn: 4.5,
+  bakery: 3,
+  warehouse: 0.5,
+  smithy: 3,
+  workshop: 3,
+  stables: 2,
+  wagonwright: 3,
+  barn: 0.5,
+  farmstead: 5.5,
+  dock: 2,
+  temple: 4.5,
+  shrine: 1.5,
+  healer: 2.5,
+  town_hall: 3,
+  guildhall: 3,
+  bank: 2.5,
+  barracks: 14,
+  guard_post: 3,
+  watchtower: 1.5,
+  gatehouse: 2,
+  keep: 22,
+  arena: 0,
+  unassigned: 0,
+};
 
 /** Half-width of the seeded resident multiplier. Factor is in [0.75, 1.25]. */
 export const RESIDENT_JITTER = 0.25;
@@ -37,15 +81,63 @@ export interface AreaPoint {
 }
 
 /** Deterministic multiplier in [1 − jitter, 1 + jitter] from the world seed and place id. */
-export function seededJitter(seed: number, placeId: string): number {
+export function seededJitter(seed: number, placeId: string, jitter = RESIDENT_JITTER): number {
   let h = (2166136261 ^ (seed >>> 0)) >>> 0;
   for (let i = 0; i < placeId.length; i++) h = Math.imul(h ^ placeId.charCodeAt(i), 16777619);
   const unit = ((h ^ (h >>> 16)) >>> 0) / 0x100000000;
-  return 1 + (unit * 2 - 1) * RESIDENT_JITTER;
+  return 1 + (unit * 2 - 1) * jitter;
+}
+
+/** A building as the census reads it. Plans and area exports both fit this. */
+export interface OccupancyBuilding {
+  role?: string;
+  specialty?: string;
+  type: string;
+  structureW: number;
+  structureD: number;
+  storeys?: number;
+  /** The lot rectangle in metres (plan `obb`). Plans and area exports share it. */
+  lotW?: number;
+  lotD?: number;
+}
+
+function occupancyRole(b: OccupancyBuilding): BuildingRole {
+  if (b.role && b.role in ROLE_OCCUPANCY) return b.role as BuildingRole;
+  const fromSpecialty = b.specialty ? ROLE_FOR_SPECIALTY[b.specialty] : undefined;
+  if (fromSpecialty) return fromSpecialty;
+  return isDwellingType(b.type) ? 'home' : 'shop';
+}
+
+/**
+ * Expected residents of one building. A home holds one person per
+ * `HOME_LOT_M2_PER_PERSON` of lot (plus 25% per extra storey), between 2 and 10;
+ * a home with no lot falls back to one person per `HOME_M2_PER_PERSON` of floor.
+ * Other roles use `ROLE_OCCUPANCY`.
+ */
+export function buildingOccupancy(b: OccupancyBuilding): number {
+  const role = occupancyRole(b);
+  if (role === 'home') {
+    const storeys = Math.max(1, b.storeys ?? 1);
+    if (b.lotW && b.lotD) {
+      const people = (b.lotW * b.lotD) / HOME_LOT_M2_PER_PERSON;
+      return Math.min(10, Math.max(2, people * (1 + HOME_STOREY_BONUS * (storeys - 1))));
+    }
+    const floor = Math.max(1, b.structureW * b.structureD) * storeys;
+    return Math.min(10, Math.max(2, floor / HOME_M2_PER_PERSON));
+  }
+  return ROLE_OCCUPANCY[role];
+}
+
+/** Sum of `buildingOccupancy` over a settlement's buildings. No randomness. */
+export function settlementOccupancy(buildings: readonly OccupancyBuilding[]): number {
+  let total = 0;
+  for (const b of buildings) total += buildingOccupancy(b);
+  return total;
 }
 
 /**
  * Census for one place.
+ * bySize: the summed building occupancy times a seeded ±12% (settlement size and buildings).
  * perPlace: round(avg × 1 × jitter). perHouse: round(avg × house count × jitter).
  */
 export function residentCensus(args: {
@@ -54,7 +146,13 @@ export function residentCensus(args: {
   mode: ResidentsMode;
   avg: number;
   houses: number;
+  /** `bySize` only: the summed building occupancy from `settlementOccupancy`. */
+  occupancy?: number;
 }): number {
+  if (args.mode === 'bySize') {
+    const raw = (args.occupancy ?? 0) * seededJitter(args.seed, args.placeId, SIZE_CENSUS_JITTER);
+    return Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : 0;
+  }
   const avg = Number.isFinite(args.avg) ? args.avg : 0;
   const houses = args.mode === 'perHouse' ? Math.max(0, args.houses) : 1;
   const raw = avg * houses * seededJitter(args.seed, args.placeId);
@@ -77,6 +175,7 @@ export function resolveResidentParams(
   override: ResidentOverride | null | undefined,
 ): { mode: ResidentsMode; avg: number } {
   if (override) return { mode: override.mode, avg: override.avg };
+  if (defaults.residentsMode === 'bySize') return { mode: 'bySize', avg: 1 };
   const mode = defaults.residentsMode === 'perHouse' ? 'perHouse' : 'perPlace';
   return { mode, avg: mode === 'perHouse' ? defaults.avgPerHouse : defaults.avgPerPlace };
 }

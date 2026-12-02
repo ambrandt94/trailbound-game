@@ -46,6 +46,7 @@ import {
   isDwellingType,
   isSettlementKind,
   residentCensus,
+  settlementOccupancy,
   resolveResidentParams,
   type ResidentDefaults,
   type ResidentOverride,
@@ -626,7 +627,7 @@ const NOTES = [
   'v0.2 buildings add a human-scale structure inside a larger plot. footW/footD are the structure AABB. tiles is the world-aligned mask (yard, floor, wall, door, window, tower). rotation is 0, 90, 180, or 270. door and doorCell are the opening after that rotation.',
   'Season is the tileset row for the place biome (summer, autumn, winter, lush), not a simulated calendar.',
   'meta.exportedAt, meta.timeOfDayHours, npcs, and session are excluded from meta.hash.',
-  'population is the town census for a city, town, village, or hamlet, and it is part of meta.hash. count = round(avg × (the dwelling count when mode is perHouse, otherwise 1) × a seeded ±25% jitter from the world seed and place id). The jitter does not use the sim RNG. named is the count of named residents (real map entities) for this place, so crowd = max(0, count − named) does not depend on npcs. homes lists dwelling building indexes, repeated once per 30 m² of structure. hotspots are the plaza centre, market stands, tavern doors, and wells in area metres (offset from innerOrigin, y down). The named residents are not part of the crowd. A missing population field means there is no crowd; v0.4 readers ignore the field.',
+  "population is the town census for a city, town, village, or hamlet, and it is part of meta.hash. In mode bySize (the world default) count = round(the summed occupancy of the place's buildings × a seeded ±12% jitter from the world seed and place id): a home houses its lot area ÷ 18 people, plus 25% per storey above the first (2 to 10), and every other building by its role (an inn 4.5, a barracks 14, a keep 22, a market 0, and so on); avg is 1 and unused. In modes perPlace and perHouse count = round(avg × (the dwelling count when mode is perHouse, otherwise 1) × a seeded ±25% jitter from the world seed and place id). The jitter does not use the sim RNG. named is the count of named residents (real map entities) for this place, so crowd = max(0, count − named) does not depend on npcs. homes lists dwelling building indexes, repeated once per 30 m² of structure. hotspots are the plaza centre, market stands, tavern doors, and wells in area metres (offset from innerOrigin, y down). The named residents are not part of the crowd. A missing population field means there is no crowd; v0.4 readers ignore the field.",
   'v0.6 is additive. buildings[].type stays the legacy sprite (shop, tavern, cottage-1, …). specialty is the §5 id and kit is the manifest name. layers.biome id 7 is Badlands; legendAliases.Heath is Badlands for one version. Ids 15–26 are reserved names and are not emitted yet. layers.surface, area.settlement, zones, segments, minigameSlots, and meta.kitVersion are new. A camp, hamlet, village, town, or city writes area.settlement with variant default. City layout is the town row until the city tier is built. minigameSlots are deterministic and part of the hash. Schedules are hours. peeloff is set on wild slots and ford_crossing.',
   'v0.7 is additive. layers.height.raw, minRaw, maxRaw, and reliefMeters are unchanged in meaning: a v0.6 reader still remaps raw into reliefMeters and compares raw with units.seaLevel. layers.heightM is the same lattice in world metres (sea level 0). units.seaLevelM is 0, units.heightDatum is sea, units.verticalExaggeration is the single playable scale (apply it to heightM; do not refit per area), and units.detailSeed is the world-anchored detail seed. Playable height is heightM times verticalExaggeration.',
   'v0.8 is additive. population.crowd is { profile: "trailbound", seed, mix, culture: null, tier } on a city, town, village, or hamlet. mix rows are { role, w } in role order. w is a multiple of 0.001 and the thousandths sum to 1000. Roles are farmer, merchant, smith, guard, sailor, fisher, noble, pioneer, laborer, crafter. Nobles are omitted below town. Sailor and fisher are omitted unless the place has open water, a Sand coast, a Marsh river, or a dock, quay, wharf, harbour, pier, or port building. crowd.seed is FNV-1a 32 of utf8("crowd"), 0, little-endian uint32 world seed, 0, utf8(place id), then xor-folded (h ^ h>>>16), or 1 when that fold is 0. It does not use the sim RNG. Crowd member i (from 0) is the same FNV-1a of little-endian crowd.seed then little-endian i, xor-folded the same way. The census formula is unchanged. A grove or camp still omits population. Older readers ignore crowd.',
@@ -1477,7 +1478,7 @@ function settlementPopulation(
     kit: building.kit,
   }));
   const defaults: ResidentDefaults = opts.residents ?? {
-    residentsMode: world.settings.residentsMode === 'perHouse' ? 'perHouse' : 'perPlace',
+    residentsMode: world.settings.residentsMode,
     avgPerHouse: world.settings.avgPerHouse,
     avgPerPlace: world.settings.avgPerPlace,
   };
@@ -1490,6 +1491,18 @@ function settlementPopulation(
       mode: params.mode,
       avg: params.avg,
       houses,
+      occupancy: settlementOccupancy(
+        buildings.map((building) => ({
+          role: building.role,
+          specialty: building.specialty,
+          type: building.type,
+          structureW: building.structureW,
+          structureD: building.structureD,
+          storeys: building.storeys,
+          lotW: building.obb?.w,
+          lotD: building.obb?.d,
+        })),
+      ),
     }),
     named: residentCountFor(place),
     mode: params.mode,

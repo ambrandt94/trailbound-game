@@ -204,19 +204,25 @@ function WorldControls() {
               const target = event.currentTarget;
               if (!(target instanceof HTMLSelectElement)) return;
               setNewWorldGen({
-                residentsMode: target.value === 'perHouse' ? 'perHouse' : 'perPlace',
+                residentsMode:
+                  target.value === 'perHouse'
+                    ? 'perHouse'
+                    : target.value === 'perPlace'
+                      ? 'perPlace'
+                      : 'bySize',
               });
             }}
           >
+            <option value="bySize">By size and buildings</option>
             <option value="perPlace">Per place</option>
             <option value="perHouse">Per house</option>
           </select>
         </label>
         {gen.residentsMode === 'perHouse' ? (
           <WorldCount id="avgPerHouse" label="People per house" min={0} max={20} step={0.5} />
-        ) : (
+        ) : gen.residentsMode === 'perPlace' ? (
           <WorldCount id="avgPerPlace" label="People per place" min={0} max={500} />
-        )}
+        ) : null}
       </details>
     </>
   );

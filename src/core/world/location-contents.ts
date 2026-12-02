@@ -17,6 +17,7 @@ import {
 import { resolveBiomeSet, roofMaterialForSet } from './biome-building-sets';
 import { SIZE_CLASS, type SettlementClass } from './city-plan';
 import { rollCulture } from './culture';
+import { factionLayer, type Faction, type FactionStanding } from './factions';
 import { settlementPlan, type SettlementPlan } from './layout-v2';
 import { resolveLayoutStyle } from './layout-styles';
 import { usesLayoutV3 } from './layout-v3';
@@ -29,7 +30,20 @@ import {
   type Vec2,
   type WorldData,
 } from './models';
-import { dwellingHomes, isDwellingType, resolveResidentParams, residentCensus } from './residents';
+import {
+  dwellingHomes,
+  isDwellingType,
+  resolveResidentParams,
+  residentCensus,
+  settlementOccupancy,
+} from './residents';
+import {
+  lootWeightFor,
+  poiStructure,
+  type LootSlot,
+  type PoiStructure,
+  type ResourceNode,
+} from './poi-structures';
 import { satelliteRolesFor } from './settlement-siting';
 import { tierForKind, tierPlacement, type SettlementTierId } from './settlement-tiers';
 import { residentCountFor } from '../sim/entities';
@@ -87,6 +101,10 @@ export interface LocationRow {
   /** Building count from the plan (null when the place has no plan). */
   buildings: number | null;
   population: number | null;
+  /** Leading faction by influence, or null when unaligned or not applicable. */
+  faction: string | null;
+  /** `aligned`, `contested` or `unaligned`; null when the place has no standing. */
+  alignment: string | null;
 }
 
 export interface BuildingRow {
@@ -191,10 +209,14 @@ export interface SettlementContents {
     houses: number;
     /** Home slots by structure area (one per 30 m²). */
     homeSlots: number;
+    /** Summed building occupancy before the seeded jitter (`bySize` only). */
+    occupancy: number;
     census: number;
     named: number;
     crowd: number;
   } | null;
+  /** Soft faction influence here. Null for places that are not settlements. */
+  faction: FactionStanding | null;
   dropped: { count: number; notes: string[] };
   warnings: string[];
   notes: string[];
@@ -213,7 +235,26 @@ export interface PoiContents {
   radiusTiles: number;
   seed: number;
   nearest: { id: string; name: string; distanceM: number } | null;
+  /** Placeholder structure: a small building cluster, or a cave or lair. */
+  structure: PoiStructure;
+  /** Relative loot expectation by POI type (1 = average). Nothing is rolled yet. */
+  lootWeight: number;
+  /** Loot stashes. Always empty until loot exists (TODO). */
+  loot: LootSlot[];
+  /** Resource nodes by biome. Always empty until resources exist (TODO). */
+  resources: ResourceNode[];
+  /** Soft faction influence here. */
+  faction: FactionStanding | null;
   gaps: Gap[];
+}
+
+export interface FactionRow extends Faction {
+  /** Settlements where it leads and is aligned. */
+  aligned: number;
+  /** Settlements where it leads a contested place. */
+  contested: number;
+  /** Share of land (of all land) where it leads. */
+  landShare: number;
 }
 
 export interface ChunkContents {
@@ -237,6 +278,10 @@ export interface ChunkContents {
   territory: Array<Share<string>>;
   /** Land by the biome of the nearest primary settlement ("biome ownership"). */
   territoryBiome: Array<Share<Biome>>;
+  /** The few factions of this map, with their seats and where they lead. */
+  factions: FactionRow[];
+  /** Land by faction influence, plus Contested and Unclaimed. */
+  factionTerritory: Array<Share<string>>;
   byClass: CountRow[];
   rows: LocationRow[];
   settlements: SettlementContents[];
@@ -335,7 +380,7 @@ function censusFor(
 ): NonNullable<SettlementContents['population']> {
   const params = resolveResidentParams(
     {
-      residentsMode: world.settings.residentsMode === 'perHouse' ? 'perHouse' : 'perPlace',
+      residentsMode: world.settings.residentsMode,
       avgPerHouse: world.settings.avgPerHouse,
       avgPerPlace: world.settings.avgPerPlace,
     },
@@ -349,12 +394,25 @@ function censusFor(
       structureD: b.structure.d,
     })),
   ).length;
+  const occupancy = settlementOccupancy(
+    plan.buildings.map((b) => ({
+      role: b.role,
+      specialty: b.specialty,
+      type: b.legacy,
+      structureW: b.structure.w,
+      structureD: b.structure.d,
+      storeys: b.storeys,
+      lotW: b.obb?.w,
+      lotD: b.obb?.d,
+    })),
+  );
   const census = residentCensus({
     seed: world.seed,
     placeId: node.id,
     mode: params.mode,
     avg: params.avg,
     houses,
+    occupancy,
   });
   const named = residentCountFor(node);
   return {
@@ -362,6 +420,7 @@ function censusFor(
     avg: params.avg,
     houses,
     homeSlots,
+    occupancy,
     census,
     named,
     crowd: Math.max(0, census - named),
@@ -477,11 +536,13 @@ export function settlementContents(world: WorldData, node: MapNode): SettlementC
     if (size && plan.buildingCount < size.buildings[0]) {
       gaps.push({
         id: 'below-target',
-        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]}${
-          cls === 'city' || cls === 'capital' || cls === 'metropolis'
-            ? '. City, capital and metropolis placement is capped near town counts for now'
-            : ''
-        }.`,
+        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]}.`,
+      });
+    }
+    if (size && plan.buildingCount > size.buildings[1]) {
+      gaps.push({
+        id: 'above-target',
+        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]} (the full ${cls} bake is denser than its class range).`,
       });
     }
     if (setResolved?.stubbed) {
@@ -524,8 +585,8 @@ export function settlementContents(world: WorldData, node: MapNode): SettlementC
     });
   }
   gaps.push({
-    id: 'no-faction',
-    text: 'No faction or owner field exists yet; culture is the only ownership.',
+    id: 'faction-soft',
+    text: 'Faction influence is soft: there is no owner field, so a place can lean on one faction, be contested, or be unaligned.',
   });
 
   return {
@@ -563,6 +624,7 @@ export function settlementContents(world: WorldData, node: MapNode): SettlementC
     layout,
     buildings,
     population,
+    faction: factionLayer(world).standing.get(node.id) ?? null,
     dropped: { count: plan?.dropped ?? 0, notes: plan?.dropNotes ?? [] },
     warnings: plan?.warnings ?? [],
     notes: plan?.notes ?? [],
@@ -588,9 +650,20 @@ function poiContents(world: WorldData, poi: PointOfInterest, places: MapNode[]):
     radiusTiles: poi.radius,
     seed: poi.seed,
     nearest,
+    structure: poiStructure(poi.kind, poi.seed),
+    lootWeight: lootWeightFor(poi.kind),
+    loot: [],
+    resources: [],
+    faction: factionLayer(world).standing.get(poi.id) ?? null,
     gaps: [
-      { id: 'poi-no-buildings', text: 'Points of interest have no building list or plan yet.' },
-      { id: 'poi-no-culture', text: 'No culture or owner is rolled for points of interest.' },
+      {
+        id: 'poi-placeholder',
+        text: 'The structure is a placeholder (a kind and a count, no layout or building list).',
+      },
+      {
+        id: 'poi-no-loot',
+        text: 'Loot and resource nodes are empty hooks; nothing is rolled yet.',
+      },
     ],
   };
 }
@@ -674,6 +747,8 @@ export function chunkContents(world: WorldData, chunk: ChunkRef | null): ChunkCo
       radiusTiles: node.radius,
       buildings: s.buildings?.count ?? null,
       population: s.population?.census ?? null,
+      faction: s.faction?.leaderName ?? null,
+      alignment: s.faction?.alignment ?? null,
     });
   }
   for (const p of pois) {
@@ -697,6 +772,8 @@ export function chunkContents(world: WorldData, chunk: ChunkRef | null): ChunkCo
       radiusTiles: p.radiusTiles,
       buildings: null,
       population: null,
+      faction: p.faction?.leaderName ?? null,
+      alignment: p.faction?.alignment ?? null,
     });
   }
   rows.sort(rowOrder);
@@ -707,17 +784,39 @@ export function chunkContents(world: WorldData, chunk: ChunkRef | null): ChunkCo
     .map((n) => ({ node: n, culture: byId.get(n.id)!.culture }));
   const territory = territoryOf(world, primaries);
 
+  const layer = factionLayer(world);
+  const factions: FactionRow[] = layer.factions.map((f) => {
+    const own = settlements.filter((x) => x.faction?.leader === f.id);
+    return {
+      ...f,
+      aligned: own.filter((x) => x.faction?.alignment === 'aligned').length,
+      contested: settlements.filter(
+        (x) =>
+          x.faction?.alignment === 'contested' &&
+          x.faction.shares.slice(0, 2).some((sh) => sh.id === f.id),
+      ).length,
+      landShare: layer.land.find((l) => l.id === f.id)?.share ?? 0,
+    };
+  });
+
   const gaps: Gap[] = [
     {
       id: 'territory-proxy',
-      text: 'Territory is the nearest primary settlement per land tile; there is no real territory or faction field.',
+      text: 'Territory by culture and by biome is the nearest primary settlement per land tile. Faction territory is soft influence and is shown separately.',
     },
-    { id: 'poi-no-buildings', text: 'Points of interest have no building lists or plans.' },
+    {
+      id: 'faction-light',
+      text: 'Factions are a light layer: a seat, a reach and soft influence. No diplomacy, borders, ownership or faction knowledge pools yet.',
+    },
+    {
+      id: 'poi-placeholder',
+      text: 'POI structures are placeholders; loot and resource nodes are empty hooks.',
+    },
   ];
   if (settlements.some((s) => s.gaps.some((g) => g.id === 'below-target'))) {
     gaps.push({
-      id: 'big-capped',
-      text: 'Some settlements plan fewer buildings than their class range (city, capital and metropolis are capped near town counts).',
+      id: 'below-target',
+      text: 'Some settlements plan fewer buildings than their class range.',
     });
   }
   if ((world.settings.settlementGen ?? 1) < 3) {
@@ -744,6 +843,8 @@ export function chunkContents(world: WorldData, chunk: ChunkRef | null): ChunkCo
     ),
     territory: territory.culture,
     territoryBiome: territory.biome,
+    factions,
+    factionTerritory: layer.land,
     byClass: countRows(rows.map((r) => (r.kind === 'poi' ? 'poi' : r.settlementClass))),
     rows,
     settlements,

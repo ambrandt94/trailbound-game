@@ -1,12 +1,17 @@
 /**
  * What a player may see of a location. The data layer
  * (`location-contents.ts`) keeps everything; this catalog says which field
- * needs what before prod shows it. Dev reveals every field.
+ * would need what before prod shows it.
  *
- * The gates are a first draft for later tuning (knowledge, skills,
- * familiarity with the place, and time spent there). Nothing in prod reads
- * them yet.
+ * Gating is OFF (`REVEAL_GATING`): Alex's call on Dec 2 was to show everything
+ * for now. `reveal()` therefore says yes to every field. The gates below, and
+ * `revealGated()` that reads them, stay as a first draft for later tuning
+ * (knowledge, skills, familiarity with the place, and time spent there). Flip
+ * the flag to bring them back.
  */
+
+/** Master switch for field gating. Off: every field is shown to everyone. */
+export const REVEAL_GATING = false;
 
 export type FieldGroup = 'identity' | 'people' | 'land' | 'buildings' | 'layout' | 'debug';
 
@@ -104,6 +109,21 @@ export const LOCATION_FIELDS = [
     group: 'people',
     gate: { knowledge: 'lore:cultures', skill: { id: 'survey', min: 2 } },
   },
+  {
+    id: 'faction',
+    label: 'Faction influence',
+    group: 'people',
+    gate: { knowledge: 'region:map', familiarity: 0.3 },
+    note: 'Soft: who a place leans on, not who owns it.',
+  },
+  {
+    id: 'factions',
+    label: 'Factions',
+    group: 'people',
+    gate: { knowledge: 'lore:cultures' },
+  },
+  { id: 'poiStructure', label: 'Structure', group: 'layout', gate: { familiarity: 0.2 } },
+  { id: 'poiLoot', label: 'Loot and resources', group: 'layout', gate: { familiarity: 0.6 } },
   { id: 'dropped', label: 'Dropped lots', group: 'debug', gate: { devOnly: true } },
   { id: 'warnings', label: 'Warnings', group: 'debug', gate: { devOnly: true } },
   { id: 'notes', label: 'Planner notes', group: 'debug', gate: { devOnly: true } },
@@ -135,8 +155,14 @@ export const DEV_CONTEXT: PlayerContext = { dev: true };
 /** A player who knows nothing yet. */
 export const NEW_PLAYER_CONTEXT: PlayerContext = {};
 
-/** Whether `field` of place `placeId` is shown to this player. */
+/** Whether `field` of place `placeId` is shown to this player. Always true while gating is off. */
 export function reveal(field: LocationField, ctx: PlayerContext, placeId?: string): boolean {
+  if (!REVEAL_GATING) return true;
+  return revealGated(field, ctx, placeId);
+}
+
+/** The draft gate logic itself, whatever the master switch says. */
+export function revealGated(field: LocationField, ctx: PlayerContext, placeId?: string): boolean {
   if (ctx.dev) return true;
   const gate = BY_ID.get(field)?.gate;
   if (!gate) return false;

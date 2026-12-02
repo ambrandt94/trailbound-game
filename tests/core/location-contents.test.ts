@@ -16,7 +16,9 @@ import {
   describeGate,
   LOCATION_FIELDS,
   NEW_PLAYER_CONTEXT,
+  REVEAL_GATING,
   reveal,
+  revealGated,
 } from '../../src/core/world/location-reveal';
 import { clampSettings, DEFAULT_WORLD_SETTINGS } from '../../src/core/world/models';
 import { planetFrame, settingsShape } from '../../src/core/world/planet-chunk';
@@ -79,13 +81,14 @@ describe('location contents', () => {
       residentCensus({
         seed: world.seed,
         placeId: node.id,
-        mode: s.population!.mode as 'perHouse' | 'perPlace',
+        mode: s.population!.mode as 'bySize' | 'perHouse' | 'perPlace',
         avg: s.population!.avg,
         houses: s.population!.houses,
+        occupancy: s.population!.occupancy,
       }),
     );
     expect(s.layout?.v3).toBe(true);
-    expect(s.gaps.some((g) => g.id === 'no-faction')).toBe(true);
+    expect(s.gaps.some((g) => g.id === 'faction-soft')).toBe(true);
     expect(JSON.stringify(settlementContents(world, node))).toBe(JSON.stringify(s));
   });
 
@@ -95,7 +98,7 @@ describe('location contents', () => {
       expect(city.tierStubbed).toBe(true);
       expect(city.gaps.some((g) => g.id === 'tier-stub')).toBe(true);
     }
-    expect(contents.pois.every((p) => p.gaps.some((g) => g.id === 'poi-no-buildings'))).toBe(true);
+    expect(contents.pois.every((p) => p.gaps.some((g) => g.id === 'poi-placeholder'))).toBe(true);
     expect(contents.gaps.some((g) => g.id === 'territory-proxy')).toBe(true);
   });
 
@@ -108,27 +111,36 @@ describe('location contents', () => {
 });
 
 describe('location reveal', () => {
-  it('dev reveals every field', () => {
-    for (const f of LOCATION_FIELDS) expect(reveal(f.id, DEV_CONTEXT, 'x')).toBe(true);
+  it('gating is off: every field is visible to everyone, dev-only included', () => {
+    expect(REVEAL_GATING).toBe(false);
+    for (const f of LOCATION_FIELDS) {
+      expect(reveal(f.id, DEV_CONTEXT, 'x')).toBe(true);
+      expect(reveal(f.id, NEW_PLAYER_CONTEXT, 'x')).toBe(true);
+      expect(reveal(f.id, {}, 'x')).toBe(true);
+    }
+    expect(reveal('population', NEW_PLAYER_CONTEXT, 'x')).toBe(true);
+    expect(reveal('buildingList', NEW_PLAYER_CONTEXT, 'x')).toBe(true);
+    expect(reveal('census', NEW_PLAYER_CONTEXT, 'x')).toBe(true);
   });
 
-  it('a new player sees only ungated fields, never dev-only ones', () => {
-    expect(reveal('name', NEW_PLAYER_CONTEXT, 'x')).toBe(true);
-    expect(reveal('population', NEW_PLAYER_CONTEXT, 'x')).toBe(false);
-    expect(reveal('gaps', { knowledge: ['anything'] }, 'x')).toBe(false);
+  it('the gating draft still works behind the flag', () => {
+    for (const f of LOCATION_FIELDS) expect(revealGated(f.id, DEV_CONTEXT, 'x')).toBe(true);
+    expect(revealGated('name', NEW_PLAYER_CONTEXT, 'x')).toBe(true);
+    expect(revealGated('population', NEW_PLAYER_CONTEXT, 'x')).toBe(false);
+    expect(revealGated('gaps', { knowledge: ['anything'] }, 'x')).toBe(false);
     expect(describeGate('gaps')).toBe('dev only');
   });
 
-  it('familiarity, time, knowledge and skills unlock fields', () => {
+  it('with the flag on, familiarity, time, knowledge and skills unlock fields', () => {
     const ctx = {
       familiarity: { ash: 0.5 },
       days: { ash: 2 },
       knowledge: ['lore:cultures'],
       skills: { survey: 2 },
     };
-    expect(reveal('population', ctx, 'ash')).toBe(true);
-    expect(reveal('population', ctx, 'other')).toBe(false);
-    expect(reveal('territory', ctx)).toBe(true);
-    expect(reveal('buildingList', ctx, 'ash')).toBe(false);
+    expect(revealGated('population', ctx, 'ash')).toBe(true);
+    expect(revealGated('population', ctx, 'other')).toBe(false);
+    expect(revealGated('territory', ctx)).toBe(true);
+    expect(revealGated('buildingList', ctx, 'ash')).toBe(false);
   });
 });

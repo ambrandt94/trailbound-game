@@ -2,7 +2,8 @@
  * Location browser (dev only): every settlement and point of interest in the
  * chunk on show, and everything the generator knows about the one picked.
  * Lives in World Gen, which demo builds stub out, so none of this ships in
- * the demo. Visibility goes through `reveal()` so prod can gate fields later.
+ * the demo. Visibility goes through `reveal()`. Gating is off (`REVEAL_GATING`),
+ * so every field is shown.
  */
 import './location-browser.css';
 import { signal } from '@preact/signals';
@@ -12,17 +13,20 @@ import {
   contentsFor,
   type ChunkContents,
   type CountRow,
+  type FactionRow,
   type Gap,
   type LocationRow,
   type PoiContents,
   type SettlementContents,
   type Share,
 } from '../core/world/location-contents';
+import type { FactionStanding } from '../core/world/factions';
 import {
   DEV_CONTEXT,
   describeGate,
   fieldSpec,
   NEW_PLAYER_CONTEXT,
+  REVEAL_GATING,
   reveal,
   type LocationField,
   type PlayerContext,
@@ -147,6 +151,61 @@ function Gaps(props: { gaps: Gap[] }) {
   );
 }
 
+function Standing(props: { st: FactionStanding }) {
+  const st = props.st;
+  if (st.alignment === 'unaligned') return <span>Unaligned (no faction reaches here)</span>;
+  return (
+    <>
+      <b>{title(st.alignment)}</b>
+      {st.shares.length ? (
+        <ul class="lb-counts">
+          {st.shares.slice(0, 4).map((x) => (
+            <li key={x.id}>
+              <b>{pct(x.share)}</b> {x.name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
+function Factions(props: { rows: FactionRow[] }) {
+  if (!props.rows.length) return <p class="note">none</p>;
+  return (
+    <table class="lb-table lb-factions">
+      <thead>
+        <tr>
+          <th>Faction</th>
+          <th>People</th>
+          <th>Seat</th>
+          <th>Size</th>
+          <th>Leads</th>
+          <th>Land</th>
+        </tr>
+      </thead>
+      <tbody>
+        {props.rows.map((f) => (
+          <tr key={f.id} data-faction={f.id}>
+            <td>{f.name}</td>
+            <td>{title(f.culture)}</td>
+            <td>
+              <a href="#" onClick={(e) => (e.preventDefault(), select(f.seatId))}>
+                {f.seatName}
+              </a>
+            </td>
+            <td>{f.strength.toFixed(2)}</td>
+            <td>
+              {f.aligned} aligned, {f.contested} contested
+            </td>
+            <td>{pct(f.landShare)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 function classLabel(r: LocationRow): string {
   if (r.kind === 'poi') return r.poiKind ? title(r.poiKind) : 'POI';
   const tier = r.tier && r.tier !== r.settlementClass ? ` · ${r.tier}` : '';
@@ -202,6 +261,15 @@ function ChunkTab(props: { c: ChunkContents }) {
       <Block f="territory" title="Territory by settlement biome">
         <Bars rows={c.territoryBiome} />
       </Block>
+      <Block f="factions" title={`Factions (${c.factions.length})`}>
+        <Factions rows={c.factions} />
+        <p class="note">
+          Influence is soft: a place can lean on one faction, be contested, or be unaligned.
+        </p>
+      </Block>
+      <Block f="factions" title="Territory by faction influence">
+        <Bars rows={c.factionTerritory} />
+      </Block>
       <h4>
         Locations <span class="lb-count">{rows.length}</span>
       </h4>
@@ -231,6 +299,7 @@ function ChunkTab(props: { c: ChunkContents }) {
             <th>Class</th>
             <th>Culture</th>
             <th>Biome</th>
+            <th>Faction</th>
             <th>Of</th>
           </tr>
         </thead>
@@ -260,6 +329,13 @@ function ChunkTab(props: { c: ChunkContents }) {
                 {r.cultureDefaulted && r.kind !== 'poi' ? '*' : ''}
               </td>
               <td>{r.biomeLabel}</td>
+              <td>
+                {r.alignment === 'unaligned'
+                  ? 'unaligned'
+                  : r.faction
+                    ? `${r.faction}${r.alignment === 'contested' ? ' (contested)' : ''}`
+                    : ''}
+              </td>
               <td>{r.satelliteOfName ?? ''}</td>
             </tr>
           ))}
@@ -322,8 +398,17 @@ function SettlementView(props: { s: SettlementContents }) {
         </F>
         {p ? (
           <F f="census" place={id}>
-            {p.mode === 'perHouse' ? `${p.avg} per house` : `${p.avg} per place`}, {p.houses}{' '}
-            dwellings, {p.homeSlots} home slots, {p.named} named + {p.crowd} crowd
+            {p.mode === 'bySize'
+              ? `by buildings (${Math.round(p.occupancy)} housed)`
+              : p.mode === 'perHouse'
+                ? `${p.avg} per house`
+                : `${p.avg} per place`}
+            , {p.houses} dwellings, {p.homeSlots} home slots, {p.named} named + {p.crowd} crowd
+          </F>
+        ) : null}
+        {s.faction ? (
+          <F f="faction" place={id}>
+            <Standing st={s.faction} />
           </F>
         ) : null}
         <F f="buildingCount" place={id}>
@@ -508,6 +593,22 @@ function PoiView(props: { p: PoiContents }) {
             'none'
           )}
         </F>
+        {p.faction ? (
+          <F f="faction" place={id}>
+            <Standing st={p.faction} />
+          </F>
+        ) : null}
+        <F f="poiStructure" place={id}>
+          {p.structure.kind === 'cluster'
+            ? `Cluster of ${p.structure.count} ${p.structure.count === 1 ? 'building' : 'buildings'}`
+            : `${title(p.structure.kind)} with ${p.structure.count} ${p.structure.count === 1 ? 'chamber' : 'chambers'}`}
+          : {p.structure.form}
+          {p.structure.ruined ? ' (ruined)' : ''} · placeholder
+        </F>
+        <F f="poiLoot" place={id}>
+          loot weight {p.lootWeight.toFixed(1)} by type · {p.loot.length} loot stashes ·{' '}
+          {p.resources.length} resource nodes (not populated yet)
+        </F>
         <F f="ids" place={id}>
           {p.id}, seed {p.seed}, at ({Math.round(p.position.x)}, {Math.round(p.position.y)})
         </F>
@@ -582,15 +683,17 @@ export function LocationBrowser() {
                 : 'Place'}
             </button>
           </nav>
-          <label class="wg-check lb-preview">
-            <input
-              type="checkbox"
-              checked={wgRevealPreview.value}
-              aria-label="Preview as a new player"
-              onChange={(e) => (wgRevealPreview.value = e.currentTarget.checked)}
-            />
-            Preview as a new player (prod gating draft)
-          </label>
+          {REVEAL_GATING ? (
+            <label class="wg-check lb-preview">
+              <input
+                type="checkbox"
+                checked={wgRevealPreview.value}
+                aria-label="Preview as a new player"
+                onChange={(e) => (wgRevealPreview.value = e.currentTarget.checked)}
+              />
+              Preview as a new player (prod gating draft)
+            </label>
+          ) : null}
           {t === 'chunk' ? <ChunkTab c={c} /> : <PlaceTab c={c} />}
           <ExploreNotes locationId={wgLocation.value} />
         </>
