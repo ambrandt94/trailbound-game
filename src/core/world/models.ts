@@ -281,7 +281,7 @@ export function zoneWalkPaceMps(): number {
 }
 
 /** How a place turns an average into a resident census. */
-export type ResidentsMode = 'perHouse' | 'perPlace';
+export type ResidentsMode = 'bySize' | 'perHouse' | 'perPlace';
 
 export interface WorldSettings {
   worldScale: WorldScale;
@@ -293,9 +293,12 @@ export interface WorldSettings {
   /** Optional 0–1 silhouette used when `mapStyle` is `custom`. */
   landSketch: number[] | null;
   /**
-   * World default for town population. `perPlace` uses `avgPerPlace` once.
-   * `perHouse` multiplies `avgPerHouse` by the dwelling count. Jitter is ±25%
-   * and is not a setting.
+   * World default for town population. `bySize` (the default) sums who lives
+   * in each planned building by role and size, so a hamlet holds a few dozen
+   * and a city thousands; it ignores both averages. `perPlace` uses
+   * `avgPerPlace` once. `perHouse` multiplies `avgPerHouse` by the dwelling
+   * count. Jitter is ±12% for `bySize` and ±25% for the others, and is not a
+   * setting.
    */
   residentsMode: ResidentsMode;
   /** People per dwelling when `residentsMode` is `perHouse`. */
@@ -422,7 +425,7 @@ export const DEFAULT_WORLD_SETTINGS: WorldSettings = {
   caravans: 10,
   armies: 5,
   landSketch: null,
-  residentsMode: 'perPlace',
+  residentsMode: 'bySize',
   avgPerHouse: DEFAULT_AVG_PER_HOUSE,
   avgPerPlace: DEFAULT_AVG_PER_PLACE,
   planet: DEFAULT_PLANET_PRESET,
@@ -582,7 +585,12 @@ export function clampSettings(raw: Partial<WorldSettings>): WorldSettings {
     caravans: clamp(Math.round(raw.caravans ?? DEFAULT_WORLD_SETTINGS.caravans), 0, 40),
     armies: clamp(Math.round(raw.armies ?? DEFAULT_WORLD_SETTINGS.armies), 0, 20),
     landSketch: normalizeLandSketch(raw.landSketch),
-    residentsMode: raw.residentsMode === 'perHouse' ? 'perHouse' : 'perPlace',
+    residentsMode:
+      raw.residentsMode === 'perHouse'
+        ? 'perHouse'
+        : raw.residentsMode === 'perPlace'
+          ? 'perPlace'
+          : 'bySize',
     avgPerHouse: clampAvg(raw.avgPerHouse, DEFAULT_AVG_PER_HOUSE, 0, 20),
     avgPerPlace: clampAvg(raw.avgPerPlace, DEFAULT_AVG_PER_PLACE, 0, 500),
     planet: isPlanetPreset(raw.planet) ? raw.planet : DEFAULT_PLANET_PRESET,

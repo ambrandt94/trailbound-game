@@ -322,8 +322,12 @@ function SettlementView(props: { s: SettlementContents }) {
         </F>
         {p ? (
           <F f="census" place={id}>
-            {p.mode === 'perHouse' ? `${p.avg} per house` : `${p.avg} per place`}, {p.houses}{' '}
-            dwellings, {p.homeSlots} home slots, {p.named} named + {p.crowd} crowd
+            {p.mode === 'bySize'
+              ? `by buildings (${Math.round(p.occupancy)} housed)`
+              : p.mode === 'perHouse'
+                ? `${p.avg} per house`
+                : `${p.avg} per place`}
+            , {p.houses} dwellings, {p.homeSlots} home slots, {p.named} named + {p.crowd} crowd
           </F>
         ) : null}
         <F f="buildingCount" place={id}>

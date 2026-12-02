@@ -109,7 +109,35 @@ function keyOf(x: number, y: number): string {
   return `${x},${y}`;
 }
 
+/**
+ * Streets, lot shrink and seed offsets for each retry. Attempt 0 is the plain
+ * plan; later attempts only run when a plan lands under its tier's minimum.
+ */
+const DENSITY_STEPS: ReadonlyArray<{ streets: number; shrink: number }> = [
+  { streets: 1, shrink: 1 },
+  { streets: 1.7, shrink: 1 },
+  { streets: 2.6, shrink: 0.9 },
+  { streets: 4, shrink: 0.8 },
+  { streets: 6, shrink: 0.7 },
+];
+
 export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
+  const cls = (node.settlementClass ?? 'village') as SettlementClass;
+  const min = SIZE_CLASS[cls].buildings[0];
+  let best: SettlementPlan | null = null;
+  for (let attempt = 0; attempt < DENSITY_STEPS.length; attempt++) {
+    const plan = buildLayoutV3Attempt(world, node, attempt);
+    if (!best || plan.buildingCount > best.buildingCount) best = plan;
+    if (plan.buildingCount >= min) {
+      best = plan;
+      break;
+    }
+  }
+  return best!;
+}
+
+function buildLayoutV3Attempt(world: WorldData, node: MapNode, attempt: number): SettlementPlan {
+  const density = DENSITY_STEPS[attempt] ?? DENSITY_STEPS[0]!;
   const started = nowMs();
   const cls = (node.settlementClass ?? 'village') as SettlementClass;
   const cultureId = rollCulture(world.seed, node, world.settings.cultureOverride);
@@ -155,8 +183,8 @@ export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
   const cy = q(node.cy * ZONE_SCALE);
   const centre = contains(cx, cy) ? { x: cx, y: cy } : nearestInside(cx, cy, contains);
 
-  const rngRoad = new Rng(stageSeed(node.seed, 'v3-roads'));
-  const rngLot = new Rng(stageSeed(node.seed, 'v3-lots'));
+  const rngRoad = new Rng(stageSeed(node.seed, attempt ? `v3-roads-${attempt}` : 'v3-roads'));
+  const rngLot = new Rng(stageSeed(node.seed, attempt ? `v3-lots-${attempt}` : 'v3-lots'));
   const rngRole = new Rng(stageSeed(node.seed, 'v3-roles'));
   const heightAt = worldHeightSampler(world);
   const field = buildField(minX, minY, maxX, maxY, contains, heightAt, curviness, node.seed);
@@ -182,6 +210,7 @@ export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
     size.roadRanks,
     rngRoad,
     contains,
+    density.streets,
   );
   const span = Math.max(8, Math.min(maxX - minX, maxY - minY));
   const big = cls === 'capital' || cls === 'metropolis';
@@ -220,6 +249,8 @@ export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
       const id = planned.wardIdAt(x, y);
       return id === undefined ? undefined : planned.wards.find((ward) => ward.id === id)?.kind;
     },
+    density.shrink,
+    attempt >= 2 ? size.buildings[0] : 0,
   );
   const districts = seedDistricts(style, centre, entries, tiles, heightAt);
   if (big && tiles.length && planned) {
@@ -304,11 +335,29 @@ export function buildLayoutV3(world: WorldData, node: MapNode): SettlementPlan {
     gates.push(...innerGates);
     notes.push(`inner keep wall, ${innerGates.length} gate${innerGates.length === 1 ? '' : 's'}.`);
   }
-  const placed = buildings.filter((building) => {
+  // Keep gate mouths clear, but never thin a settlement below its tier minimum:
+  // the buildings farthest from a gate stay.
+  const gateGap = (building: (typeof buildings)[number]): number => {
     const box = building.obb;
-    if (!box) return true;
-    return !gates.some((gate) => Math.hypot(gate.x - box.cx, gate.y - box.cy) < 12);
-  });
+    if (!box) return Infinity;
+    return gates.reduce(
+      (m, gate) => Math.min(m, Math.hypot(gate.x - box.cx, gate.y - box.cy)),
+      Infinity,
+    );
+  };
+  const gaps = new Map(buildings.map((building) => [building, gateGap(building)] as const));
+  const kept = new Set(buildings.filter((building) => (gaps.get(building) ?? Infinity) >= 12));
+  const minKeep = Math.min(size.buildings[0], buildings.length);
+  if (kept.size < minKeep) {
+    const near = buildings
+      .filter((building) => !kept.has(building))
+      .sort((a, b) => (gaps.get(b) ?? 0) - (gaps.get(a) ?? 0));
+    for (const building of near) {
+      if (kept.size >= minKeep) break;
+      kept.add(building);
+    }
+  }
+  const placed = buildings.filter((building) => kept.has(building));
   const props = propsFor(style, centre, gates, defence, placed, segments, rngLot);
   const zoneDistricts: Seed[] = wards
     ? [...new Set(wards.map((ward) => ward.kind))].map((id) => ({
@@ -357,7 +406,7 @@ function placeCap(cls: SettlementClass): number {
   if (cls === 'hamlet') return 8;
   if (cls === 'village') return 24;
   if (cls === 'town') return 56;
-  if (cls === 'city') return 84;
+  if (cls === 'city') return 250;
   if (cls === 'capital') return 400;
   return 900;
 }
@@ -726,6 +775,7 @@ function buildEdges(
   ranks: 1 | 2 | 3,
   rng: Rng,
   contains: (x: number, y: number) => boolean,
+  boost = 1,
 ): Edge[] {
   const edges: Edge[] = [];
   const push = (rank: number, width: number, points: Array<[number, number]>): void => {
@@ -755,12 +805,13 @@ function buildEdges(
   }
   if (style.streets.kind === 'radial') {
     const reach = reachOf(centre, contains);
-    const rings =
+    const baseRings =
       cls === 'hamlet'
         ? 1
         : cls === 'city'
           ? Math.min(3, style.streets.rings + 1)
           : style.streets.rings;
+    const rings = baseRings + Math.round(boost - 1);
     const jitter = style.streets.ringJitter * (0.45 + curviness);
     for (let r = 1; r <= rings; r++) {
       const radius = reach * (r / (rings + 0.35));
@@ -779,7 +830,7 @@ function buildEdges(
     }
     return edges;
   }
-  if (ranks >= 2 && style.streets.kind === 'organic') {
+  if ((ranks >= 2 || boost > 1) && style.streets.kind === 'organic') {
     const count =
       cls === 'metropolis'
         ? 110
@@ -792,7 +843,7 @@ function buildEdges(
               : cls === 'village'
                 ? 4
                 : 1;
-    const scaled = Math.max(1, Math.round(count * style.streets.laneDensity));
+    const scaled = Math.max(1, Math.round(count * style.streets.laneDensity * boost));
     const reach =
       cls === 'metropolis'
         ? 460
@@ -1428,14 +1479,15 @@ function placeLots(
   seedLots: Lot[] = [],
   plazas: Array<{ x: number; y: number; r: number }> = [],
   wardAt: (x: number, y: number) => string | undefined = () => undefined,
+  shrink = 1,
+  floor = 0,
 ): Lot[] {
   const lots: Lot[] = seedLots.slice();
   const rule = style.lots;
-  const fit = Math.min(1, Math.max(0.42, span / 64));
-  const clear = Math.min(
-    cls === 'hamlet' ? 6 : cls === 'village' ? 8 : cls === 'town' ? 11 : 14,
-    span * 0.16,
-  );
+  const fit = Math.min(1, Math.max(0.42, span / 64)) * shrink;
+  const clear =
+    Math.min(cls === 'hamlet' ? 6 : cls === 'village' ? 8 : cls === 'town' ? 11 : 14, span * 0.16) *
+    shrink;
   const buckets = new Map<string, number[]>();
   const cell = 16;
   const bucket = (x: number, y: number) => `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
@@ -1451,7 +1503,7 @@ function placeLots(
     }
   };
   lots.forEach((_, index) => indexLot(index));
-  const tight = cls === 'capital' || cls === 'metropolis';
+  const tight = cls === 'city' || cls === 'capital' || cls === 'metropolis';
   const roads = tight ? roadCells(edges) : null;
   const ordered = edges.slice().sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
   for (const edge of ordered) {
@@ -1464,7 +1516,7 @@ function placeLots(
       const plot = tight ? lotSpec(plotKind) : null;
       const roll = tight ? hash2(Math.floor(along.x * 2), Math.floor(arc), edge.rank + 7) : 0;
       const frontage = plot
-        ? plot.frontage[0] + roll * (plot.frontage[1] - plot.frontage[0])
+        ? (plot.frontage[0] + roll * (plot.frontage[1] - plot.frontage[0])) * shrink
         : rng.range(rule.frontage[0], rule.frontage[1]) * style.scale * fit;
       const depth = plot
         ? plot.depth[0] + hash2(Math.floor(arc), edge.rank, 3) * (plot.depth[1] - plot.depth[0])
@@ -1522,6 +1574,41 @@ function placeLots(
       const passage =
         tight && hash2(Math.floor(arc * 2), edge.rank, 29) < (plotKind === 'slums' ? 0.2 : 0.1);
       arc += frontage + (tight ? (passage ? 2.4 : 0.18) : rng.range(1.2, 2.4));
+    }
+  }
+  if (floor > lots.length) {
+    // Streets alone could not seat the tier minimum. Ring the centre with lots
+    // that face it, nearest ring first, until the minimum is met.
+    const w = Math.max(3.4, 5.2 * shrink);
+    const d = Math.max(3.8, 6 * shrink);
+    for (let r = Math.max(clear, 4); r <= 200 && lots.length < floor; r += d + 1.2) {
+      const n = Math.max(6, Math.floor((Math.PI * 2 * r) / (w + 1.2)));
+      for (let i = 0; i < n && lots.length < floor; i++) {
+        const a = (i / n) * Math.PI * 2 + r * 0.37;
+        const cx = centre.x + Math.cos(a) * r;
+        const cy = centre.y + Math.sin(a) * r;
+        const obb: Obb = {
+          cx: q(cx),
+          cy: q(cy),
+          w: q(w),
+          d: q(d),
+          yawDeg: qYaw(yawToward(centre.x - cx, centre.y - cy)),
+        };
+        if (!lotInside(obb, contains)) continue;
+        if (plazas.some((plaza) => Math.hypot(cx - plaza.x, cy - plaza.y) < plaza.r)) continue;
+        if (hitsRoad(obb, edges, 0.9)) continue;
+        if (hitsLots(obb, lots, buckets, bucket)) continue;
+        const index = lots.length;
+        lots.push({
+          edge: edges[0]?.id ?? 'infill',
+          rank: 3,
+          arc: q(r),
+          obb,
+          district: 'residential',
+          weights: new Map(),
+        });
+        indexLot(index);
+      }
     }
   }
   if (!lots.length && contains(centre.x, centre.y)) {

@@ -29,7 +29,13 @@ import {
   type Vec2,
   type WorldData,
 } from './models';
-import { dwellingHomes, isDwellingType, resolveResidentParams, residentCensus } from './residents';
+import {
+  dwellingHomes,
+  isDwellingType,
+  resolveResidentParams,
+  residentCensus,
+  settlementOccupancy,
+} from './residents';
 import { satelliteRolesFor } from './settlement-siting';
 import { tierForKind, tierPlacement, type SettlementTierId } from './settlement-tiers';
 import { residentCountFor } from '../sim/entities';
@@ -191,6 +197,8 @@ export interface SettlementContents {
     houses: number;
     /** Home slots by structure area (one per 30 m²). */
     homeSlots: number;
+    /** Summed building occupancy before the seeded jitter (`bySize` only). */
+    occupancy: number;
     census: number;
     named: number;
     crowd: number;
@@ -335,7 +343,7 @@ function censusFor(
 ): NonNullable<SettlementContents['population']> {
   const params = resolveResidentParams(
     {
-      residentsMode: world.settings.residentsMode === 'perHouse' ? 'perHouse' : 'perPlace',
+      residentsMode: world.settings.residentsMode,
       avgPerHouse: world.settings.avgPerHouse,
       avgPerPlace: world.settings.avgPerPlace,
     },
@@ -349,12 +357,25 @@ function censusFor(
       structureD: b.structure.d,
     })),
   ).length;
+  const occupancy = settlementOccupancy(
+    plan.buildings.map((b) => ({
+      role: b.role,
+      specialty: b.specialty,
+      type: b.legacy,
+      structureW: b.structure.w,
+      structureD: b.structure.d,
+      storeys: b.storeys,
+      lotW: b.obb?.w,
+      lotD: b.obb?.d,
+    })),
+  );
   const census = residentCensus({
     seed: world.seed,
     placeId: node.id,
     mode: params.mode,
     avg: params.avg,
     houses,
+    occupancy,
   });
   const named = residentCountFor(node);
   return {
@@ -362,6 +383,7 @@ function censusFor(
     avg: params.avg,
     houses,
     homeSlots,
+    occupancy,
     census,
     named,
     crowd: Math.max(0, census - named),
@@ -477,11 +499,13 @@ export function settlementContents(world: WorldData, node: MapNode): SettlementC
     if (size && plan.buildingCount < size.buildings[0]) {
       gaps.push({
         id: 'below-target',
-        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]}${
-          cls === 'city' || cls === 'capital' || cls === 'metropolis'
-            ? '. City, capital and metropolis placement is capped near town counts for now'
-            : ''
-        }.`,
+        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]}.`,
+      });
+    }
+    if (size && plan.buildingCount > size.buildings[1]) {
+      gaps.push({
+        id: 'above-target',
+        text: `${plan.buildingCount} buildings against the ${cls} range of ${size.buildings[0]}–${size.buildings[1]} (the full ${cls} bake is denser than its class range).`,
       });
     }
     if (setResolved?.stubbed) {
@@ -716,8 +740,8 @@ export function chunkContents(world: WorldData, chunk: ChunkRef | null): ChunkCo
   ];
   if (settlements.some((s) => s.gaps.some((g) => g.id === 'below-target'))) {
     gaps.push({
-      id: 'big-capped',
-      text: 'Some settlements plan fewer buildings than their class range (city, capital and metropolis are capped near town counts).',
+      id: 'below-target',
+      text: 'Some settlements plan fewer buildings than their class range.',
     });
   }
   if ((world.settings.settlementGen ?? 1) < 3) {

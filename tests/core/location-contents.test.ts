@@ -79,9 +79,10 @@ describe('location contents', () => {
       residentCensus({
         seed: world.seed,
         placeId: node.id,
-        mode: s.population!.mode as 'perHouse' | 'perPlace',
+        mode: s.population!.mode as 'bySize' | 'perHouse' | 'perPlace',
         avg: s.population!.avg,
         houses: s.population!.houses,
+        occupancy: s.population!.occupancy,
       }),
     );
     expect(s.layout?.v3).toBe(true);

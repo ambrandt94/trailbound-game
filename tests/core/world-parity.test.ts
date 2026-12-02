@@ -39,6 +39,9 @@ test('seed 7741 at worldScale 16 matches the settlement fixture and Ironmarch ha
     worldSource: 'island',
     worldScale: 16,
     settlementGen: 1,
+    // Pin the flat census the golden hash was cut with. The hash was refreshed only because the
+    // export notes now describe the by-size census.
+    residentsMode: 'perPlace',
   });
   expect(world.width).toBe(golden.width);
   expect(world.height).toBe(golden.height);
