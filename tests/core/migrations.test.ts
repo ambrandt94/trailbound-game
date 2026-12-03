@@ -16,7 +16,7 @@ const avatar = {
   ...defaultPlayerAvatar('Mara'),
   seed: 42,
   recipeHash: 'abcdef0123456789',
-  race: 'elf',
+  race: 'wood_elf',
   gender: 'f' as const,
 };
 
@@ -203,7 +203,7 @@ test('schema 4 avatars become cf1 and keep the v1 recipe verbatim', () => {
     if (!result.core) throw new Error('expected migrated core');
     world.load(result.core);
     expect(world.avatar.engine).toBe('cf1');
-    expect(world.avatar.race).toBe(schema4.race);
+    expect(world.avatar.race).toBe('wood_elf');
     expect(world.avatar.recipe).toEqual(before);
     expect(world.avatar.legacyRecipe).toEqual(before);
     const again = world.toPacked({
@@ -214,6 +214,49 @@ test('schema 4 avatars become cf1 and keep the v1 recipe verbatim', () => {
     expect(again.player.avatar?.legacyRecipe).toEqual(before);
     expect(again.player.avatar?.legacyRecipe).not.toBe(world.avatar.legacyRecipe);
   }
+});
+
+test('legacy and unknown avatar races remap, and recipes stay verbatim', () => {
+  const recipe = { format: 'cf.character', v: 2, race: 'djinn', seed: 1 };
+  const before = JSON.parse(JSON.stringify(recipe)) as typeof recipe;
+
+  for (const [from, to] of [
+    ['elf', 'wood_elf'],
+    ['djinn', 'human'],
+    ['elder', 'human'],
+    ['thug', 'human'],
+    ['not_a_race', 'human'],
+  ] as const) {
+    const saved = manifest(5);
+    saved.cfPin = { ...CURRENT_CF_PIN };
+    saved.player = {
+      ...saved.player,
+      avatar: {
+        ...defaultPlayerAvatar('Mara'),
+        race: from,
+        profileEntry: { ages: { adult: 1 }, races: { [from]: 1 } },
+        recipe,
+      },
+    };
+    const packed: PackedWorld = {
+      ...core,
+      cfPin: { ...CURRENT_CF_PIN },
+      player: { ...saved.player },
+    };
+    const result = migrate(saved, packed);
+    expect(result.manifest.player.avatar?.race).toBe(to);
+    expect(result.core?.player.avatar?.race).toBe(to);
+    expect(result.manifest.player.avatar?.profileEntry.races).toEqual({ [to]: 1 });
+    expect(result.core?.player.avatar?.recipe).toEqual(before);
+    expect(result.core?.player.avatar?.recipe).toBe(recipe);
+  }
+
+  const current = manifest(5);
+  current.cfPin = { ...CURRENT_CF_PIN };
+  const packed: PackedWorld = { ...core, cfPin: { ...CURRENT_CF_PIN } };
+  const kept = migrate(current, packed);
+  expect(kept.manifest).toBe(current);
+  expect(kept.core).toBe(packed);
 });
 
 function schema4Avatar(

@@ -34,3 +34,15 @@ export type {
   SlotMode,
   SlotRule,
 } from './avatar';
+
+export {
+  FALLBACK_RACE,
+  FORGE_RACES,
+  LEGACY_RACE_MAP,
+  canonicalRaceId,
+  canonicalizeAvatar,
+  canonicalizeProfileEntry,
+  isForgeRace,
+  mapRaceWeights,
+} from './races';
+export type { ForgeRaceId } from './races';

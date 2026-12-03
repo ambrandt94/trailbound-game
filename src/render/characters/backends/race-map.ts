@@ -1,26 +1,20 @@
 /**
- * Placeholder v1 → v2 race ids until Alex decides the real bodies.
- * One table: the v2 backend passes it to `CF` as `policy.missingRaces`.
+ * v1 catalog ids that Character Forge v2 does not ship, plus the Wood Elf
+ * rename for plain `elf`. One table: the v2 backend passes it to `CF` as
+ * `policy.missingRaces`, and generate/options map through `canonicalRaceId`.
  */
-export const V1_TO_V2_RACE = {
-  elf: 'wood_elf',
-  djinn: 'human',
-  elder: 'human',
-  thug: 'human',
-} as const;
+import { canonicalRaceId } from '../../../core/people/races';
 
-const PLACEHOLDER_NOTE = new Set<string>(['djinn', 'elder', 'thug']);
+export { LEGACY_RACE_MAP as V1_TO_V2_RACE } from '../../../core/people/races';
 
-export function v2RaceId(race: string): string {
-  return V1_TO_V2_RACE[race as keyof typeof V1_TO_V2_RACE] ?? race;
-}
+export const v2RaceId = canonicalRaceId;
 
-/** djinn, elder, and thug have no v2 body yet. Elf is a rename, not a placeholder. */
 export function notePlaceholderRaces(races: Iterable<string>): void {
   const seen = new Set<string>();
   for (const race of races) {
-    if (seen.has(race) || !PLACEHOLDER_NOTE.has(race)) continue;
+    const next = canonicalRaceId(race);
+    if (next === race || seen.has(race)) continue;
     seen.add(race);
-    console.info(`Character Forge v2 has no "${race}" race yet; using ${v2RaceId(race)}.`);
+    console.info(`Retired or unknown race "${race}"; using ${next}.`);
   }
 }
