@@ -1,5 +1,6 @@
 import { defaultPlayerAvatar, isPlayerAvatar } from '../people/avatar';
 import type { PlayerAvatar } from '../people/avatar';
+import { canonicalizeAvatar } from '../people/races';
 import { clampSettings, DEFAULT_WORLD_SETTINGS, type WorldSettings } from '../world/models';
 import type { CfPin, PackedWorld, PlayerSave, SaveManifest } from './types';
 
@@ -63,6 +64,9 @@ export function assertPackedWorld(value: PackedWorld): PackedWorld {
  * rewritten here. Item colours live on `recipe.colors` inside that recipe, so
  * a 2.6.0 save with no colours still loads, and a recipe that already has
  * colours keeps them.
+ *
+ * Legacy or unknown `avatar.race` values (and profile race weights) are
+ * rewritten onto Character Forge ids. Stored recipes are left verbatim.
  */
 export const SAVE_SCHEMA = 5;
 
@@ -79,7 +83,7 @@ export function migrate(
   core: PackedWorld | null,
 ): { manifest: SaveManifest; core: PackedWorld | null } {
   if (manifest.schema === SAVE_SCHEMA) {
-    return repin(manifest, core);
+    return canonicalizeSave(repin(manifest, core));
   }
   if (manifest.schema !== 3 && manifest.schema !== 4) {
     throw new Error(
@@ -88,7 +92,7 @@ export function migrate(
   }
   const withBodies = manifest.schema === 3 ? addAvatars(manifest, core) : { manifest, core };
   const tagged = tagEngines(withBodies.manifest, withBodies.core);
-  return repin(tagged.manifest, tagged.core);
+  return canonicalizeSave(repin(tagged.manifest, tagged.core));
 }
 
 function repin(
@@ -124,6 +128,31 @@ function tagEngines(
     manifest: { ...manifest, schema: SAVE_SCHEMA, player: tagEngine(manifest.player) },
     core: core ? { ...core, player: tagEngine(core.player) } : null,
   };
+}
+
+function canonicalizeSave(result: { manifest: SaveManifest; core: PackedWorld | null }): {
+  manifest: SaveManifest;
+  core: PackedWorld | null;
+} {
+  const player = canonicalizePlayer(result.manifest.player);
+  const manifest =
+    player === result.manifest.player ? result.manifest : { ...result.manifest, player };
+  const core = result.core ? canonicalizePacked(result.core) : result.core;
+  if (manifest === result.manifest && core === result.core) return result;
+  return { manifest, core };
+}
+
+function canonicalizePacked(core: PackedWorld): PackedWorld {
+  const player = canonicalizePlayer(core.player);
+  if (player === core.player) return core;
+  return { ...core, player };
+}
+
+function canonicalizePlayer(player: PlayerSave): PlayerSave {
+  if (!isPlayerAvatar(player.avatar)) return player;
+  const avatar = canonicalizeAvatar(player.avatar);
+  if (avatar === player.avatar) return player;
+  return { ...player, avatar };
 }
 
 function withAvatar(player: PlayerSave): PlayerSave {

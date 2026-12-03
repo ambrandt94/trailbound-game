@@ -14,10 +14,9 @@
       "dwarf": 1.4,
       "orc": 1.4,
       "goblin": 1.2,
-      "elf": 1.4,
       "tiefling": 1.1,
       "imp": 0.7,
-      "wood_elf": 1.1,
+      "wood_elf": 2.5,
       "dark_elf": 0.9,
       "great_elf": 0.6,
       "goliath": 0.8,
@@ -25,10 +24,7 @@
       "mousefolk": 0.7,
       "pixie": 0.8,
       "kobold": 0.8,
-      "dragonborn": 0.8,
-      "djinn": 0.5,
-      "elder": 0.4,
-      "thug": 0.4
+      "dragonborn": 0.8
     }
   },
   "roles": {

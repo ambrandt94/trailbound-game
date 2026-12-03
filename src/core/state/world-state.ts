@@ -21,6 +21,7 @@ import {
 } from '../area/zone-history';
 import { defaultPlayerAvatar, isPlayerAvatar } from '../people/avatar';
 import type { PlayerAvatar } from '../people/avatar';
+import { canonicalizeAvatar } from '../people/races';
 import type { CfPin, PackedWorld, PlayerSave, PartySave } from '../save/types';
 import { GAME_HOURS_PER_REAL_SECOND, START_HOUR } from '../sim/clock';
 import { mapTimeRuns } from '../sim/map-pace';
@@ -1086,7 +1087,7 @@ function fitHero(x: number, y: number, yaw: number, bounds: MapBounds | null): H
 
 function copyAvatar(avatar: PlayerAvatar | undefined, name: string): PlayerAvatar {
   if (!isPlayerAvatar(avatar)) return defaultPlayerAvatar(name || 'Traveller');
-  return {
+  return canonicalizeAvatar({
     name: avatar.name,
     seed: avatar.seed,
     profileEntry: JSON.parse(JSON.stringify(avatar.profileEntry)) as PlayerAvatar['profileEntry'],
@@ -1101,7 +1102,7 @@ function copyAvatar(avatar: PlayerAvatar | undefined, name: string): PlayerAvata
     legacyRecipe: avatar.legacyRecipe
       ? (JSON.parse(JSON.stringify(avatar.legacyRecipe)) as PlayerAvatar['legacyRecipe'])
       : undefined,
-  };
+  });
 }
 
 function partySave(party: PartyState): PartySave {
