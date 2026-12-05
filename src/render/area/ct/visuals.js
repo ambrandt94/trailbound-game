@@ -10,6 +10,7 @@ import {
   KEY_LIGHT_NEUTRAL,
   KEY_LIGHT_WARM,
 } from '../../../core/sim/time.ts';
+import { setForgeDitherTuning } from '../../characters/forge.ts';
 import { THREE } from './three-runtime.js';
 /* Live look controls. The game settings panel owns persistence (tb-settings).
    This module only applies the numbers. The old floating panel stays for a host
@@ -22,6 +23,7 @@ px:2, pixelFilter:1, posterize:0,
 outline:1, outlineThick:1, outlineDark:1, outlineBlack:0, depthEdge:0.02, normalEdge:2,
 sunIntensity:1.15, sunHour:9.5, sunWarmth:0, hemi:0.58, shadeCool:1, shadeSteps:4, shadows:1, shadowSoft:1,
 litDither:1, litPat:0, litEdge:0.06, litStrength:0.6, shHue:20,
+litMode:0, litSoft:0.12, litAmt:0.6, litBand:0.02,
 sat:1, contrast:1, bright:1, gamma:1, hue:0, grass:"#ffffff",
 fog:1, haze:"#c3e5f9", skyTop:"#61a0f9", skyHor:"#b1dcfd", clouds:1,
 texel:1, dither:0, oldTiles:0,
@@ -123,11 +125,19 @@ TBTiles.shade.uEdge.value=+v.litEdge||0.06;
 TBTiles.shade.uStrength.value=+v.litStrength;
 TBTiles.shade.uShHue.value=+v.shHue||20;
 TBTiles.shade.uPix.value=1;
+/* Dev-only dither smoothing experiment. The demo stays on baseline (0). */
+if(IS_DEV&&TBTiles.shade.uLitMode){
+TBTiles.shade.uLitMode.value=+v.litMode||0;
+TBTiles.shade.uLitSoft.value=+v.litSoft||0.12;
+TBTiles.shade.uLitAmt.value=v.litAmt==null?0.6:+v.litAmt;
+TBTiles.shade.uLitBand.value=+v.litBand||0.02;
+}
 TBTiles.shade.uHemi.value=+v.hemi;
 const g=lin(v.grass);
 TBTiles.shade.uGrass.value.set(g.r,g.g,g.b);
 }
 }
+if(IS_DEV)setForgeDitherTuning(+v.litMode||0, +v.litSoft||0.12, v.litAmt==null?0.6:+v.litAmt);
 applySky();
 if(window.TBWorld&&TBWorld.applyScatter)TBWorld.applyScatter(+v.scatter, +v.flower);
 applyHeight();
@@ -291,6 +301,12 @@ choice(lit, "litPat", "Pattern", [[0,"Bayer 4×4"],[1,"Chunky 2×2"]]);
 slider(lit, "litEdge", "Edge width", 0.02, 0.15, 0.005);
 slider(lit, "litStrength", "Dither strength", 0, 1, 0.05);
 slider(lit, "shHue", "Shadow hue °", 15, 25, 1);
+if(IS_DEV){
+choice(lit, "litMode", "Dither smoothing (dev)", [[0,"Baseline"],[1,"Fade layer"],[2,"Smooth shading"],[3,"World-anchored"],[4,"Anchored + fade"],[5,"Anchored + narrow band"]]);
+slider(lit, "litSoft", "Smoothing width", 0.02, 0.4, 0.01);
+slider(lit, "litAmt", "Smoothing amount", 0, 1, 0.05);
+slider(lit, "litBand", "Narrow band width", 0.005, 0.12, 0.005);
+}
 
 const grade=section("Color grading");
 slider(grade, "sat", "Saturation", 0, 2, 0.05);
