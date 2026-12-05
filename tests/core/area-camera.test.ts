@@ -41,14 +41,15 @@ test('V cycles the four steps of the current mode and C swaps mode', () => {
   expect(toggleCameraMode(-1)).toBe(6);
 });
 
-test('distance, pitch, and fov clamp to the original slider ranges', () => {
+test('distance, pitch, and fov clamp to their slider ranges', () => {
   expect(zoomDistance(60, 0)).toBe(60);
   expect(zoomDistance(70, 120)).toBe(77);
-  expect(zoomDistance(78, 100)).toBe(CAM_DIST.max);
+  expect(zoomDistance(78, 100, 80)).toBe(80);
+  expect(zoomDistance(1490, 100)).toBe(CAM_DIST.max);
   expect(zoomDistance(3, -40)).toBeCloseTo(3 / 1.1);
   expect(zoomDistance(2.05, -10)).toBe(CAM_DIST.min);
   const pose = clampCamera({
-    camDist: 400,
+    camDist: 4000,
     camPitch: 120,
     camFov: 4,
     camYaw: -20,

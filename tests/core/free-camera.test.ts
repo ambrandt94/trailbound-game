@@ -123,7 +123,9 @@ test('orbiting keeps the walk heading until the movement input lets go', () => {
 
 test('camera tunables read from a look and fall back safely', () => {
   expect(cameraTunables(null)).toEqual(DEFAULT_CAMERA_TUNABLES);
-  expect(cameraTunables({ camMaxDist: 5000, camPitchMin: -9, camPitchMax: 200, markFade: 0 })).toEqual({
+  expect(
+    cameraTunables({ camMaxDist: 5000, camPitchMin: -9, camPitchMax: 200, markFade: 0 }),
+  ).toEqual({
     camMaxDist: CAM_DIST.max,
     camPitchMin: 0,
     camPitchMax: 89,

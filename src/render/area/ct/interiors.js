@@ -329,6 +329,25 @@ put(x,y,p[0],p[1],p[2]);
 function phong(map){
 return new THREE.MeshPhongMaterial({map:map,color:0xffffff,flatShading:true,shininess:0,specular:0});
 }
+/* Cutaway is a screen-space Bayer dither, not an alpha blend: pixels are either the wall or
+   the room behind it, so near walls stay crisp pixel art instead of grey glass. The pattern runs
+   on the low-res target, so one dither cell is one art pixel. */
+const CUT_GLSL=
+"uniform float uTbCut;\n"+
+"const float TB_BAY[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);\n";
+const CUT_TEST=
+"if(uTbCut>0.002){int tbx=int(mod(gl_FragCoord.x,4.0));int tby=int(mod(gl_FragCoord.y,4.0));"+
+"if((TB_BAY[tby*4+tbx]+0.5)/16.0<uTbCut)discard;}\n";
+function cutMat(m){
+const u={value:0};
+m.userData.tbCut=u;
+m.onBeforeCompile=function(sh){
+sh.uniforms.uTbCut=u;
+sh.fragmentShader=CUT_GLSL+sh.fragmentShader.replace("void main() {","void main() {\n"+CUT_TEST);
+};
+m.customProgramCacheKey=function(){return "tbcut";};
+m.needsUpdate=true;
+}
 function roomMats(){
 if(roomMat)return roomMat;
 const boards=["#e4c48a","#d2aa68","#f0d2a0","#c49858","#e8c898"];
@@ -514,25 +533,6 @@ function spanBox(host,run,u0,u1,y0,y1,mat){
 if(!mat||y1-y0<=0.02||u1<=u0)return;
 const p=geom({axis:run.axis,line:run.line,dir:run.dir,u0:u0,u1:u1});
 box(host,p.ww,y1-y0,p.dd,p.x,(y0+y1)/2,p.z,mat);
-}
-/* Cutaway is a screen-space Bayer dither, not an alpha blend: pixels are either the wall or
-   the room behind it, so near walls stay crisp pixel art instead of grey glass. The pattern runs
-   on the low-res target, so one dither cell is one art pixel. */
-const CUT_GLSL=
-"uniform float uTbCut;\n"+
-"const float TB_BAY[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);\n";
-const CUT_TEST=
-"if(uTbCut>0.002){int tbx=int(mod(gl_FragCoord.x,4.0));int tby=int(mod(gl_FragCoord.y,4.0));"+
-"if((TB_BAY[tby*4+tbx]+0.5)/16.0<uTbCut)discard;}\n";
-function cutMat(m){
-const u={value:0};
-m.userData.tbCut=u;
-m.onBeforeCompile=function(sh){
-sh.uniforms.uTbCut=u;
-sh.fragmentShader=CUT_GLSL+sh.fragmentShader.replace("void main() {","void main() {\n"+CUT_TEST);
-};
-m.customProgramCacheKey=function(){return "tbcut";};
-m.needsUpdate=true;
 }
 function fadeMat(src){
 if(!src)return null;

@@ -39,12 +39,14 @@ test('every original visual control is in the settings schema', () => {
 
 test('saved looks clamp and old saves without a look keep the shipped defaults', () => {
   expect(normalizeSettings({}).look.camDist).toBe(60);
-  expect(normalizeSettings({ look: { camDist: 5000, fog: -2, grass: 'nope' } }).look).toMatchObject({
-    camDist: 1500,
-    fog: 0,
-    grass: '#ffffff',
-    px: 1,
-  });
+  expect(normalizeSettings({ look: { camDist: 5000, fog: -2, grass: 'nope' } }).look).toMatchObject(
+    {
+      camDist: 1500,
+      fog: 0,
+      grass: '#ffffff',
+      px: 1,
+    },
+  );
   const next = normalizeSettings({
     look: { px: 4, litDither: false, litPat: 1, camYaw: 10.25, fps: 1 },
   });

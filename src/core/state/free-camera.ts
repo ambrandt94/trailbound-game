@@ -148,7 +148,7 @@ export function interiorZoom(roomW: number, roomD: number, fovDeg: number): Inte
   const fit = (span * 1.1) / (2 * tan);
   const max = clamp(fit * 1.25, 8, 70);
   const min = 3;
-  return { start: clamp(fit * 0.55, 6, max), min, max };
+  return { start: clamp(fit * 0.7, 6, max), min, max };
 }
 
 /** Pitch for a visit indoors: steep enough to see the floor, shallow enough to read the walls. */
