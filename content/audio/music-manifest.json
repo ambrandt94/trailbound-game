@@ -1,0 +1,477 @@
+{
+  "_meta": {
+    "version": 1,
+    "codex": "https://docs.google.com/spreadsheets/d/1b_eoyaAo-uVzodHvTmayqkzsFrdesXS5wQ_RuHEnK5k/edit",
+    "owner": "Trailbound Sound Director (data and audio); Trailbound PM (code)",
+    "sourceDirs": {
+      "sketch": "audio/music/sketch/",
+      "suno": "audio/music/suno/",
+      "prototype": "assets/audio/music/"
+    },
+    "biomePalettes": {
+      "0": {
+        "name": "Open sea",
+        "instruments": "concertina, low flute, bowed bass"
+      },
+      "1": {
+        "name": "Coast",
+        "instruments": "acoustic guitar, concertina, tin whistle"
+      },
+      "2": {
+        "name": "Grassland",
+        "instruments": "fiddle, acoustic guitar, harmonica"
+      },
+      "3": {
+        "name": "Wildflower meadow",
+        "instruments": "flute, harp, clarinet, acoustic guitar"
+      },
+      "4": {
+        "name": "Woodland",
+        "instruments": "acoustic guitar, wooden flute / recorder, soft fiddle"
+      },
+      "5": {
+        "name": "Shadowwood",
+        "instruments": "low cello, bass flute, muted nylon guitar"
+      },
+      "6": {
+        "name": "Rolling hills",
+        "instruments": "fiddle, button accordion, acoustic guitar"
+      },
+      "7": {
+        "name": "Badlands",
+        "instruments": "nylon-string guitar, low harmonica, jaw harp"
+      },
+      "8": {
+        "name": "Mire",
+        "instruments": "low clarinet, bowed psaltery, muted strings"
+      },
+      "9": {
+        "name": "High peaks",
+        "instruments": "alpine horn, zither / hammered dulcimer, low vocalise"
+      },
+      "10": {
+        "name": "Frostfell",
+        "instruments": "high strings, soft piano, glass harmonica / crystal bowls"
+      },
+      "11": {
+        "name": "Boreal forest",
+        "instruments": "hardanger-like fiddle or nyckelharpa colour, wooden flute"
+      },
+      "12": {
+        "name": "Desert",
+        "instruments": "oud, nylon guitar, ney flute"
+      },
+      "13": {
+        "name": "Jungle",
+        "instruments": "wooden flute, marimba, muted guitar"
+      },
+      "14": {
+        "name": "Ashlands",
+        "instruments": "low horn, prepared / bowed guitar, bass clarinet"
+      },
+      "15": {
+        "name": "Moor",
+        "instruments": "low whistle, drone strings, soft pipe colour"
+      },
+      "16": {
+        "name": "Savanna",
+        "instruments": "kora or kalimba colour, wooden flute"
+      },
+      "17": {
+        "name": "Steppe",
+        "instruments": "horsehead-fiddle colour (morin khuur analog), jaw harp"
+      },
+      "18": {
+        "name": "Tundra",
+        "instruments": "sparse piano, low flute, single high string"
+      },
+      "19": {
+        "name": "Alpine Meadow",
+        "instruments": "alpenhorn, zither, recorder"
+      },
+      "20": {
+        "name": "Fen",
+        "instruments": "clarinet, harp, soft guitar"
+      },
+      "21": {
+        "name": "Mangrove",
+        "instruments": "wooden flute, low nylon guitar, soft mallet keys"
+      },
+      "22": {
+        "name": "Basalt Fields",
+        "instruments": "low horn, flute, bowed metal colour"
+      },
+      "23": {
+        "name": "Splinter Wastes",
+        "instruments": "sparse lute, glass bells, crystalline harmonics"
+      },
+      "24": {
+        "name": "Ethereal Glade",
+        "instruments": "harp, silvery flute, soft choir hum"
+      },
+      "25": {
+        "name": "Salt Flats",
+        "instruments": "long-reverb guitar, harmonica whisper, glass tones"
+      },
+      "26": {
+        "name": "Fungal Grove",
+        "instruments": "bass clarinet, prepared harp, muted guitar"
+      },
+      "O1": {
+        "name": "River & lake",
+        "instruments": "harp or guitar arpeggios, wooden flute"
+      },
+      "O2": {
+        "name": "Oasis",
+        "instruments": "oud, softer ney, nylon guitar in a warmer mode"
+      },
+      "O3": {
+        "name": "Frozen lake",
+        "instruments": "glass harmonica, high piano, single harmonic strings"
+      },
+      "O4": {
+        "name": "Hot spring",
+        "instruments": "warm flute, soft guitar, low horn held under"
+      },
+      "O5": {
+        "name": "Farmland",
+        "instruments": "fiddle, acoustic guitar, harmonica"
+      },
+      "O6": {
+        "name": "Canyon / cliff band",
+        "instruments": "horn with audible echo, nylon guitar, low vocalise"
+      },
+      "O7": {
+        "name": "Rocky shore",
+        "instruments": "low cello, concertina, darker whistle"
+      },
+      "O8": {
+        "name": "Waterfall",
+        "instruments": "harp, flute, high strings in mist voicing"
+      },
+      "O9": {
+        "name": "Ruins",
+        "instruments": "lute or nylon guitar, sparse choir hum, low whistle"
+      },
+      "O10": {
+        "name": "Mine entrance",
+        "instruments": "low brass or horn, muted guitar, close-miked flute"
+      },
+      "O11": {
+        "name": "Palm Coast",
+        "instruments": "softer guitar, light concertina, wooden flute"
+      }
+    }
+  },
+  "MUS-TTL-000": {
+    "title": "Trailbound (Title)",
+    "theme": "Title screen",
+    "key": "D major",
+    "bpm": 96,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 122.4
+    },
+    "sources": {
+      "prototype": "menu-theme.ogg"
+    },
+    "tags": ["title"],
+    "intensity": 0.4,
+    "prototypeId": "menu-theme"
+  },
+  "MUS-TTL-000-A": {
+    "title": "Trailbound (Title) - take A: Circle the Wagons",
+    "theme": "wagon-waltz",
+    "context": "Title screen",
+    "key": "D major (F-natural colour)",
+    "bpm": 100,
+    "beatsPerBar": 3,
+    "loop": {
+      "startSec": 7.2,
+      "endSec": 100.8
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-A.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+  },
+  "MUS-TTL-000-B": {
+    "title": "Trailbound (Title) - take B: The Long Road",
+    "theme": "caravan-march",
+    "context": "Title screen",
+    "key": "D major/dorian mixture (I-bVI-bVII)",
+    "bpm": 88,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 10.909,
+      "endSec": 109.0908
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-B.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+  },
+  "MUS-TTL-000-C": {
+    "title": "Trailbound (Title) - take C: Hoof and Axle",
+    "theme": "hoof-hop",
+    "context": "Title screen",
+    "key": "D major (swung)",
+    "bpm": 126,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 7.619,
+      "endSec": 99.0476
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-C.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+  },
+  "MUS-EXP-CST-DAY": {
+    "title": "Along the Salt Road",
+    "theme": "Explore / On the road",
+    "biome": "Coast",
+    "time": "Day",
+    "key": "G mixolydian",
+    "bpm": 108,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 73.846
+    },
+    "sources": {
+      "prototype": "on-the-road-beach-loop.ogg"
+    },
+    "tags": ["beach", "travel-day"],
+    "intensity": 0.4,
+    "prototypeId": "on-the-road-beach-loop"
+  },
+  "MUS-EXP-GRA-DAY": {
+    "title": "Open Grass, Open Sky",
+    "theme": "Explore / On the road",
+    "biome": "Grassland",
+    "time": "Day",
+    "key": "C major",
+    "bpm": 108,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 61.091
+    },
+    "sources": {
+      "prototype": "on-the-road-happy-loop.ogg"
+    },
+    "tags": ["travel-day", "map"],
+    "intensity": 0.48,
+    "prototypeId": "on-the-road-happy-loop"
+  },
+  "MUS-EXP-WOO-DAY": {
+    "title": "Forest Road Caravan",
+    "theme": "Explore / On the road",
+    "biome": "Woodland",
+    "time": "Day",
+    "key": "D major",
+    "bpm": 108,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 187.76
+    },
+    "sources": {
+      "prototype": "forest-road-caravan.ogg"
+    },
+    "tags": ["forest", "travel-day", "map"],
+    "intensity": 0.6,
+    "prototypeId": "forest-road-caravan"
+  },
+  "MUS-EXP-DES-DAY": {
+    "title": "Caravan Over Dunes",
+    "theme": "Explore / On the road",
+    "biome": "Desert",
+    "time": "Day",
+    "key": "D minor with Hijaz",
+    "bpm": 104,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 342.56
+    },
+    "sources": {
+      "prototype": "caravan-over-dunes.ogg"
+    },
+    "tags": ["desert", "travel-day", "map"],
+    "intensity": 0.58,
+    "prototypeId": "caravan-over-dunes"
+  },
+  "MUS-EXP-ETH-DAY": {
+    "title": "The Ribbon Road",
+    "theme": "Explore / On the road",
+    "biome": "Ethereal Glade",
+    "context": "fey-circle",
+    "time": "Day",
+    "key": "A Lydian",
+    "bpm": 104,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 119.99
+    },
+    "sources": {
+      "prototype": "holy-grove-loop.ogg"
+    },
+    "tags": ["grove"],
+    "intensity": 0.22,
+    "prototypeId": "holy-grove-loop"
+  },
+  "MUS-EXP-WOO-DWN": {
+    "title": "Bright Forest, First Light",
+    "theme": "Explore / On the road",
+    "biome": "Woodland",
+    "time": "Dawn",
+    "key": "D major",
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 78.534
+    },
+    "sources": {
+      "prototype": "calm-bright-forest-loop.ogg"
+    },
+    "tags": ["forest", "travel-day"],
+    "intensity": 0.2,
+    "prototypeId": "calm-bright-forest-loop"
+  },
+  "MUS-NTR-GEN-NGT": {
+    "title": "On the Road at Night (prototype)",
+    "theme": "Night travel",
+    "time": "Night",
+    "key": "D dorian",
+    "bpm": 86,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 93.005
+    },
+    "sources": {
+      "prototype": "on-the-road-night-loop.ogg"
+    },
+    "tags": ["travel-night"],
+    "intensity": 0.42,
+    "prototypeId": "on-the-road-night-loop"
+  },
+  "MUS-CMP-GEN-EVE": {
+    "title": "Calm Camp (prototype)",
+    "theme": "Campfire",
+    "time": "Evening (camp)",
+    "key": "G major",
+    "bpm": 78,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 224.0
+    },
+    "sources": {
+      "prototype": "calm-camp.ogg"
+    },
+    "tags": ["camp"],
+    "intensity": 0.28,
+    "prototypeId": "calm-camp"
+  },
+  "MUS-CMP-WOO-EVE": {
+    "title": "Campfire By The Old Trail",
+    "theme": "Campfire",
+    "biome": "Woodland",
+    "time": "Evening (camp)",
+    "key": "D major",
+    "bpm": 78,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 242.84
+    },
+    "sources": {
+      "prototype": "campfire-by-the-old-trail.ogg"
+    },
+    "tags": ["camp"],
+    "intensity": 0.3,
+    "prototypeId": "campfire-by-the-old-trail"
+  },
+  "MUS-TWN-GEN-CAL": {
+    "title": "Calm Town (prototype)",
+    "theme": "Town",
+    "context": "calm",
+    "time": "Day",
+    "key": "G major",
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 52.347
+    },
+    "sources": {
+      "prototype": "calm-town.ogg"
+    },
+    "tags": ["town"],
+    "intensity": 0.24,
+    "prototypeId": "calm-town"
+  },
+  "MUS-TWN-GEN-LIV": {
+    "title": "Lively Town (prototype)",
+    "theme": "Town",
+    "context": "lively",
+    "time": "Day",
+    "key": "G major",
+    "bpm": 126,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 81.231
+    },
+    "sources": {
+      "prototype": "lively-camp-loop.ogg"
+    },
+    "tags": ["camp", "town"],
+    "intensity": 0.55,
+    "prototypeId": "lively-camp-loop"
+  },
+  "MUS-MAP-000-ANY": {
+    "title": "The Seeded Map",
+    "theme": "Overworld map",
+    "key": "D major",
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 59.05
+    },
+    "sources": {
+      "prototype": "walk-with-purpose-loop.ogg"
+    },
+    "tags": ["travel-day", "map", "minigame"],
+    "intensity": 0.65,
+    "prototypeId": "walk-with-purpose-loop"
+  },
+  "MUS-WGN-000-ANY": {
+    "title": "World Gen Theme",
+    "theme": "World Gen screen",
+    "key": "unknown",
+    "bpm": 0,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 0,
+      "endSec": 192.76
+    },
+    "sources": {
+      "prototype": "worldgen-theme.ogg"
+    },
+    "tags": ["worldgen"],
+    "intensity": 0.45,
+    "prototypeId": "worldgen-theme",
+    "notes": "Placeholder id: no Codex row yet. Sound Director to add one; key and BPM unknown."
+  }
+}

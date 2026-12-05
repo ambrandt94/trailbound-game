@@ -127,7 +127,7 @@ import { DIVE_CAM_DIST_M, areaPxPerMetre } from '../render/area/dive-camera';
 import { ConvoyDriver } from './convoy-driver';
 import { leaderToggleHalt } from './leader-halt';
 import { buildMusicContext } from './music-context';
-import { MusicConductor } from './music-conductor';
+import { MusicConductor, musicOverlays } from './music-conductor';
 import { resolveAreaAt, settlementNodeAt } from '../core/area/area-window';
 import type { AreaEntry } from '../render/area/area-from-export';
 import { codeForTouchAction } from './touch-wire';
@@ -207,7 +207,7 @@ export class Game implements GameHost {
     });
     registerWagonMinigames();
     registerDemoMinigames();
-    setChoreVolume(() => settings.value.master / 100);
+    setChoreVolume(() => (settings.value.master / 100) * this.musicConductor.sfxGain());
     if (IS_DEV)
       Object.assign(globalThis, {
         /** Dev: try a chore at a skill and tool level, both 0..1. `__tbChore(null)` resets. */
@@ -227,6 +227,9 @@ export class Game implements GameHost {
           }),
         indoors: () => this.view === 'area' && (this.areaScene?.indoors() ?? false),
         volume: () => (settings.value.music / 100) * (settings.value.master / 100),
+        overlays: () => musicOverlays(this.world.clockHours),
+        chore: () =>
+          this.minigames.isOpen() ? (this.options.root.dataset.minigame ?? 'minigame') : null,
       },
       options.baseUrl ?? './',
     );
@@ -235,6 +238,19 @@ export class Game implements GameHost {
     this.setMode('boot');
     this.setFade(0);
     this.setView('map');
+  }
+
+  /** Dev music debug panel controls (bound in main.tsx). */
+  musicDebug() {
+    const conductor = this.musicConductor;
+    return {
+      view: () => conductor.view(),
+      configure: conductor.configure.bind(conductor),
+      setForce: conductor.setForce.bind(conductor),
+      restart: () => conductor.restart(),
+      skip: () => conductor.skip(),
+      seam: (leadSec?: number) => conductor.seam(leadSec),
+    };
   }
 
   get content(): ContentSource {

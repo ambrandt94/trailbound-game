@@ -74,6 +74,15 @@ export class MusicDirector {
     }));
   }
 
+  /** Scene class of the playing track, and the live timing (debug panel). */
+  get playingClass(): MusicSceneClass | null {
+    return this.trackClass;
+  }
+
+  get timingNow(): Readonly<MusicRules['timing']> {
+    return this.timing;
+  }
+
   get pending(): { key: string; since: number } | null {
     return this.pendingKey === null ? null : { key: this.pendingKey, since: this.pendingSince };
   }
