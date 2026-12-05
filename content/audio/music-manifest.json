@@ -359,7 +359,7 @@
     "biome": "Desert",
     "time": "Day",
     "key": "D minor with Hijaz",
-    "bpm": 304,
+    "bpm": 230,
     "beatsPerBar": 6,
     "loop": {
       "startSec": 0,
@@ -372,7 +372,7 @@
     "intensity": 0.58,
     "prototypeId": "caravan-over-dunes",
     "meter": "6/8",
-    "notes": "Meter 6/8 per Sound Director (medium confidence); bpm counts eighths. Measured ~152 detected beat = ~304 eighths, ~101 per dotted quarter. Codex proposal: 104 BPM."
+    "notes": "Meter 6/8, bpm counts eighths: 230 eighths = ~76.7 per dotted quarter, ~1.57 s per bar. Confidence medium (Sound Director: strongest pulse ~76, autocorrelation 0.76). Fine scan of the onset grid locks to 230.0 eighths across the whole file (228 drifts ~3 s by the end). Fallback reading: 4/4 at ~153 (152) with heavy swing, same bar length. Codex proposal: 104 BPM."
   },
   "MUS-EXP-ETH-DAY": {
     "title": "The Ribbon Road",
