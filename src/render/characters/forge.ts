@@ -304,6 +304,11 @@ export interface AvatarBody {
   layers(stack: readonly AvatarLayer[]): void;
   /** Clip names on this body. A private pack can add Sprint, Start, Stop, or Skid. */
   clipNames(): readonly string[];
+  /**
+   * Creator pose loop (CF 2.7.8 `P_Creator_*`) over the rest clip at `weight`
+   * (0..1). `null` stops it. False when this body has no such clip.
+   */
+  poseLoop?(name: string | null, weight: number): boolean;
   /** Attachment point. Null on the placeholder pawn and on runtimes without sockets. */
   socket(name: AvatarSocket): THREE.Object3D | null;
   /** Bones for a wardrobe slot or region. Empty on the placeholder pawn. */
@@ -871,6 +876,7 @@ function wrapForge(built: BuiltCharacter, hash: string): AvatarBody {
   const rest: BodyClip = flyerBody(built) ? 'Hover' : 'Idle';
   const state: { clip: BodyClip; disposed: boolean } = { clip: rest, disposed: false };
   const overlays = new Map<string, THREE.AnimationAction>();
+  let posed: THREE.AnimationAction | null = null;
   built.object3D.name = 'CF_avatar';
   // The town, the creator, and instance games all borrow this one object.
   // Teardown detaches it. It must not be disposed with a scene.
@@ -974,6 +980,31 @@ function wrapForge(built: BuiltCharacter, hash: string): AvatarBody {
     },
     clipNames() {
       return Object.keys(built.clips ?? {});
+    },
+    poseLoop(name, weight) {
+      const rest = actionFor(built, state.clip);
+      if (!name) {
+        if (posed) {
+          posed.setEffectiveWeight(0);
+          posed.stop();
+          posed = null;
+          rest?.setEffectiveWeight(1);
+        }
+        return true;
+      }
+      const clip = built.clips?.[name];
+      if (!clip) return false;
+      const action = built.mixer.clipAction(clip);
+      if (posed && posed !== action) posed.stop();
+      posed = action;
+      const w = Math.min(1, Math.max(0, weight));
+      action.enabled = true;
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      if (!action.isRunning()) action.play();
+      action.setEffectiveTimeScale(1);
+      action.setEffectiveWeight(w);
+      rest?.setEffectiveWeight(1 - w);
+      return true;
     },
     socket(name) {
       return built.socket?.(name) ?? null;
@@ -1406,4 +1437,36 @@ function resolvePublic(path: string): string {
 
 function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+/**
+ * Creator stage light for Character Forge bodies: the scene key direction
+ * (world space), the narrow dither width at the band edges, the Bayer pattern
+ * (2 = 2x2) and the shadow hue shift. Global uniforms, like `aimForgeSun`.
+ * `null` restores the runtime defaults so the town look is unchanged.
+ */
+export interface ForgeStageLight {
+  sunDir: readonly [number, number, number];
+  edge: number;
+  pattern: number;
+  hue: number;
+}
+
+/** Character Forge 2.7.0 defaults for the keys `aimForgeSun` does not set. */
+const FORGE_LIGHT_DEFAULTS = { edge: 0.06, pattern: 4, hue: 20 } as const;
+
+export function setForgeStageLight(light: ForgeStageLight | null): void {
+  if (!status.ok || !backend?.setLighting) return;
+  if (!light) {
+    backend.setLighting({ mode: 'tb', strength: 1, ...FORGE_LIGHT_DEFAULTS });
+    return;
+  }
+  backend.setLighting({
+    mode: 'tb',
+    sunDir: light.sunDir,
+    strength: 1,
+    edge: light.edge,
+    pattern: light.pattern,
+    hue: light.hue,
+  });
 }

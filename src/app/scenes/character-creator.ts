@@ -36,6 +36,15 @@ import {
   type ItemPaint,
 } from '../../render/characters/index';
 import { AvatarPreview } from '../../render/characters/preview';
+import {
+  BACKDROPS,
+  DEFAULT_BACKDROP,
+  backdropById,
+  isBackdropId,
+  type BackdropId,
+} from '../../render/creator/backdrops';
+import { mountCreatorStagePanel } from '../../render/creator/stage-panel';
+import { bindStage, stageView, unbindStage } from '../../ui/creator-stage-state';
 import { eyeColorPatch, paintCreatorSwatch } from '../creator-swatches';
 import {
   bindCreator,
@@ -65,6 +74,18 @@ import {
 } from '../wardrobe-edit';
 
 const DEBOUNCE_SECONDS = 0.16;
+/** Thumbnails refresh this long after the last rebuild or pose change. */
+const THUMB_SECONDS = 0.8;
+
+/**
+ * Creator stage choices kept for the session (not saved on the character).
+ * A new traveller always starts on the default backdrop; Pose is off by default.
+ */
+const stageSession: { backdrop: BackdropId; studio: boolean; pose: boolean } = {
+  backdrop: DEFAULT_BACKDROP,
+  studio: false,
+  pose: false,
+};
 const HISTORY_LIMIT = 12;
 const LENGTH_ORDER = ['hairLength', 'bangLength', 'beardLength', 'hairGrey', 'beardGrey'] as const;
 
@@ -131,6 +152,12 @@ export class CharacterCreatorScene implements Scene {
   private nameBase: string | null = null;
   private closed = false;
   private profile: unknown = null;
+  private backdrop: BackdropId = DEFAULT_BACKDROP;
+  private studio = false;
+  private pose = false;
+  private thumbWait = -1;
+  private thumbs: Record<string, string> = {};
+  private stagePanel: ReturnType<typeof mountCreatorStagePanel> = null;
 
   constructor(
     private readonly host: GameHost,
@@ -148,6 +175,7 @@ export class CharacterCreatorScene implements Scene {
     this.host.setCreatorVisible(true);
     this.mountCanvas();
     bindCreator(this.commands());
+    this.enterStage();
     creatorBusy.value = true;
     this.publish();
     try {
@@ -189,6 +217,7 @@ export class CharacterCreatorScene implements Scene {
     this.orbitFromKeys(dt);
     this.working?.update(dt);
     this.preview?.update(dt);
+    this.tickThumbs(dt);
     if (!this.dirty || this.building) return;
     this.wait += dt;
     if (this.wait < DEBOUNCE_SECONDS) return;
@@ -204,6 +233,10 @@ export class CharacterCreatorScene implements Scene {
   exit(): void {
     this.closed = true;
     bindCreator(silentCommands());
+    unbindStage();
+    this.stagePanel?.dispose();
+    this.stagePanel = null;
+    window.removeEventListener('keydown', this.onStageKey);
     this.preview?.releaseBody();
     this.preview?.dispose();
     this.preview = null;
@@ -587,7 +620,8 @@ export class CharacterCreatorScene implements Scene {
       creatorSource.value = body.source;
       creatorSerial.value += 1;
       this.preview?.showAnchors([]);
-      this.preview?.setBody(body.object3D);
+      this.preview?.setBody(body.object3D, body);
+      this.thumbWait = THUMB_SECONDS;
       if (this.paperdoll) this.previewFocus(false);
       if (previous && previous !== body) previous.dispose();
     } catch (error) {
@@ -916,6 +950,8 @@ export class CharacterCreatorScene implements Scene {
         : '',
     };
     creatorView.value = view;
+    // Menu v2: the stage fills the screen; the paperdoll keeps its split view.
+    this.canvas?.classList.toggle('v2', !this.paperdoll);
     const root = this.canvas?.parentElement;
     if (!root) return;
     root.dataset.building = creatorBusy.value ? 'true' : 'false';
@@ -946,6 +982,125 @@ export class CharacterCreatorScene implements Scene {
       this.note = error instanceof Error ? error.message : 'Preview failed';
     }
   }
+
+  private enterStage(): void {
+    if (this.optionsIn.intent === 'new') {
+      stageSession.backdrop = DEFAULT_BACKDROP;
+      stageSession.studio = false;
+    }
+    this.backdrop = stageSession.backdrop;
+    this.studio = stageSession.studio;
+    this.pose = stageSession.pose;
+    this.preview?.setBackdrop(this.backdrop, this.studio);
+    this.preview?.setPose(this.pose);
+    if (this.preview) this.stagePanel = mountCreatorStagePanel(this.preview);
+    window.addEventListener('keydown', this.onStageKey);
+    if (IS_DEV) {
+      // Dev hook for captures and the compare protocol.
+      (globalThis as { __tbCreatorStage?: unknown }).__tbCreatorStage = {
+        set: (id: string, studio = false) =>
+          isBackdropId(id) && this.applyStage(id, studio, this.pose),
+        pose: (on: boolean) => this.applyStage(this.backdrop, this.studio, on),
+        orbit: (yaw: number, pitch: number) => this.preview?.orbit(yaw, pitch),
+        mode: () => this.preview?.poseMode(),
+        body: () => this.working?.object3D,
+        poseDebug: () => this.preview?.poseDebug(),
+        snapPose: () => this.preview?.snapPose(),
+        bones: () => {
+          const out: string[] = [];
+          this.working?.object3D.traverse((node) => {
+            if ((node as { isBone?: boolean }).isBone) out.push(node.name);
+          });
+          return out.join(',');
+        },
+      };
+    }
+    bindStage({
+      setBackdrop: (id) => {
+        if (!isBackdropId(id)) return;
+        this.applyStage(id, false, this.pose);
+      },
+      cycleBackdrop: (step) => {
+        const index = BACKDROPS.findIndex((row) => row.id === this.backdrop);
+        const next = BACKDROPS[(index + step + BACKDROPS.length) % BACKDROPS.length];
+        if (next) this.applyStage(next.id, false, this.pose);
+      },
+      setStudio: (on) => this.applyStage(this.backdrop, on, this.pose),
+      setPose: (on) => {
+        this.applyStage(this.backdrop, this.studio, on);
+        this.thumbWait = 0.45;
+      },
+      zoom: (factor) => this.preview?.zoom(factor),
+      rotate: (radians) => this.preview?.orbit(radians, 0),
+    });
+    this.publishStage();
+  }
+
+  private applyStage(backdrop: BackdropId, studio: boolean, pose: boolean): void {
+    this.backdrop = backdrop;
+    this.studio = studio;
+    this.pose = pose;
+    stageSession.backdrop = backdrop;
+    stageSession.studio = studio;
+    stageSession.pose = pose;
+    this.preview?.setBackdrop(backdrop, studio);
+    this.preview?.setPose(pose);
+    this.publishStage();
+  }
+
+  private publishStage(): void {
+    const pose = backdropById(this.backdrop)?.pose;
+    stageView.value = {
+      backdrops: BACKDROPS.map((row) => ({
+        id: row.id,
+        name: row.name,
+        short: row.short,
+        colourRead: row.colourRead,
+      })),
+      backdrop: this.backdrop,
+      studio: this.studio,
+      pose: this.pose,
+      poseMode: !this.pose
+        ? 'off'
+        : pose && this.preview?.poseClips()[pose.clip]
+          ? 'clip'
+          : 'placeholder',
+      poseLabel: pose?.label ?? '',
+      thumbs: this.thumbs,
+    };
+  }
+
+  /** Live thumbnails after the body settles (the strip shows posed frames when Pose is on). */
+  private tickThumbs(dt: number): void {
+    if (this.thumbWait < 0 || !this.preview || this.building) return;
+    this.thumbWait -= dt;
+    if (this.thumbWait > 0) return;
+    this.thumbWait = -1;
+    try {
+      this.thumbs = this.preview.thumbnails();
+    } catch {
+      this.thumbs = {};
+    }
+    this.publishStage();
+  }
+
+  /** LB / RB style cycling on the keyboard: [ and ] (not while typing). */
+  private readonly onStageKey = (event: KeyboardEvent): void => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement ||
+      active instanceof HTMLSelectElement
+    ) {
+      return;
+    }
+    if (event.code === 'BracketLeft' || event.code === 'BracketRight') {
+      const index = BACKDROPS.findIndex((row) => row.id === this.backdrop);
+      const step = event.code === 'BracketLeft' ? -1 : 1;
+      const next = BACKDROPS[(index + step + BACKDROPS.length) % BACKDROPS.length];
+      if (next) this.applyStage(next.id, false, this.pose);
+    }
+  };
 
   private orbitFromKeys(dt: number): void {
     const active = document.activeElement;
