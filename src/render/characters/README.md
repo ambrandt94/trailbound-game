@@ -33,3 +33,11 @@ if (body) {
 Pixies and imps hover while standing. `forgePresentation` asks for `Hover` at rest and `Walk` once they move. Ground Run is left off for flyers. Other races use `Idle` at rest and `Run` once they are moving faster than a walk. `play` is the hard cut the creator uses.
 
 Set the area renderer to `outputColorSpace = SRGBColorSpace` (the shell already does). Forge atlases are sRGB and nearest-filtered.
+
+## Crowd bodies
+
+`crowd-bodies.ts` gives the town crowd (`area/ct/crowd.js`) Character Forge people. `installCrowdCharacters()` (called by `town-session.js`) registers `window.TBCharacters.planCrowd` and `crowdProvider`. Each member's look comes from `core/people/crowd-looks.ts`: the place's crowd block (seed, role mix, culture, tier) and the member index pick race, body type, CF role, and richness, so a person looks the same on every visit. `generateCrowdRecipe` / `buildCrowdAvatar` in `forge.ts` turn that into a body (128 px textures, 6 ms build slices).
+
+Detail by distance from the player: the nearest `fullCount` (32) members inside `fullRadius` (36 m) are full skinned bodies playing Idle / Walk (Hover for winged races); everyone else crowd.js draws is an impostor, an 8-direction snapshot of that person's own body captured at the camera pitch into one 2048² atlas and drawn as one instanced billboard. Until a member's own body is built, the impostor of someone with the same race, body type, and role stands in, then a peg. Built bodies stay in an LRU (1.5 × fullCount + 8) so walking back does not rebuild. Builds run one at a time, nearest first, full bodies before impostors. Active crowd bodies are capped per settlement tier (`CROWD_CAP_BY_TIER`: hamlet 24, village 72, town 140, city 180, capital 220); the census can be larger and the rest are parked. `?cf=0` keeps the pegs.
+
+Dev builds have a Crowd panel (F8, or click the corner readout): Character Forge on/off (pegs), full-body count and radius, mid tier (impostor / peg / hidden), half-rate animation past rank N, shadows, the per-tier caps, and a perf readout (fps, draw calls, full / impostor / peg counts, builds). Values and pins persist in `localStorage` (`tb.devpanel.crowd.v1`). The panel is `render/debug/tuning-panel.ts`, a reusable module.

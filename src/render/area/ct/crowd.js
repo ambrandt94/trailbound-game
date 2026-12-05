@@ -503,7 +503,7 @@ snapInto(hp.x, hp.z);
 const m={
 i:i, id:"crowd-"+i, home:bi, talkable:false,
 arch:arch, tint:tint, skin:skin, hair:hair,
-archObj:{id:arch, role:arch, tier:planned&&planned.tier||"village", tint:tint, skin:skin, hair:hair, scale:1, seed:planned&&planned.seed!=null?planned.seed:((seed^i)>>>0), n:i},
+archObj:{id:arch, role:arch, tier:planned&&planned.tier||"village", tint:tint, skin:skin, hair:hair, scale:1, seed:planned&&planned.seed!=null?planned.seed:((seed^i)>>>0), n:i, look:planned&&planned.look||null},
 hx:scratchPt.x, hz:scratchPt.z, x:scratchPt.x, z:scratchPt.z,
 yaw:hash2(seed, i, 9)*6.28318530718,
 gx:scratchPt.x, gz:scratchPt.z, goalKind:1, goalId:bi, hideOnArrive:false,
@@ -798,6 +798,8 @@ if(window.TBCharacters&&TBCharacters.planCrowd){
 const planned=TBCharacters.planCrowd(p, count);
 memberPlan=planned.members;
 count=planned.count;
+/* Per-tier active body cap. ?crowdCap=N still wins in dev. */
+if(qCap==null&&planned.cap>0) activeCap=Math.min(ACTIVE_CAP, clampCount(planned.cap));
 }else memberPlan=null;
 if(IS_DEV&&window.__tbEntry)window.__tbEntry.count=count;
 if(canDraw()&&window.TBCharacters&&TBCharacters.crowdProvider)setBodyProvider(TBCharacters.crowdProvider());
@@ -962,6 +964,7 @@ const using=!provider||provider===placeholder;
 if(placeholder&&placeholder.dispose) placeholder.dispose();
 placeholder=mode==="instanced"?makeInstanced(cap):makeStub(cap);
 if(using) provider=placeholder;
+else if(provider&&provider.bindFallback) provider.bindFallback(placeholder);
 }
 function setBodyProvider(p){
 if(!p) return;
@@ -970,6 +973,8 @@ for(let i=0;i<freeN;i++) if(freeStack[i]&&freeStack[i].dispose) freeStack[i].dis
 freeN=0;
 if(provider&&provider!==placeholder&&provider!==p&&provider.dispose) provider.dispose();
 provider=p;
+/* Character Forge crowd bodies draw a placeholder peg while a body builds. */
+if(p.bindFallback) p.bindFallback(placeholder);
 if(p.attach&&ctx) p.attach(ctx);
 for(let i=0;i<members.length;i++) syncPresence(members[i]);
 }
@@ -1184,6 +1189,12 @@ TBNpcs.onArea=onArea;
 TBNpcs.attach=attach;
 }
 function setHours(h){ hoursOverride=h==null?null:+h; }
+function setCap(n){
+if(!isFinite(+n)) return;
+activeCap=clampCount(+n);
+ensureProviders();
+if(members.length) refreshActive();
+}
 function setViewer(v){
 if(v==null) viewerOverride=null;
 else viewerOverride=Array.isArray(v)?v:[v];
@@ -1197,6 +1208,7 @@ update:crowdUpdate,
 onArea:crowdOnArea,
 setBodyProvider:setBodyProvider,
 setHours:setHours,
+setCap:setCap,
 setViewer:setViewer,
 stats:stats,
 members:function(){ return members; },

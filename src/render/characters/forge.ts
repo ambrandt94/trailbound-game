@@ -366,6 +366,13 @@ interface EngineRecipe {
 
 const BUDGET_MS = 8;
 
+/** Crowd recipes pass race, role, and tier explicitly. This only fills the shape. */
+const CROWD_PROFILE_ENTRY: PlayerProfileEntry = {
+  races: { human: 1 },
+  styles: { villager: 1 },
+  richness: 0.45,
+};
+
 let backend: CharacterBackend | null = null;
 let pending: Promise<ForgeStatus> | null = null;
 let status: ForgeStatus = { ok: false, reason: 'not started', initMs: 0 };
@@ -443,6 +450,54 @@ export function generateRecipe(options: {
     gender: options.gender,
   });
   return wrapRecipe(engine as EngineRecipe, options.seed, generatorVersion);
+}
+
+/**
+ * Seeded crowd recipe. Same seed and look, same person. Goes through
+ * `randomRecipe` so the role, tier, and richness pick the outfit.
+ */
+export function generateCrowdRecipe(look: {
+  seed: number;
+  race: string;
+  bodyType: 'masc' | 'fem';
+  role: string;
+  tier: string;
+  richness: number;
+}): CharacterRecipe {
+  if (!backend || !status.ok) throw new Error(status.reason || 'forge is not ready');
+  const generatorVersion = backend.catalog()?.generatorVersion ?? 1;
+  const engine = backend.generate({
+    seed: look.seed >>> 0,
+    profileEntry: CROWD_PROFILE_ENTRY,
+    generatorVersion,
+    race: look.race,
+    gender: look.bodyType === 'fem' ? 'f' : 'm',
+    bodyType: look.bodyType,
+    role: look.role,
+    tier: look.tier,
+    richness: look.richness,
+  });
+  return wrapRecipe(engine as EngineRecipe, look.seed, generatorVersion);
+}
+
+/**
+ * Crowd body. Smaller textures than the player (128 by default) and a short
+ * build slice so a town full of builds does not hitch the frame.
+ */
+export async function buildCrowdAvatar(
+  recipe: CharacterRecipe,
+  options: { texSize?: 128 | 256; budgetMs?: number } = {},
+): Promise<AvatarBody | null> {
+  if (!backend || !status.ok) return null;
+  try {
+    const built = await backend.build(recipe.engine, {
+      budgetMs: options.budgetMs ?? 4,
+      texSize: options.texSize ?? 128,
+    });
+    return wrapForge(built, backend.recipeHash(recipe.engine));
+  } catch {
+    return null;
+  }
 }
 
 /** Wrap a recipe that was stored in a save. The object is not edited here. */
