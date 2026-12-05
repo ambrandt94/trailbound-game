@@ -37,6 +37,13 @@ import { drawRoleOverlay } from './role-overlay';
 import { type ChatBubble, peerMarkerColor } from './markers';
 import { LOCAL_PLAYER_ID } from '../../core/sim/player';
 import { pixelSnapScale } from './map-camera';
+import {
+  mapLabelPriority,
+  placeMapLabels,
+  type MapLabelRank,
+  type MapLabelRequest,
+  type Rect as LabelRect,
+} from './map-labels';
 import { AssetLibrary, drawCharFrame } from './assets';
 import { armyVisibleFollowers, boatChar, kindColor } from '../../core/sim/entities';
 import {
@@ -301,6 +308,97 @@ function applyBox(tr: DOMMatrix, b: TagBox): TagBox {
   };
 }
 
+function mapPinWorldBox(px: number, py: number, scale: number, prominent: boolean): TagBox {
+  const ui = readUiScale();
+  const screen = mapPinScreenPx(scale, prominent) * ui;
+  const half = (screen / scale) * 0.62 * Math.SQRT2;
+  return { x: px - half, y: py - half, w: half * 2, h: half * 2 };
+}
+
+function pointBox(px: number, py: number, scale: number, screenR = 4): TagBox {
+  const r = screenR / Math.max(0.001, scale);
+  return { x: px - r, y: py - r, w: r * 2, h: r * 2 };
+}
+
+function settlementRank(node: MapNode): MapLabelRank {
+  const cls = node.settlementClass;
+  if (
+    cls === 'metropolis' ||
+    cls === 'capital' ||
+    cls === 'city' ||
+    cls === 'town' ||
+    cls === 'village' ||
+    cls === 'hamlet'
+  ) {
+    return cls;
+  }
+  if (node.kind === 'city' || node.kind === 'town' || node.kind === 'village') return node.kind;
+  return 'other';
+}
+
+function normalizeTagText(text: string): string {
+  return text
+    .trim()
+    .replaceAll('\u00B7', '|')
+    .replaceAll('\u2026', '...')
+    .replaceAll('\u2014', '-')
+    .replaceAll('\u2013', '-');
+}
+
+function measureNamePlate(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  dpr: number,
+  uiScale: number,
+): { label: string; boxW: number; boxH: number; fontPx: number; border: number } | null {
+  const raw = normalizeTagText(text);
+  if (!raw) return null;
+  const cssPx = 16 * uiScale;
+  const fontPx = cssPx * dpr;
+  ensureSoftball();
+  ctx.font = `${fontPx}px ${PIXEL_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const maxW = 22 * cssPx * dpr;
+  let label = raw;
+  while (ctx.measureText(label).width > maxW && label.length > 5) label = label.slice(0, -1);
+  if (label !== raw) label = `${label.slice(0, -1)}...`;
+  const tw = ctx.measureText(label).width;
+  const border = 4 * dpr * uiScale;
+  const padX = 5 * dpr * uiScale;
+  const padY = 1 * dpr * uiScale;
+  return {
+    label,
+    boxW: tw + border * 2 + padX * 2,
+    boxH: fontPx + border * 2 + padY * 2,
+    fontPx,
+    border,
+  };
+}
+
+function paintNamePlate(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  box: LabelRect,
+  fontPx: number,
+  border: number,
+): void {
+  const pill = menuPill();
+  if (pill) drawNineSlice(ctx, pill, box.x, box.y, box.w, box.h, PILL_SLICE, border);
+  else drawPillFallback(ctx, box.x, box.y, box.w, box.h, border);
+  ctx.fillStyle = '#2a1d2c';
+  ctx.fillText(text, box.x + box.w / 2, box.y + box.h / 2 + fontPx / 32);
+}
+
+type PendingMapLabel = {
+  id: string;
+  text: string;
+  marker: TagBox;
+  priority: number;
+  forced: boolean;
+  dpr: number;
+};
+
 function drawCampMarker(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -399,12 +497,7 @@ function drawTagLabel(
     kind?: 'name' | 'speech';
   },
 ): TagBox | null {
-  const raw = text
-    .trim()
-    .replaceAll('\u00B7', '|')
-    .replaceAll('\u2026', '...')
-    .replaceAll('\u2014', '-')
-    .replaceAll('\u2013', '-');
+  const raw = normalizeTagText(text);
   if (!raw) return null;
   const kind = opts?.kind ?? 'name';
   const tr = ctx.getTransform();
@@ -760,6 +853,8 @@ export class WorldRenderer {
   private fogLayer: HTMLCanvasElement | null = null;
   private blurLayer: HTMLCanvasElement | null = null;
   private tagScreenPx = NAMETAG_BASE_PX * 2;
+  private pendingPlaceLabels: PendingMapLabel[] = [];
+  private pendingMarkerBoxes: TagBox[] = [];
   private heightWorld: WorldData | null = null;
   private heightBake: HTMLCanvasElement | null = null;
   private contourKey = '';
@@ -1351,6 +1446,8 @@ export class WorldRenderer {
     this.caravanDraw = opts.caravan ?? null;
     this.zonesDraw = opts.zones ?? null;
     this.drawMarkers = opts.markers ?? true;
+    this.pendingPlaceLabels = [];
+    this.pendingMarkerBoxes = [];
     this.chunkDestPx = Math.max(1, camera.scale * TILE);
     this.tagScreenPx = NAMETAG_BASE_PX * clamp(opts.nametagScale ?? 2, 0.5, 4.5);
     this.heroYaw = opts.heroYaw ?? 0;
@@ -1398,6 +1495,7 @@ export class WorldRenderer {
         camera.x,
         camera.y,
       );
+      this.flushPlaceLabels(ctx);
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
       ctx.beginPath();
@@ -1478,6 +1576,7 @@ export class WorldRenderer {
         player,
         opts.visiblePoiIds,
       );
+      this.flushPlaceLabels(lctx);
       lctx.restore();
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(layer, 0, 0);
@@ -1640,10 +1739,11 @@ export class WorldRenderer {
         player,
         opts.visiblePoiIds,
       );
-      // Route, pins, and wagon sit above place labels so the trip reads at any zoom.
+      // Pins and the wagon draw first; name plates flush above them after the wrap.
       if (this.caravanDraw) this.drawCaravan(ctx, this.caravanDraw, player, camera.scale);
       ctx.restore();
     }
+    this.flushPlaceLabels(ctx);
     ctx.restore();
     if (opts.interior) this.applyInteriorBlur(ctx, opts.interior, camera, viewW, viewH);
   }
@@ -2251,6 +2351,73 @@ export class WorldRenderer {
     return false;
   }
 
+  private queueMarkerBox(ctx: CanvasRenderingContext2D, box: TagBox): void {
+    this.pendingMarkerBoxes.push(applyBox(ctx.getTransform(), box));
+  }
+
+  private queuePlaceLabel(
+    ctx: CanvasRenderingContext2D,
+    job: Omit<PendingMapLabel, 'dpr'>,
+    scale: number,
+  ): void {
+    const tr = ctx.getTransform();
+    const dpr = Math.max(0.5, Math.hypot(tr.a, tr.b) / Math.max(0.001, scale));
+    this.pendingPlaceLabels.push({
+      id: job.id,
+      text: job.text,
+      marker: applyBox(tr, job.marker),
+      priority: job.priority,
+      forced: job.forced,
+      dpr,
+    });
+  }
+
+  /** Draw collected place names in screen space, above every marker already painted. */
+  private flushPlaceLabels(ctx: CanvasRenderingContext2D): void {
+    const jobs = this.pendingPlaceLabels;
+    const markers = this.pendingMarkerBoxes;
+    this.pendingPlaceLabels = [];
+    this.pendingMarkerBoxes = [];
+    if (!jobs.length) return;
+    const uiScale = readUiScale();
+    const dpr = jobs[0]?.dpr ?? 1;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    const requests: MapLabelRequest[] = [];
+    const metrics = new Map<string, { fontPx: number; border: number }>();
+    for (const job of jobs) {
+      const measured = measureNamePlate(ctx, job.text, job.dpr, uiScale);
+      if (!measured) continue;
+      metrics.set(job.id, measured);
+      requests.push({
+        id: job.id,
+        text: measured.label,
+        marker: job.marker,
+        boxW: measured.boxW,
+        boxH: measured.boxH,
+        priority: job.priority,
+        forced: job.forced,
+      });
+    }
+    const huds = hudObstacles(ctx.canvas);
+    const placed = placeMapLabels(
+      requests,
+      { w: ctx.canvas.width, h: ctx.canvas.height, margin: 2 },
+      {
+        obstacles: [...markers, ...huds],
+        gap: 3.2 * dpr,
+        pad: 2 * dpr,
+      },
+    );
+    for (const label of placed) {
+      const style = metrics.get(label.id);
+      if (!style) continue;
+      paintNamePlate(ctx, label.text, label, style.fontPx, style.border);
+    }
+    ctx.restore();
+  }
+
   /** Cleared by a bare frame (the dive): no settlement outlines, names, or pins. */
   private drawMarkers = true;
 
@@ -2342,24 +2509,26 @@ export class WorldRenderer {
           (overlay > 0.2 && scale < 0.08 && major) ||
           (overlay > 0.2 && scale >= 0.08 && scale < 0.4 && village) ||
           (overlay > 0.2 && scale >= 0.4));
-      if (showName) {
-        const b = nodeBounds(node);
-        ctx.setLineDash([]);
-        const lx = this.toMap(node.cx) * TILE;
-        const ly = this.toMap(b.y0 + (b.y1 - b.y0) * 0.42) * TILE;
-        const label = node.poiKind ? `${node.name} · ${POI_LABELS[node.poiKind]}` : node.name;
-        drawNametag(ctx, label, lx, ly, scale, {
-          screenPx: this.tagScreenPx * (close ? 1.3 : 1),
-        });
-      }
+      const pinX = markerDisplay(node.cx, this.mapStep) * TILE;
+      const pinY = markerDisplay(node.cy, this.mapStep) * TILE;
       if (close && !node.poiKind) {
-        this.drawMapPin(
+        this.drawMapPin(ctx, pinX, pinY, scale, `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`, true);
+        this.queueMarkerBox(ctx, mapPinWorldBox(pinX, pinY, scale, true));
+      }
+      if (showName) {
+        ctx.setLineDash([]);
+        const label = node.poiKind ? `${node.name} · ${POI_LABELS[node.poiKind]}` : node.name;
+        const forced = hovered || isActive;
+        this.queuePlaceLabel(
           ctx,
-          markerDisplay(node.cx, this.mapStep) * TILE,
-          markerDisplay(node.cy, this.mapStep) * TILE,
+          {
+            id: `${node.id}:name`,
+            text: label,
+            marker: close ? mapPinWorldBox(pinX, pinY, scale, true) : pointBox(pinX, pinY, scale),
+            priority: mapLabelPriority(settlementRank(node), forced),
+            forced,
+          },
           scale,
-          `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`,
-          true,
         );
       }
       ctx.restore();
@@ -2400,19 +2569,25 @@ export class WorldRenderer {
       }
       const prominent = close || nearHero;
       this.drawMapPin(ctx, px, py, scale, color, prominent);
-      const screen = mapPinScreenPx(scale, prominent) * (prominent ? 0.85 : 0.8);
-      const s = screen / scale;
-      const pin = { x: px - s * 1.2, y: py - s * 1.2, w: s * 2.4, h: s * 2.4 };
+      const pin = mapPinWorldBox(px, py, scale, prominent);
+      this.queueMarkerBox(ctx, pin);
       if (hovered || isActive || scale >= 0.45 || nearHero) {
         const label =
           hovered || isActive || scale >= 0.7 || instanced || nearHero
             ? `${poi.name} · ${POI_LABELS[poi.kind]}`
             : poi.name;
-        drawNametag(ctx, label, px, py, scale, {
-          clearAbove: s * 1.35,
-          avoid: [pin],
-          screenPx: this.tagScreenPx * (prominent ? 1.35 : 1),
-        });
+        const forced = hovered || isActive;
+        this.queuePlaceLabel(
+          ctx,
+          {
+            id: `${poi.id}:poi`,
+            text: label,
+            marker: pin,
+            priority: mapLabelPriority('poi', forced),
+            forced,
+          },
+          scale,
+        );
       }
     }
   }
