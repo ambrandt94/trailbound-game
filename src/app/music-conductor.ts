@@ -387,7 +387,7 @@ export class MusicConductor {
     const palette = biomeId !== null ? palettes[String(biomeId)] : undefined;
     const overlays = this.source.overlays?.() ?? { timeOfDay: null, weather: null, danger: null };
     const forced: string[] = [];
-    if (this.forced) forced.push('context (__tbMusic.force)');
+    if (this.forced) forced.push('context (console force)');
     if (this.force.theme) forced.push(`theme: ${THEME_LABELS[this.force.theme]}`);
     if (this.force.biome !== null) forced.push(`biome: ${this.force.biome}`);
     if (this.force.context !== null) forced.push(`context: ${this.force.context}`);

@@ -121,7 +121,7 @@ export type MusicTheme = (typeof MUSIC_THEMES)[number];
 
 export const THEME_LABELS: Record<MusicTheme, string> = {
   title: 'Title',
-  worldgen: 'World Gen',
+  worldgen: 'World-gen screen',
   map: 'Overworld map',
   explore: 'Explore (day)',
   night: 'Night travel',
@@ -204,7 +204,7 @@ export function themeLabel(ctx: MusicContext, cls: MusicSceneClass): string {
     case 'title':
       return 'Title';
     case 'worldgen':
-      return 'World Gen';
+      return 'World-gen screen';
     case 'minigame':
       return 'Minigame / chore';
     case 'camp':
