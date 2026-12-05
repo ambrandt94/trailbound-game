@@ -1,4 +1,10 @@
-import { buildAreaExport, type AreaExport } from '../area/build-area';
+import { buildAreaExport, type AreaExport, type AreaNpcSnapshot } from '../area/build-area';
+import {
+  applyAreaNpcPoses,
+  areaNpcSnapshot,
+  type AreaNpcContext,
+  type AreaNpcPose,
+} from '../area/area-npcs';
 import {
   AREA_WINDOW_TILES,
   convoyWindowRect,
@@ -523,7 +529,68 @@ export class WorldState {
       innerOrigin: { ...handoff.areaExport.area.innerOrigin },
       metersPerTile: handoff.areaExport.units.metersPerTile,
     };
-    return { handoff, entry: { wagon: tileToLocal(frame, this.caravan.x, this.caravan.y) } };
+    const entry: ZoomEntry = { wagon: tileToLocal(frame, this.caravan.x, this.caravan.y) };
+    // In the wilds the hero lands where they stood, as with a routed caravan, so a traveler
+    // next to them on the map is next to them in 3D. A town keeps its own spawn.
+    const bounds = handoff.areaExport.area.worldBounds;
+    const min = tileToLocal(frame, bounds.x0, bounds.y0);
+    const max = tileToLocal(frame, bounds.x1 + 1, bounds.y1 + 1);
+    const pos = tileToLocal(frame, this.hero.x, this.hero.y);
+    const inside = pos.x > min.x + 2 && pos.x < max.x - 2 && pos.z > min.z + 2 && pos.z < max.z - 2;
+    if (this.settlementAt(at.x, at.y) === null && inside) {
+      entry.pos = pos;
+      entry.yaw = mapYawToArea(this.hero.yaw);
+    }
+    return { handoff, entry };
+  }
+
+  /** Map to area frame plus fine-tile window for an export, for the people mapping. */
+  private areaPeopleContext(areaExport: AreaHandoff['areaExport']): AreaNpcContext | null {
+    const world = this.data;
+    if (!world) return null;
+    return {
+      frame: {
+        innerOrigin: { ...areaExport.area.innerOrigin },
+        metersPerTile: areaExport.units.metersPerTile,
+      },
+      bounds: { ...areaExport.area.worldBounds },
+      world,
+      hours: this.clockHours,
+    };
+  }
+
+  /**
+   * The travelers, caravans, and hosts on the map inside this area, as the
+   * export's `npcs` snapshot (area metres). Null with nobody there.
+   */
+  areaPeople(areaExport: AreaHandoff['areaExport']): AreaNpcSnapshot | null {
+    const ctx = this.areaPeopleContext(areaExport);
+    if (!ctx) return null;
+    const at = this.heroAboard ? this.caravan : this.hero;
+    // The hero lands where they stood on the map in the wilds, and beside the wagon with a route.
+    // A town spawns them at its own gate, and a parked wagon with no route spawns them at the
+    // area's own spawn: neither is "where they stood", so nobody is pulled toward them.
+    const lands =
+      this.settlementAt(at.x, at.y) === null && (!this.heroAboard || hasRoute(this.caravan));
+    return areaNpcSnapshot(ctx, this.entities, at, lands);
+  }
+
+  /**
+   * The handoff with the map's people in it. `bakeArea` caches its export and
+   * `npcs` is not part of the hash, so this hands back a shallow copy and the
+   * cached export stays as baked.
+   */
+  handoffWithPeople(handoff: AreaHandoff): AreaHandoff {
+    const npcs = this.areaPeople(handoff.areaExport);
+    if (!npcs) return handoff;
+    return { ...handoff, areaExport: { ...handoff.areaExport, npcs } };
+  }
+
+  /** Write where the 3D people ended up back to the map. Returns how many moved. */
+  syncAreaPeople(areaExport: AreaHandoff['areaExport'], poses: readonly AreaNpcPose[]): number {
+    const ctx = this.areaPeopleContext(areaExport);
+    if (!ctx || !poses.length) return 0;
+    return applyAreaNpcPoses(ctx.world, this.entities, ctx.frame, poses);
   }
 
   /**

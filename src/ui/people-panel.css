@@ -1,0 +1,76 @@
+/* "Who is here" panel in 3D areas. Sits in the right HUD column under the toolbar. */
+#ui .people-panel .people-empty {
+  margin: 0;
+  color: var(--tb-muted);
+}
+
+#ui .people-panel .people-list {
+  display: grid;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: calc(var(--hud-lh) * 9);
+  overflow-y: auto;
+}
+
+#ui .people-panel .people-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  width: 100%;
+  min-height: var(--hud-tool);
+  padding: 0 calc(var(--u) * 4);
+  color: var(--tb-ink);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: var(--hud-fs);
+  line-height: var(--hud-lh);
+  text-align: left;
+  cursor: pointer;
+}
+
+#ui .people-panel .people-row:hover {
+  color: var(--tb-cream);
+  background: var(--tb-leather-hot);
+}
+
+#ui .people-panel .people-row.on {
+  color: var(--tb-cream);
+  background: var(--tb-leather);
+}
+
+#ui .people-panel .people-row:focus-visible {
+  outline: calc(var(--u) * 2) solid var(--tb-brass);
+  outline-offset: calc(var(--u) * -2);
+}
+
+#ui .people-panel .people-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ui .people-panel .people-kind {
+  color: var(--tb-muted);
+  white-space: nowrap;
+}
+
+#ui .people-panel .people-row:hover .people-kind,
+#ui .people-panel .people-row.on .people-kind {
+  color: inherit;
+}
+
+#ui .people-panel .people-dist {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#ui .people-panel .people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 4);
+  margin-top: calc(var(--u) * 6);
+}

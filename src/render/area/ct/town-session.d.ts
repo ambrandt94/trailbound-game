@@ -32,6 +32,25 @@ export interface ConvoyStatus {
   away?: boolean;
 }
 
+export interface NpcRosterEntry {
+  id: string;
+  name: string;
+  kind: string;
+  x: number;
+  z: number;
+  yaw: number;
+  /** Inside a building, off screen. */
+  hidden: boolean;
+}
+
+export interface NpcRoster {
+  player: { x: number; z: number };
+  selected: string | null;
+  /** The camera is panned to this person. */
+  focused: string | null;
+  list: NpcRosterEntry[];
+}
+
 export interface TownSession {
   start(areaExport: AreaExport, entry?: AreaEntry): Promise<void>;
   step(dt: number): void;
@@ -46,6 +65,12 @@ export interface TownSession {
   convoyStatus(): ConvoyStatus | null;
   convoyCommand(command: 'bench' | 'rejoin'): void;
   cameraSweep(kind: 'in' | 'out', seconds: number): void;
+  /** Everyone the 3D area spawned from the export, with the hero and the picked person. */
+  npcRoster(): NpcRoster;
+  /** Mark a person (null clears). With `focus`, pan the camera to them until the hero moves. */
+  npcSelect(id: string | null, focus?: boolean): boolean;
+  /** Camera back on the hero; the person stays marked. */
+  npcUnfocus(): void;
   /** Current follow-camera distance, metres. */
   cameraDistance(): number;
   bounds(): { minX: number; maxX: number; minZ: number; maxZ: number } | null;

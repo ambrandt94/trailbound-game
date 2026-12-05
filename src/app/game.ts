@@ -452,8 +452,9 @@ export class Game implements GameHost {
     source: ConvoyCut | AreaHandoff,
     entry: (pos: ConvoyDriver) => AreaEntry,
   ): Promise<{ renderer: AreaRenderer; driver: ConvoyDriver; handoff: AreaHandoff } | null> {
-    const handoff = 'areaExport' in source ? source : this.prepareConvoyRecut(source);
-    if (!handoff?.convoy) return null;
+    const baked = 'areaExport' in source ? source : this.prepareConvoyRecut(source);
+    if (!baked?.convoy) return null;
+    const handoff = { ...this.world.handoffWithPeople(baked), convoy: baked.convoy };
     this.world.adoptConvoyHandoff(handoff.convoy);
     // Recuts are zone hops now: the hero followed the wagon off the last zone.
     const driver = new ConvoyDriver(
@@ -658,6 +659,8 @@ export class Game implements GameHost {
     }
     try {
       if (!this.pendingArea && this.world.data) this.pendingArea = this.bakeHere();
+      // The map's travelers in this area stand in the 3D view. A copy: the baked area is cached.
+      if (this.pendingArea) this.pendingArea = this.world.handoffWithPeople(this.pendingArea);
       const areaExport = this.pendingArea
         ? this.pendingArea.areaExport
         : !this.world.data || this.townFixture
