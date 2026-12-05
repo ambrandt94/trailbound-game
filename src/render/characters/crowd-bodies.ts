@@ -189,7 +189,6 @@ let builtCount = 0;
 let buildMsSum = 0;
 let buildMsMax = 0;
 let clock = 0;
-let frameNo = 0;
 let lastFlushMs = 0;
 let rankAcc = 1;
 let ctx: CrowdCtx | null = null;
@@ -799,7 +798,6 @@ function flush(): void {
   const dt = lastFlushMs ? Math.min(0.1, (now - lastFlushMs) / 1000) : 0;
   lastFlushMs = now;
   clock += dt;
-  frameNo++;
   const v = viewer();
   for (const h of live) {
     const dx = h.x - v.x;
