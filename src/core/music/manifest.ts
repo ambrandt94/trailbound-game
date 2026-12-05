@@ -53,8 +53,11 @@ export interface CodexTrack {
   /** Time of day from the Codex (`Day`, `Dawn`, `Night`, ...). */
   time?: string;
   key: string;
+  /** Tempo of the counted beat (`beatsPerBar` counts the same unit; eighths in 6/8). */
   bpm: number;
   beatsPerBar: number;
+  /** Time signature, e.g. `6/8`. Optional: derived from `beatsPerBar` when missing. */
+  meter?: string;
   loop: CodexLoop;
   sources: Partial<Record<MusicSourceKind, string>>;
   /** Selector tags (rules.ts vocabulary). Empty means the director never picks it on its own. */
@@ -88,6 +91,7 @@ export interface CodexManifest {
   tracks: readonly CodexTrack[];
 }
 
+const METER = /^(\d{1,2})\/(1|2|4|8|16)$/;
 const ID = /^[A-Z0-9][A-Z0-9-]*$/;
 const FILE = /^(?!\/)(?!.*\.\.)[A-Za-z0-9 _./()-]+\.(ogg|mp3)$/i;
 
@@ -127,6 +131,8 @@ function trackProblems(id: string, raw: unknown): string[] {
     raw.beatsPerBar < 1
   )
     out.push(`${where}: beatsPerBar must be a whole number`);
+  if (typeof raw.meter === 'string' && !METER.test(raw.meter))
+    out.push(`${where}: meter must look like 6/8`);
   const loop = raw.loop;
   if (
     !isRecord(loop) ||
@@ -281,6 +287,7 @@ export function parseCodexManifest(value: unknown): {
       key: raw.key as string,
       bpm: raw.bpm as number,
       beatsPerBar: raw.beatsPerBar as number,
+      ...(typeof raw.meter === 'string' ? { meter: raw.meter } : {}),
       loop: { startSec: loop.startSec, endSec: loop.endSec },
       sources,
       tags,
@@ -404,6 +411,43 @@ export function variantGroups(manifest: CodexManifest): Map<string, string[]> {
   }
   for (const [key, list] of groups) if (list.length < 2) groups.delete(key);
   return groups;
+}
+
+export interface MeterInfo {
+  /** `6/8`, `3/4`, `4/4`, ... */
+  meter: string;
+  /** Compound meter (6/8, 9/8, 12/8): felt in dotted quarters. */
+  compound: boolean;
+  /** Felt pulse per minute: dotted quarters in compound time, else the counted beat. */
+  pulseBpm: number;
+  /** Plain words for the panel, e.g. `112 per dotted quarter (336 eighths)`. */
+  tempoLabel: string;
+}
+
+/**
+ * Meter and felt tempo. A compound meter (6, 9 or 12 eighths a bar) stores the
+ * eighth-note tempo in `bpm` and is shown as dotted quarters (bpm / 3).
+ * Without `meter`, 6, 9 or 12 counted beats a bar are read as eighths.
+ */
+export function meterInfo(track: Pick<CodexTrack, 'bpm' | 'beatsPerBar' | 'meter'>): MeterInfo {
+  const parsed = track.meter ? METER.exec(track.meter) : null;
+  const bpb = track.beatsPerBar;
+  const unit = parsed ? Number(parsed[2]) : bpb % 3 === 0 && bpb > 3 ? 8 : 4;
+  const count = parsed ? Number(parsed[1]) : bpb;
+  const meter = `${count}/${unit}`;
+  const compound = unit === 8 && count % 3 === 0 && count > 3;
+  if (!(track.bpm > 0)) return { meter, compound, pulseBpm: 0, tempoLabel: 'BPM ?' };
+  const round = (n: number) => Math.round(n * 10) / 10;
+  if (compound) {
+    const pulse = round(track.bpm / 3);
+    return {
+      meter,
+      compound,
+      pulseBpm: pulse,
+      tempoLabel: `${pulse} per dotted quarter (${round(track.bpm)} eighths)`,
+    };
+  }
+  return { meter, compound, pulseBpm: round(track.bpm), tempoLabel: `${round(track.bpm)} BPM` };
 }
 
 export interface LoopPosition {

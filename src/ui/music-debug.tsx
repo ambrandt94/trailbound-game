@@ -171,7 +171,7 @@ function buildSections(v: MusicDebugView | null, act: MusicDebugActions | null):
     row('now.key', 'Key · BPM', () =>
       now ? (
         <span>
-          {now.key} · {now.bpm > 0 ? `${now.bpm} BPM` : 'BPM ?'} · {now.beatsPerBar}/4
+          {now.key} · {now.meter} · {now.tempoLabel}
         </span>
       ) : (
         '—'
@@ -186,7 +186,11 @@ function buildSections(v: MusicDebugView | null, act: MusicDebugActions | null):
             {now.position
               ? `${now.position.inLoop ? 'loop' : 'intro'} bar ${now.position.bar}${
                   now.position.inLoop ? `/${now.position.bars}` : ''
-                } beat ${now.position.beat}`
+                } beat ${
+                  /\/8$/.test(now.meter) && now.beatsPerBar % 3 === 0 && now.beatsPerBar > 3
+                    ? `${Math.ceil(now.position.beat / 3)} (8th ${now.position.beat})`
+                    : now.position.beat
+                }`
               : 'bar ? (no BPM)'}{' '}
             · {fmtSec(now.positionSec)} · seam in {fmtSec(now.position?.toSeamSec)}
           </span>
