@@ -32,6 +32,11 @@ test('the player mesh survives map round trips and Slime Arena', async (ctx) => 
     args: ['--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--headless=new'],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  // The game now renders the 3D area at full resolution by default (pixel scale 1). Software GL on
+  // a CI runner is far too slow for that, so this test runs at a 3x divisor, a deliberate saved value.
+  await page.addInitScript(() => {
+    localStorage.setItem('tb-settings', JSON.stringify({ settingsRev: 2, look: { px: 3 } }));
+  });
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   try {
