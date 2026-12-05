@@ -10,6 +10,7 @@ import { minigameHelpers } from './helpers/meter';
 import type { SimAvatar } from './helpers/runtime';
 import { PointerTracker, readMinigameInput, type MinigameActionSource } from './input-bridge';
 import type {
+  ChoreLevel,
   MinigameContext,
   MinigameDef,
   MinigameKind,
@@ -34,6 +35,8 @@ export interface MinigameHostOptions {
   /** Pose the live player avatar inside an instance, if one is built. */
   syncAvatar?: (avatar: SimAvatar, dt: number) => void;
   releaseAvatar?: () => void;
+  /** Camp chore skill and tool quality. Null until those systems exist. */
+  choreLevel?: () => ChoreLevel | null;
 }
 
 type Phase = 'idle' | 'cover' | 'play' | 'card' | 'leaving';
@@ -152,6 +155,7 @@ export class MinigameHost {
     this.ensureGraphics();
     this.layout();
     this.context.supplies = { ...this.options.readParty() };
+    this.context.chore = this.options.choreLevel?.() ?? null;
     this.context.scene = this.instOwn?.scene ?? this.gfx?.scene ?? null;
     this.context.camera = this.instOwn?.camera ?? this.gfx?.camera ?? null;
     this.context.canvas = this.usesWebgl(def) ? this.canvas3d : this.canvas2d;

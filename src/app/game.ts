@@ -31,6 +31,8 @@ import {
   registerWagonMinigames,
 } from '../minigames';
 import type { SimAvatar } from '../minigames/helpers/runtime';
+import { setChoreVolume } from '../minigames/helpers/chore-sound';
+import type { ChoreLevel } from '../minigames/types';
 import { tuRemainingAt } from '../core/sim/day-cycle';
 import { dayLightAt, tuOfDay } from '../core/sim/time';
 import { Keyboard, type AreaActionSnapshot } from '../input/keyboard';
@@ -175,6 +177,8 @@ export class Game implements GameHost {
   private noticeTimer = 0;
   private avatarRestore: (() => void) | null = null;
   private instanceRig: SimAvatar['rig'] | null = null;
+  /** Camp chore skill and tool quality. Dev can set it with `__tbChore`. */
+  private choreLevel: ChoreLevel | null = null;
   private readonly musicConductor: MusicConductor;
 
   constructor(options: GameOptions) {
@@ -191,6 +195,7 @@ export class Game implements GameHost {
       root: options.root,
       source: this.keyboard,
       readParty: () => this.world.party,
+      choreLevel: () => this.choreLevel,
       apply: (result) => this.world.applyMinigameResult(result),
       onApplied: () => {
         void this.persist();
@@ -202,6 +207,14 @@ export class Game implements GameHost {
     });
     registerWagonMinigames();
     registerDemoMinigames();
+    setChoreVolume(() => settings.value.master / 100);
+    if (IS_DEV)
+      Object.assign(globalThis, {
+        /** Dev: try a chore at a skill and tool level, both 0..1. `__tbChore(null)` resets. */
+        __tbChore: (level: ChoreLevel | null) => {
+          this.choreLevel = level;
+        },
+      });
     minigameCatalog.value = listMinigames().map((game) => ({ id: game.id, name: game.name }));
     this.musicConductor = new MusicConductor(
       {

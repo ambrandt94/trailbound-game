@@ -2,13 +2,9 @@ import { expect, test } from 'vitest';
 import { HUNT_FOOD, wagonPlayResult } from '../../src/core/sim/party';
 import { areaEscapeAction } from '../../src/app/area-escape';
 import { minigameHelpers } from '../../src/minigames/helpers/meter';
-import {
-  COOK_BEATS,
-  COOK_BEAT_SEC,
-  COOK_NEED,
-  wagonCook,
-} from '../../src/minigames/games/wagon-cook';
-import { EAT_BEATS, EAT_BEAT_SEC, EAT_NEED, wagonEat } from '../../src/minigames/games/wagon-eat';
+import { wagonCook } from '../../src/minigames/games/wagon-cook';
+import { wagonEat } from '../../src/minigames/games/wagon-eat';
+import type { CampChoreDef } from '../../src/minigames/games/camp-chore';
 import { HUNT_BEATS, HUNT_BEAT_SEC, wagonHunt } from '../../src/minigames/games/wagon-hunt';
 import { WASH_GOAL, wagonWash } from '../../src/minigames/games/wagon-wash';
 import { createParty } from '../../src/core/sim/party';
@@ -44,16 +40,16 @@ test('hunt scales food with the strikes and a miss spends nothing inside the gam
 });
 
 test('cook and eat need their strikes, and quitting spends no stores inside the game', () => {
-  const cooked = playTiming(wagonCook, COOK_BEATS, COOK_BEAT_SEC, (beat) => beat < COOK_NEED);
+  const cooked = playChore(wagonCook, () => true);
   expect(cooked?.ok).toBe(true);
   expect(cooked?.rawFoodDelta).toBe(-1);
   expect(cooked?.mealsDelta).toBe(1);
 
-  const raw = playTiming(wagonCook, COOK_BEATS, COOK_BEAT_SEC, () => false);
+  const raw = playChore(wagonCook, () => false);
   expect(raw?.ok).toBe(false);
   expect(raw?.mealsDelta).toBeUndefined();
 
-  const ate = playTiming(wagonEat, EAT_BEATS, EAT_BEAT_SEC, (beat) => beat < EAT_NEED);
+  const ate = playChore(wagonEat, () => true);
   expect(ate?.ok).toBe(true);
   expect(ate?.clearHungry).toBe(true);
   expect(ate?.dirtyDishesDelta).toBe(1);
@@ -91,6 +87,16 @@ function playTiming(
     run.step(step, { act: Boolean(status?.hot && hit(beat)) });
     if (run.result) return run.result;
     void phase;
+  }
+  return run.result;
+}
+
+/** Press in the window when `hit` says so; never press otherwise. */
+function playChore(def: CampChoreDef, hit: () => boolean): MinigameResult | null {
+  const run = harness(def);
+  for (let t = 0; t < 12; t += 0.02) {
+    run.step(0.02, { act: def.peek().hot && hit() });
+    if (run.result) return run.result;
   }
   return run.result;
 }
