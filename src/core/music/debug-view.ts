@@ -264,6 +264,10 @@ export interface MusicDebugView {
     key: string;
     bpm: number;
     beatsPerBar: number;
+    /** `6/8`, `4/4`, ... */
+    meter: string;
+    /** `112 per dotted quarter (336 eighths)` or `100 BPM`. */
+    tempoLabel: string;
     loop: { startSec: number; endSec: number };
     positionSec: number | null;
     position: LoopPosition | null;

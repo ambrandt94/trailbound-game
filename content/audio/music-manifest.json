@@ -215,9 +215,9 @@
     "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
   },
   "MUS-TTL-000-C": {
-    "title": "Trailbound (Title) - take C: Hoof and Axle",
+    "title": "Hoof and Axle (wagonwright / stable POI; was title take C)",
     "theme": "hoof-hop",
-    "context": "Title screen",
+    "context": "POI: wagonwright / stable",
     "key": "D major (swung)",
     "bpm": 126,
     "beatsPerBar": 4,
@@ -229,7 +229,59 @@
       "sketch": "MUS-TTL-000-C.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Alex picked this sketch for a wagonwright or stable building on Dec 4 2026. Codex POI Palettes has no stable/wagonwright row yet (logged on the Read Me tab). The id stays MUS-TTL-000-C for continuity. Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+  },
+  "MUS-TTL-000-D": {
+    "title": "Wagonwheel Reel (round 2, take D: road hoedown)",
+    "theme": "road-reel",
+    "context": "Title screen",
+    "key": "D mixolydian (F-natural blue note)",
+    "bpm": 136,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 1.765,
+      "endSec": 86.4709
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-D.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+  },
+  "MUS-TTL-000-E": {
+    "title": "Seven-League Jig (round 2, take E: 6/8 adventure march)",
+    "theme": "jig-march",
+    "context": "Title screen",
+    "key": "D mixolydian, D dorian B-section (6/8; beatsPerBar counts eighths)",
+    "bpm": 336,
+    "beatsPerBar": 6,
+    "loop": {
+      "startSec": 1.071,
+      "endSec": 69.6424
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-E.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec].",
+    "meter": "6/8"
+  },
+  "MUS-TTL-000-F": {
+    "title": "Hearthfire Stomp (round 2, take F: stomp-clap singalong)",
+    "theme": "hearth-stomp",
+    "context": "Title screen",
+    "key": "D mixolydian (Bb-C-D chorus lift)",
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "loop": {
+      "startSec": 2.4,
+      "endSec": 79.2
+    },
+    "sources": {
+      "sketch": "MUS-TTL-000-F.ogg"
+    },
+    "codexTrackId": "MUS-TTL-000",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
   },
   "MUS-EXP-CST-DAY": {
     "title": "Along the Salt Road",

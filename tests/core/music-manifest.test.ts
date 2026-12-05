@@ -5,6 +5,7 @@ import {
   CODEX_MANIFEST_PATH,
   inferTags,
   loopPosition,
+  meterInfo,
   normalizeOrder,
   normalizeSourcePath,
   parseCodexManifest,
@@ -72,6 +73,9 @@ describe('committed music manifest', () => {
       'MUS-TTL-000-A',
       'MUS-TTL-000-B',
       'MUS-TTL-000-C',
+      'MUS-TTL-000-D',
+      'MUS-TTL-000-E',
+      'MUS-TTL-000-F',
     ]);
     const picked = toDirectorTracks(manifest, {
       ...AUTO,
@@ -80,6 +84,17 @@ describe('committed music manifest', () => {
     const title = pickTrack(picked.tracks, { ...DEFAULT_MUSIC_CONTEXT, scene: 'title' });
     expect(title?.track.id).toBe('MUS-TTL-000-B');
     expect(title?.track.loopStartSec).toBeCloseTo(10.909, 3);
+  });
+
+  test('take C is tagged for the wagonwright / stable POI; take E is 6/8', () => {
+    const byId = new Map(manifest.tracks.map((t) => [t.id, t]));
+    expect(byId.get('MUS-TTL-000-C')?.context).toBe('POI: wagonwright / stable');
+    const e = byId.get('MUS-TTL-000-E');
+    expect(e && meterInfo(e)).toMatchObject({ meter: '6/8', compound: true, pulseBpm: 112 });
+  });
+
+  test('sketch credits ship next to the sketches', () => {
+    expect(readFileSync('public/audio/music/sketch/CREDITS.md', 'utf8')).toMatch(/CC0/);
   });
 
   test('every playable track can be reached by the selector with tags', () => {
@@ -177,6 +192,41 @@ describe('source resolution', () => {
 
   test('order normalizes: unknown dropped, missing appended', () => {
     expect(normalizeOrder(['sketch', 'bogus', 'sketch'])).toEqual(['sketch', 'suno', 'prototype']);
+  });
+});
+
+describe('meter', () => {
+  test('compound meters show the dotted-quarter tempo', () => {
+    expect(meterInfo({ bpm: 336, beatsPerBar: 6, meter: '6/8' }).tempoLabel).toBe(
+      '112 per dotted quarter (336 eighths)',
+    );
+    // Derived without a meter field: 6, 9 or 12 counted beats are eighths.
+    expect(meterInfo({ bpm: 360, beatsPerBar: 12 })).toMatchObject({
+      meter: '12/8',
+      pulseBpm: 120,
+    });
+    expect(meterInfo({ bpm: 100, beatsPerBar: 3 })).toMatchObject({
+      meter: '3/4',
+      compound: false,
+      tempoLabel: '100 BPM',
+    });
+    expect(meterInfo({ bpm: 0, beatsPerBar: 4 }).tempoLabel).toBe('BPM ?');
+  });
+
+  test('a malformed meter is a validation problem', () => {
+    const issues = validateCodexManifest({
+      'MUS-X': {
+        title: 'x',
+        theme: 't',
+        key: 'C',
+        bpm: 90,
+        beatsPerBar: 6,
+        meter: 'six-eight',
+        loop: { startSec: 0, endSec: 4 },
+        sources: { sketch: 'x.ogg' },
+      },
+    });
+    expect(issues.join('\n')).toMatch(/meter must look like 6\/8/);
   });
 });
 
