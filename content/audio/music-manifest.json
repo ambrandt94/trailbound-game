@@ -195,7 +195,9 @@
       "sketch": "MUS-TTL-000-A.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec].",
+    "tags": ["title", "sketch", "waltz"],
+    "intensity": 0.35
   },
   "MUS-TTL-000-B": {
     "title": "Trailbound (Title) - take B: The Long Road",
@@ -205,14 +207,16 @@
     "bpm": 88,
     "beatsPerBar": 4,
     "loop": {
-      "startSec": 10.909,
-      "endSec": 109.0908
+      "startSec": 10.9091,
+      "endSec": 109.0909
     },
     "sources": {
       "sketch": "MUS-TTL-000-B.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec].",
+    "tags": ["title", "sketch", "march"],
+    "intensity": 0.5
   },
   "MUS-TTL-000-C": {
     "title": "Hoof and Axle (wagonwright / stable POI; was title take C)",
@@ -229,7 +233,9 @@
       "sketch": "MUS-TTL-000-C.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Alex picked this sketch for a wagonwright or stable building on Dec 4 2026. Codex POI Palettes has no stable/wagonwright row yet (logged on the Read Me tab). The id stays MUS-TTL-000-C for continuity. Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Alex picked this sketch for a wagonwright or stable building on Dec 4 2026. Codex POI Palettes has no stable/wagonwright row yet (logged on the Read Me tab). The id stays MUS-TTL-000-C for continuity. Original sketch: composed in Python (pretty_midi) and rendered with the GeneralUser GS soundfont. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec].",
+    "tags": ["stable", "wagonwright", "poi", "sketch"],
+    "intensity": 0.55
   },
   "MUS-TTL-000-D": {
     "title": "Wagonwheel Reel (round 2, take D: road hoedown)",
@@ -239,14 +245,16 @@
     "bpm": 136,
     "beatsPerBar": 4,
     "loop": {
-      "startSec": 1.765,
-      "endSec": 86.4709
+      "startSec": 1.7647,
+      "endSec": 86.4706
     },
     "sources": {
       "sketch": "MUS-TTL-000-D.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec].",
+    "tags": ["title", "sketch", "road", "reel"],
+    "intensity": 0.65
   },
   "MUS-TTL-000-E": {
     "title": "Seven-League Jig (round 2, take E: 6/8 adventure march)",
@@ -256,14 +264,16 @@
     "bpm": 336,
     "beatsPerBar": 6,
     "loop": {
-      "startSec": 1.071,
-      "endSec": 69.6424
+      "startSec": 1.0714,
+      "endSec": 69.6429
     },
     "sources": {
       "sketch": "MUS-TTL-000-E.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec].",
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec]. 6/8: bpm 336 is the eighth-note pulse so bar length is 6*60/336 = 1.071 s; dotted-quarter is 112 BPM. beatsPerBar is 6 eighths.",
+    "tags": ["title", "sketch", "jig", "road"],
+    "intensity": 0.6,
     "meter": "6/8"
   },
   "MUS-TTL-000-F": {
@@ -281,7 +291,9 @@
       "sketch": "MUS-TTL-000-F.ogg"
     },
     "codexTrackId": "MUS-TTL-000",
-    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]."
+    "notes": "Original sketch: composed in Python (pretty_midi) and rendered per-stem with GeneralUser GS, FluidR3 GM (fiddle) and the CC0 ganjo banjo samples; light room only. Loop body is a seamless full loop; play from 0, then loop [startSec, endSec]. Loop recut 4 Dec 2026 for the debug panel's gapless AudioBufferSourceNode wrap: the start of the loop carries the tail of an extra rendered pass (natural continuation of the loop end), and the 0.5 s RMS on each side of the wrap is matched to within 0.1 dB. Play from 0, then loop [startSec, endSec].",
+    "tags": ["title", "sketch", "camp", "hearth"],
+    "intensity": 0.5
   },
   "MUS-EXP-CST-DAY": {
     "title": "Along the Salt Road",
@@ -289,7 +301,7 @@
     "biome": "Coast",
     "time": "Day",
     "key": "G mixolydian",
-    "bpm": 108,
+    "bpm": 129,
     "beatsPerBar": 4,
     "loop": {
       "startSec": 0,
@@ -300,7 +312,8 @@
     },
     "tags": ["beach", "travel-day"],
     "intensity": 0.4,
-    "prototypeId": "on-the-road-beach-loop"
+    "prototypeId": "on-the-road-beach-loop",
+    "notes": "Measured ~129 BPM (Sound Director and beat tracking). Codex proposal: 108 BPM."
   },
   "MUS-EXP-GRA-DAY": {
     "title": "Open Grass, Open Sky",
@@ -346,8 +359,8 @@
     "biome": "Desert",
     "time": "Day",
     "key": "D minor with Hijaz",
-    "bpm": 104,
-    "beatsPerBar": 4,
+    "bpm": 304,
+    "beatsPerBar": 6,
     "loop": {
       "startSec": 0,
       "endSec": 342.56
@@ -357,7 +370,9 @@
     },
     "tags": ["desert", "travel-day", "map"],
     "intensity": 0.58,
-    "prototypeId": "caravan-over-dunes"
+    "prototypeId": "caravan-over-dunes",
+    "meter": "6/8",
+    "notes": "Meter 6/8 per Sound Director (medium confidence); bpm counts eighths. Measured ~152 detected beat = ~304 eighths, ~101 per dotted quarter. Codex proposal: 104 BPM."
   },
   "MUS-EXP-ETH-DAY": {
     "title": "The Ribbon Road",
@@ -495,7 +510,7 @@
     "title": "The Seeded Map",
     "theme": "Overworld map",
     "key": "D major",
-    "bpm": 100,
+    "bpm": 129,
     "beatsPerBar": 4,
     "loop": {
       "startSec": 0,
@@ -506,13 +521,14 @@
     },
     "tags": ["travel-day", "map", "minigame"],
     "intensity": 0.65,
-    "prototypeId": "walk-with-purpose-loop"
+    "prototypeId": "walk-with-purpose-loop",
+    "notes": "Measured ~129 BPM (Sound Director and beat tracking). Codex proposal: 100 BPM."
   },
   "MUS-WGN-000-ANY": {
-    "title": "World Gen Theme",
+    "title": "The World Unfolds",
     "theme": "World Gen screen",
     "key": "unknown",
-    "bpm": 0,
+    "bpm": 152,
     "beatsPerBar": 4,
     "loop": {
       "startSec": 0,
@@ -524,6 +540,6 @@
     "tags": ["worldgen"],
     "intensity": 0.45,
     "prototypeId": "worldgen-theme",
-    "notes": "Placeholder id: no Codex row yet. Sound Director to add one; key and BPM unknown."
+    "notes": "Codex Tracks row 231 (P1, Planned): proposed D mixolydian at 108 BPM for a pioneer band. This entry describes the current worldgen-theme placeholder file, measured at 4/4 ~152 BPM; key not measured."
   }
 }
