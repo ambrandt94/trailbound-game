@@ -17,6 +17,12 @@ export interface MusicTrack {
   kind: string;
   mood?: string;
   notes?: string;
+  /**
+   * Loop region inside the file (Codex manifest). When set, the player plays
+   * from 0 and then loops [loopStartSec, loopEndSec] gaplessly from a decoded buffer.
+   */
+  loopStartSec?: number;
+  loopEndSec?: number;
 }
 
 export interface MusicCatalog {

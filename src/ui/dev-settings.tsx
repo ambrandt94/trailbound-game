@@ -32,6 +32,7 @@ import {
   type LookField,
 } from '../core/state/area-look';
 import { skinText } from './glyphs';
+import { openMusicDebug } from './music-debug';
 import { commands, minigameCatalog } from './state';
 
 function trim(value: number): string {
@@ -311,6 +312,9 @@ export function DevSettings(props: {
       <div class="actions">
         <button type="button" class="action secondary" onClick={() => commands.openWorldGen()}>
           World Gen
+        </button>
+        <button type="button" class="action secondary" onClick={() => openMusicDebug()}>
+          Music debug (F9)
         </button>
         <button
           type="button"
