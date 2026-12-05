@@ -515,6 +515,25 @@ if(!mat||y1-y0<=0.02||u1<=u0)return;
 const p=geom({axis:run.axis,line:run.line,dir:run.dir,u0:u0,u1:u1});
 box(host,p.ww,y1-y0,p.dd,p.x,(y0+y1)/2,p.z,mat);
 }
+/* Cutaway is a screen-space Bayer dither, not an alpha blend: pixels are either the wall or
+   the room behind it, so near walls stay crisp pixel art instead of grey glass. The pattern runs
+   on the low-res target, so one dither cell is one art pixel. */
+const CUT_GLSL=
+"uniform float uTbCut;\n"+
+"const float TB_BAY[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);\n";
+const CUT_TEST=
+"if(uTbCut>0.002){int tbx=int(mod(gl_FragCoord.x,4.0));int tby=int(mod(gl_FragCoord.y,4.0));"+
+"if((TB_BAY[tby*4+tbx]+0.5)/16.0<uTbCut)discard;}\n";
+function cutMat(m){
+const u={value:0};
+m.userData.tbCut=u;
+m.onBeforeCompile=function(sh){
+sh.uniforms.uTbCut=u;
+sh.fragmentShader=CUT_GLSL+sh.fragmentShader.replace("void main() {","void main() {\n"+CUT_TEST);
+};
+m.customProgramCacheKey=function(){return "tbcut";};
+m.needsUpdate=true;
+}
 function fadeMat(src){
 if(!src)return null;
 const m=src.clone();
@@ -522,6 +541,7 @@ m.userData.tbClone=1;
 m.opacity=1;
 m.transparent=false;
 m.depthWrite=true;
+cutMat(m);
 return m;
 }
 /* One group per straight perimeter run, doors and windows included, so corners meet
@@ -536,6 +556,7 @@ else{z0=IZ+run.u0*cell;z1=IZ+run.u1*cell;x0=x1=IX+edge+inset;}
 ug.userData.tbFade={
 op:1,target:1,from:1,t:1,
 mats:[mats.upper,mats.stub,mats.trim,mats.glass].filter(Boolean),
+cut:[mats.upper,mats.glass].filter(Boolean),
 x0:x0,z0:z0,x1:x1,z1:z1,y0:0,y1:run.top,thick:THICK,
 cx:(x0+x1)/2,cz:(z0+z1)/2
 };
@@ -693,6 +714,7 @@ const cells=floorsL.filter(function(c){return !stepKey[c.tx+","+c.ty];});
 if(!cells.length)continue;
 const upMat=floorMat.clone();
 upMat.userData.tbClone=1;
+cutMat(upMat);
 upMat.opacity=1;upMat.transparent=false;upMat.depthWrite=true;
 const y=level*P.storyH;
 addFloor(up,cells,y,upMat,cell);
@@ -748,6 +770,15 @@ const span=Math.hypot(fb.maxX-fb.minX,fb.maxZ-fb.minZ);
 const lamp=new THREE.PointLight(0xffcc88,0.9,Math.max(14,span));
 lamp.position.set(lx,2.4,lz);
 g.add(lamp);
+/* Ground around the room, so it sits on something instead of floating in a void. Unlit and
+   fogged into the backdrop colour, so the edge melts away. */
+const apronMat=new THREE.MeshBasicMaterial({color:0x4b3b2c});
+apronMat.userData.tbClone=1;
+const apron=new THREE.Mesh(new THREE.CircleGeometry(span*2.5+24,48),apronMat);
+apron.rotation.x=-Math.PI/2;
+apron.position.set(lx,-0.05,lz);
+apron.userData.tbApron=1;
+g.add(apron);
 const th=ctx.things;
 if(th){
 th.push({
@@ -784,6 +815,12 @@ function clampTo(x,z){
 if(!active)return {x:x,z:z};
 const b=active.bounds,m=0.42;
 return {x:Math.max(b.minX+m,Math.min(b.maxX-m,x)),z:Math.max(b.minZ+m,Math.min(b.maxZ-m,z))};
+}
+/* Floor size of the room the player is in, for the camera's indoor zoom range. */
+function size(){
+if(!active)return null;
+const b=active.floorBounds||active.bounds;
+return {w:Math.max(1,b.maxX-b.minX),d:Math.max(1,b.maxZ-b.minZ),cx:(b.minX+b.maxX)/2,cz:(b.minZ+b.maxZ)/2};
 }
 function frame(p){
 if(!active)return null;
@@ -833,14 +870,17 @@ if(!fade||!fade.mats)return;
 if(!o.visible)return;
 const near=!fade.slab&&(fade.cx-p.x)*dx+(fade.cz-p.z)*dz>=0.35;
 const hit=eye?rayHits(fade,eye,p):false;
-const target=(near||hit)?0.25:1;
+/* Camera-facing walls drop to their low stub so the room reads. A wall that only crosses the
+   line to the player thins out to a third of its pixels. Floors above keep a little. */
+const target=near?0:hit?(fade.slab?0.25:0.35):1;
 if(fade.target!==target){fade.target=target;fade.from=fade.op;fade.t=0;}
 fade.t+=(dt>0?dt:0);
 const u=fade.t>=0.15?1:fade.t/0.15;
 fade.op=fade.from+(fade.target-fade.from)*u;
 const op=fade.op,ghost=op<0.99;
-fade.mats.forEach(function(m){
-m.opacity=op;
+(fade.cut||fade.mats).forEach(function(m){
+const u=m.userData.tbCut;
+if(u)u.value=1-op;
 m.transparent=ghost;
 m.depthWrite=!ghost;
 });
@@ -853,6 +893,7 @@ const g=active.group;
 if(g){
 g.traverse(function(o){
 if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+if(o.userData&&o.userData.tbApron&&o.material)o.material.dispose();
 const mats=o.userData&&o.userData.tbFade&&o.userData.tbFade.mats;
 if(mats)mats.forEach(function(m){if(m&&m.dispose)m.dispose();});
 });
@@ -921,7 +962,7 @@ return {id:active.id,name:active.name,entry:active.plan.entry,leave:active.plan.
 }
 window.TBInteriors={
 bind:bind,arm:arm,forget:forget,plan:planFixed,contains:contains,groundY:groundY,clamp:clampTo,
-showFor:showFor,frame:frame,nameAt:nameAt,onArrive:onArrive,info:info,prepareEnter:prepareEnter,
+showFor:showFor,frame:frame,size:size,nameAt:nameAt,onArrive:onArrive,info:info,prepareEnter:prepareEnter,
 IX:IX,IZ:IZ,INTERIOR_TILE_M:INTERIOR_TILE_M
 };
 })();

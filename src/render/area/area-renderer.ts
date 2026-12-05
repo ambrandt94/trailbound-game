@@ -35,6 +35,8 @@ export interface AreaActionSnapshot {
   camRight: boolean;
   camUp: boolean;
   camDown: boolean;
+  camStickX?: number;
+  camStickY?: number;
   view: boolean;
   mode: boolean;
 }

@@ -106,6 +106,8 @@ export function createTownSession(
       camRight: boolean;
       camUp: boolean;
       camDown: boolean;
+      camStickX?: number;
+      camStickY?: number;
       view: boolean;
       mode: boolean;
     };

@@ -18,7 +18,7 @@ import { THREE } from './three-runtime.js';
 const $=s=>document.querySelector(s);
 const AZ0=-7.5*Math.PI/180, ELMAX=38.28418027129749*Math.PI/180, SUNR=47.34976240700686;
 const FACTORY={
-px:2, pixelFilter:1, posterize:0,
+px:1, pixelFilter:1, posterize:0,
 outline:1, outlineThick:1, outlineDark:1, outlineBlack:0, depthEdge:0.02, normalEdge:2,
 sunIntensity:1.15, sunHour:9.5, sunWarmth:0, hemi:0.58, shadeCool:1, shadeSteps:4, shadows:1, shadowSoft:1,
 litDither:1, litPat:0, litEdge:0.06, litStrength:0.6, shHue:20,
@@ -314,8 +314,8 @@ toggle(toggles(tex), "oldTiles", "Old nature textures");
 
 const cam=section("Camera");
 slider(cam, "camFov", "FOV", 15, 75, 1);
-slider(cam, "camDist", "Distance", 2, 80, 0.5);
-slider(cam, "camPitch", "Pitch °", -5, 85, 1);
+slider(cam, "camDist", "Distance", 2, 1500, 0.5);
+slider(cam, "camPitch", "Pitch °", 3, 85, 1);
 
 const world=section("World");
 slider(world, "scatter", "Foliage & scatter", 0, 1, 0.05);

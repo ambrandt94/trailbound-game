@@ -74,6 +74,7 @@ export const FEEL_PRESET_NAMES: readonly FeelPreset[] = [
 ];
 
 export interface AreaLook extends CameraPose {
+  /** Render divisor. 1 is native resolution: no pixelation. */
   px: number;
   pixelFilter: boolean;
   posterize: number;
@@ -110,6 +111,11 @@ export interface AreaLook extends CameraPose {
   texel: number;
   dither: number;
   oldTiles: boolean;
+  /** Far-zoom limit, pitch limits and the distance the player marker starts to show. */
+  camMaxDist: number;
+  camPitchMin: number;
+  camPitchMax: number;
+  markFade: number;
   scatter: number;
   flower: number;
   wind: number;
@@ -208,7 +214,7 @@ export const LOOK_FIELDS: readonly LookField[] = [
     min: 1,
     max: 5,
     step: 1,
-    fallback: 2,
+    fallback: 1,
     integer: true,
   },
   {
@@ -518,19 +524,59 @@ export const LOOK_FIELDS: readonly LookField[] = [
     group: 'Camera',
     kind: 'number',
     min: 2,
-    max: 80,
+    max: 1500,
     step: 0.5,
     fallback: 60,
+  },
+  {
+    key: 'camMaxDist',
+    label: 'Max zoom-out (m)',
+    group: 'Camera',
+    kind: 'number',
+    min: 80,
+    max: 1500,
+    step: 10,
+    fallback: 600,
   },
   {
     key: 'camPitch',
     label: 'Pitch °',
     group: 'Camera',
     kind: 'number',
-    min: -5,
+    min: 3,
     max: 85,
     step: 1,
     fallback: 50,
+  },
+  {
+    key: 'camPitchMin',
+    label: 'Lowest pitch °',
+    group: 'Camera',
+    kind: 'number',
+    min: 0,
+    max: 60,
+    step: 1,
+    fallback: 3,
+  },
+  {
+    key: 'camPitchMax',
+    label: 'Highest pitch °',
+    group: 'Camera',
+    kind: 'number',
+    min: 30,
+    max: 89,
+    step: 1,
+    fallback: 85,
+  },
+  {
+    key: 'markFade',
+    label: 'Player marker fades in at (m)',
+    group: 'Camera',
+    kind: 'number',
+    min: 5,
+    max: 400,
+    step: 5,
+    fallback: 60,
   },
   {
     key: 'camYaw',

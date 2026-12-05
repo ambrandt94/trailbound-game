@@ -10,6 +10,17 @@ import {
   zoomDistance,
 } from '../../../core/state/area-camera.ts';
 import { visualNumbers } from '../../../core/state/area-look.ts';
+import {
+  INTERIOR_START_PITCH,
+  MoveFrame,
+  cameraHeight,
+  cameraTunables,
+  edgeMarker,
+  farSettings,
+  interiorZoom,
+  markerAlpha,
+  orbitPitch,
+} from '../../../core/state/free-camera.ts';
 import { AREA_PACE } from '../../../core/state/area-pace.ts';
 import { holdVelocityAtEdge } from '../../../core/area/edge-leave.ts';
 import { forgeClip, locomotionSample } from '../locomotion.ts';
@@ -76,7 +87,7 @@ const DEF = {
   lean: 0.5,
   stretch: 0.5,
   scale: 1,
-  px: 2,
+  px: 1,
   slow: 1,
   camYaw: 45,
   camPitch: 50,
@@ -190,6 +201,17 @@ export async function createTownSession(canvas, hooks) {
   const P = { ...DEF };
   let vi = 0;
   let lookNow = null;
+  /* Free-orbit camera state. Movement is camera-relative, so `moveYaw` is the yaw the walk uses:
+     it follows the camera except while the player is orbiting with a key held, so the character
+     keeps its heading. `orbiting` is true during a mouse drag, Q/E and the right stick. */
+  const moveFrame = new MoveFrame();
+  let moveYaw = DEF.camYaw;
+  let orbiting = false;
+  let camTun = cameraTunables(null);
+  /* Interior visits: the exterior camera is saved on the way in and restored on the way out. */
+  let extCam = null;
+  let intZoom = null;
+  let roomSpan = 16;
   let appliedSig = '';
   let pushedCam = null;
   let pushAt = 0;
@@ -199,7 +221,6 @@ export async function createTownSession(canvas, hooks) {
     'jumpH', 'grav', 'fall', 'coyote', 'buffer', 'dodgeSpeed', 'dodgeTime', 'dodgeCd', 'scale', 'slow',
   ];
   let NP = playerCount();
-  const isTP = () => vi >= 0 && !!VIEWS[vi]?.tp;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -311,7 +332,9 @@ export async function createTownSession(canvas, hooks) {
   if (IS_DEV) mountCrowdPanel();
 
   const BGO = new THREE.Color(0.2, 0.45, 0.85);
-  const BGI = new THREE.Color('#140f0b');
+  /* Rooms are built apart from the town and drawn alone, so the backdrop is a warm dusk brown the
+     ground apron fades into, not black. */
+  const BGI = new THREE.Color('#33281f');
   if (window.TBVisuals) {
     TBVisuals.mount({
       P,
@@ -485,6 +508,161 @@ export async function createTownSession(canvas, hooks) {
   travelFade.style.cssText =
     'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4';
   canvas.parentElement?.appendChild(travelFade);
+
+  /* Player marker. A gold ring and a beacon in the world, plus a small pixel diamond on screen
+     that turns into an arrow on the screen edge when the player is out of view. All of it fades
+     in as the camera pulls out, and it is off indoors. */
+  const MARK_GOLD = 0xffc94d;
+  const markMat = new THREE.MeshBasicMaterial({
+    color: MARK_GOLD,
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
+  markMat.toneMapped = false;
+  const markGroup = new THREE.Group();
+  markGroup.name = 'player-marker';
+  markGroup.visible = false;
+  const markRing = new THREE.Mesh(new THREE.RingGeometry(0.78, 1, 20), markMat);
+  markRing.rotation.x = -Math.PI / 2;
+  markRing.renderOrder = 998;
+  const markBeam = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1, 0.1), markMat);
+  markBeam.position.y = 0.5;
+  markBeam.renderOrder = 998;
+  const markGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), markMat);
+  markGem.renderOrder = 999;
+  markGroup.add(markRing, markBeam, markGem);
+  scene.add(markGroup);
+
+  function pixelSprite(rows, scale) {
+    const c = document.createElement('canvas');
+    c.width = rows[0].length;
+    c.height = rows.length;
+    const g = c.getContext('2d');
+    const pal = { o: '#2b1a0e', g: '#ffc94d', l: '#fff0b0' };
+    rows.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (pal[ch]) {
+          g.fillStyle = pal[ch];
+          g.fillRect(x, y, 1, 1);
+        }
+      });
+    });
+    c.style.cssText = `position:absolute;left:0;top:0;width:${c.width * scale}px;height:${c.height * scale}px;image-rendering:pixelated;opacity:0;pointer-events:none;z-index:3;will-change:transform`;
+    return c;
+  }
+  const markDot = pixelSprite(
+    [
+      '....o....',
+      '...ogo...',
+      '..oglgo..',
+      '.ogglggo.',
+      'oggglgggo',
+      '.ogggggo.',
+      '..ogggo..',
+      '...ogo...',
+      '....o....',
+    ],
+    3,
+  );
+  const markArrow = pixelSprite(
+    [
+      '....o....',
+      '...ogo...',
+      '..oglgo..',
+      '.ogglggo.',
+      'oggglgggo',
+      'ooogggooo',
+      '..ogggo..',
+      '..ooooo..',
+    ],
+    3,
+  );
+  canvas.parentElement?.appendChild(markDot);
+  canvas.parentElement?.appendChild(markArrow);
+  let markA = 0;
+
+  function tickMarker() {
+    const p = PLS[0];
+    markA = intZoom ? 0 : markerAlpha(cs.d, camTun.markFade);
+    markGroup.visible = markA > 0.01;
+    if (!markGroup.visible) return;
+    const k = clamp(cs.d * 0.022, 0.6, 14);
+    markGroup.position.set(p.x, p.y + 0.06, p.z);
+    markRing.scale.setScalar(k);
+    markBeam.scale.set(k * 0.5, k * 5, k * 0.5);
+    markBeam.position.y = (k * 5) / 2;
+    markGem.scale.setScalar(k * 0.7);
+    markGem.position.y = k * 5 + k * 0.45;
+    markGem.rotation.y += 0.04;
+    markMat.opacity = 0.88 * markA;
+  }
+  const markV = new THREE.Vector3();
+  function tickMarkerDom() {
+    const show = markA > 0.02;
+    if (!show) {
+      markDot.style.opacity = '0';
+      markArrow.style.opacity = '0';
+      return;
+    }
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const p = PLS[0];
+    markV.set(p.x, p.y + 1.1, p.z);
+    markV.applyMatrix4(cam.matrixWorldInverse);
+    const behind = markV.z > 0;
+    markV.set(p.x, p.y + 1.1, p.z).project(cam);
+    const m = edgeMarker(markV.x, markV.y, behind, w, h, 26);
+    const spr = m.onScreen ? markDot : markArrow;
+    (m.onScreen ? markArrow : markDot).style.opacity = '0';
+    const sw = parseFloat(spr.style.width);
+    const sh = parseFloat(spr.style.height);
+    const y = m.onScreen ? m.y - 34 : m.y;
+    const rot = m.onScreen ? 0 : m.angle;
+    spr.style.transform = `translate(${Math.round(m.x - sw / 2)}px,${Math.round(y - sh / 2)}px) rotate(${rot}deg)`;
+    spr.style.opacity = String(markA);
+  }
+
+  /* Interior visits keep their own camera. The exterior pose is saved on the way in and
+     restored on the way out, and the room's own zoom range replaces the far limit. */
+  function syncInterior() {
+    const inNow = !!(window.TBInteriors && TBInteriors.contains(PLS[0].x, PLS[0].z));
+    if (inNow && !intZoom) {
+      const sz = TBInteriors.size ? TBInteriors.size() : null;
+      extCam = {
+        camYaw: P.camYaw,
+        camPitch: P.camPitch,
+        camDist: P.camDist,
+        camFov: P.camFov,
+        camLag: P.camLag,
+        vi,
+      };
+      const rw = sz ? sz.w : 12;
+      const rd = sz ? sz.d : 12;
+      roomSpan = Math.hypot(rw, rd);
+      intZoom = interiorZoom(rw, rd, P.camFov);
+      P.camDist = intZoom.start;
+      P.camPitch = INTERIOR_START_PITCH;
+      P.overview = false;
+      vi = matchView(P.camPitch, P.camDist, P.camFov);
+      moveFrame.reset();
+    } else if (!inNow && intZoom) {
+      if (extCam) {
+        P.camYaw = extCam.camYaw;
+        P.camPitch = extCam.camPitch;
+        P.camDist = extCam.camDist;
+        P.camFov = extCam.camFov;
+        P.camLag = extCam.camLag;
+        vi = extCam.vi;
+      }
+      intZoom = null;
+      extCam = null;
+      moveFrame.reset();
+    }
+  }
 
   function say(obj, text, dur) {
     if (!obj.bub) {
@@ -679,7 +857,7 @@ export async function createTownSession(canvas, hooks) {
       dodgeTime: P.dodgeTime,
       dodgeCd: P.dodgeCd,
       stretch: P.stretch,
-      camYaw: P.camYaw,
+      camYaw: moveYaw,
       walkMps: P.walkMps,
       runMps: P.runMps,
       sprintMps: P.sprintMps,
@@ -779,7 +957,7 @@ export async function createTownSession(canvas, hooks) {
     }
     if (next === 'walk') {
       const want = holdAtEdge(p, followVelocity(p, wagon));
-      const stick = stickFor(want.vx, want.vz, P.camYaw);
+      const stick = stickFor(want.vx, want.vz, moveYaw);
       cv.auto = stick.speed > 0 ? stick : { ix: 0, iz: 0, speed: 0 };
     }
     return false;
@@ -1127,23 +1305,34 @@ export async function createTownSession(canvas, hooks) {
       scene.fog.near = 1e5;
       scene.fog.far = 1e6;
       c.far = P.camFar || 1600;
+      c.near = 0.5;
       c.updateProjectionMatrix();
       c.layers.set(0);
       return;
     }
     if (z) {
-      scene.fog.near = d;
-      scene.fog.far = d + 18;
-    } else if (fog <= 0.001) {
-      scene.fog.near = 1e5;
-      scene.fog.far = 1e6;
+      /* Fog starts behind the room and melts the ground apron into the backdrop. */
+      scene.fog.near = d + roomSpan * 0.7;
+      scene.fog.far = d + roomSpan * 2 + 10;
+      c.far = d + roomSpan * 3 + 40;
+      c.near = 0.5;
     } else {
-      const near = d + 30;
-      const far = Math.min(400, d + 180 + Math.max(0, d - 16) * 2.5);
-      scene.fog.near = near;
-      scene.fog.far = near + (far - near) / Math.max(0.02, fog);
+      const far = farSettings(d);
+      if (fog <= 0.001 || far.fogOff) {
+        scene.fog.near = 1e5;
+        scene.fog.far = 1e6;
+      } else if (d > 80) {
+        scene.fog.near = far.fogNear;
+        scene.fog.far = far.fogNear + (far.fogFar - far.fogNear) / Math.max(0.02, fog);
+      } else {
+        const near = d + 30;
+        const farOld = Math.min(400, d + 180 + Math.max(0, d - 16) * 2.5);
+        scene.fog.near = near;
+        scene.fog.far = near + (farOld - near) / Math.max(0.02, fog);
+      }
+      c.far = far.far;
+      c.near = far.near;
     }
-    c.far = z ? d + 40 : 420;
     c.updateProjectionMatrix();
     c.layers.set(z);
   }
@@ -1165,10 +1354,9 @@ export async function createTownSession(canvas, hooks) {
     c.lookAt(lx, ly + cs.h, lz);
     c.updateMatrixWorld();
   }
+  /* Indoors the camera looks at the player, not the room centre, at the room's own zoom. */
   function eyeFor(q, d, pitch) {
-    if (!(zoneOf(q) && window.TBInteriors && TBInteriors.frame)) return { d, ph: pitch, look: null };
-    const fr = TBInteriors.frame(q);
-    return { d: fr.d, ph: pitch, look: fr };
+    return { d, ph: pitch, look: null };
   }
 
   /* Camera focus on a person picked in the HUD panel (see npcFocus). */
@@ -1182,7 +1370,8 @@ export async function createTownSession(canvas, hooks) {
   let dragId = null;
   const onContext = (e) => e.preventDefault();
   const onDown = (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 2 || dragId !== null) return;
+    /* Left or right drag orbits. The left button used to do nothing here. */
+    if (e.pointerType !== 'mouse' || (e.button !== 0 && e.button !== 2) || dragId !== null) return;
     dragId = e.pointerId;
     dragX = 0;
     dragY = 0;
@@ -1279,7 +1468,7 @@ export async function createTownSession(canvas, hooks) {
     cq.d += (wantD - cq.d) * ks;
     cq.p += (wantP - cq.p) * ks;
     cq.f += (P.camFov - cq.f) * ks;
-    cq.h += ((isTP() ? 1.35 : 0.8) - cq.h) * ks;
+    cq.h += (cameraHeight(cq.d) - cq.h) * ks;
     cs.d += (cq.d - cs.d) * ks;
     cs.p += (cq.p - cs.p) * ks;
     cs.f += (cq.f - cs.f) * ks;
@@ -1396,7 +1585,7 @@ export async function createTownSession(canvas, hooks) {
     if (window.TBVisuals && TBVisuals.setLook) TBVisuals.setLook(visualNumbers(look), { camera: !echo });
   }
   function pushCamera(force) {
-    if (!hooks.onLook) return;
+    if (!hooks.onLook || intZoom) return;
     const patch = liveCam();
     if (pushedCam && camClose(pushedCam, patch)) return;
     const now = performance.now();
@@ -1408,7 +1597,9 @@ export async function createTownSession(canvas, hooks) {
   const onWheel = (event) => {
     if (dead) return;
     event.preventDefault();
-    P.camDist = zoomDistance(P.camDist, event.deltaY);
+    P.camDist = intZoom
+      ? zoomDistance(P.camDist, event.deltaY, intZoom.max, intZoom.min)
+      : zoomDistance(P.camDist, event.deltaY, camTun.camMaxDist);
     vi = matchView(P.camPitch, P.camDist, P.camFov);
     pushCamera(false);
   };
@@ -1522,18 +1713,35 @@ export async function createTownSession(canvas, hooks) {
       lastFrame = now;
       const yawSign = lookNow && lookNow.invertX ? -1 : 1;
       const pitchSign = lookNow && lookNow.invertY ? -1 : 1;
-      const rot = ((actions.camRight ? 1 : 0) - (actions.camLeft ? 1 : 0)) * 90;
+      camTun = cameraTunables(lookNow);
+      syncInterior();
+      /* Pitch is free at every zoom level and in every view. Only the limits apply. */
+      const pMin = intZoom ? Math.max(camTun.camPitchMin, 12) : camTun.camPitchMin;
+      const rot = ((actions.camRight ? 1 : 0) - (actions.camLeft ? 1 : 0)) * 90 + (actions.camStickX || 0) * 120;
       if (rot) P.camYaw = (P.camYaw - rot * fdt * yawSign + 360) % 360;
-      const pit = (actions.camUp ? 1 : 0) - (actions.camDown ? 1 : 0);
-      if (isTP() && pit) P.camPitch = clamp(P.camPitch + pit * 70 * fdt * pitchSign, -5, 85);
+      const pit = (actions.camUp ? 1 : 0) - (actions.camDown ? 1 : 0) + (actions.camStickY || 0);
+      if (pit) P.camPitch = orbitPitch(P.camPitch, pit * 70 * fdt * pitchSign, pMin, camTun.camPitchMax);
       const dragged = dragX || dragY;
       if (dragged) {
         if (dragX) P.camYaw = (P.camYaw - dragX * 0.3 * yawSign + 360) % 360;
-        if (isTP() && dragY) P.camPitch = clamp(P.camPitch + dragY * 0.25 * pitchSign, -5, 85);
+        if (dragY) P.camPitch = orbitPitch(P.camPitch, dragY * 0.25 * pitchSign, pMin, camTun.camPitchMax);
         dragX = 0;
         dragY = 0;
       }
-      if (rot || (isTP() && pit) || dragged) pushCamera(false);
+      /* Clamp every frame: a preset, the dev panel or a stale save can leave it outside. */
+      P.camPitch = clamp(P.camPitch, pMin, camTun.camPitchMax);
+      P.camDist = intZoom
+        ? clamp(P.camDist, intZoom.min, intZoom.max)
+        : clamp(P.camDist, 2, camTun.camMaxDist);
+      const pi = PLS[0].i;
+      const movingNow = !!pi && (pi.l > 0.2 || pi.r > 0.2 || pi.u > 0.2 || pi.d > 0.2 || Math.abs(pi.gx || 0) > 0.2 || Math.abs(pi.gy || 0) > 0.2);
+      orbiting = !!rot || !!pit || dragId !== null;
+      moveYaw = moveFrame.update(P.camYaw, orbiting, movingNow);
+      if (rot || pit || dragged) {
+        vi = matchView(P.camPitch, P.camDist, P.camFov);
+        pushCamera(false);
+      }
+      tickMarker();
       syncForgePawn();
       for (let i = 0; i < NP; i++) animateOne(fdt, RIGS[i], PLS[i]);
       RIGS[1].root.visible = RIGS[1].sh.visible = NP > 1;
@@ -1553,6 +1761,7 @@ export async function createTownSession(canvas, hooks) {
         } else if (o.bub) o.bub.visible = false;
       }
       renderFrame(fdt);
+      tickMarkerDom();
       fpsAcc += fdt;
       fpsN += 1;
       if (fpsAcc >= 0.5) {
@@ -1684,6 +1893,13 @@ export async function createTownSession(canvas, hooks) {
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
       travelFade.remove();
+      markDot.remove();
+      markArrow.remove();
+      markGroup.removeFromParent();
+      markMat.dispose();
+      markRing.geometry.dispose();
+      markBeam.geometry.dispose();
+      markGem.geometry.dispose();
       for (const group of signGroups) {
         group.traverse((node) => {
           if (node.geometry) node.geometry.dispose();

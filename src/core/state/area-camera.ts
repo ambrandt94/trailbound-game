@@ -11,8 +11,13 @@ export interface AreaViewPreset {
 
 export const ZOOM_PER_MODE = 4;
 
-export const CAM_DIST = { min: 2, max: 80 };
-export const CAM_PITCH = { min: -5, max: 85 };
+/** `max` is the hard cap. The wheel stops at the `camMaxDist` setting, which defaults to `DEFAULT_CAM_MAX_DIST`. */
+export const CAM_DIST = { min: 2, max: 1500 };
+export const DEFAULT_CAM_MAX_DIST = 600;
+/** The old slider stopped here. Presets and the dev slider's first stop still live under it. */
+export const LEGACY_CAM_DIST_MAX = 80;
+/** Never below the ground, never over the pole (90° flips the lookAt). */
+export const CAM_PITCH = { min: 3, max: 85 };
 export const CAM_FOV = { min: 15, max: 75 };
 export const CAM_LAG = { min: 0, max: 0.6 };
 
@@ -87,10 +92,20 @@ export function clampCamera(pose: CameraPose): CameraPose {
   };
 }
 
-/** Wheel zoom across the original distance slider (2–80), not the four preset steps. */
-export function zoomDistance(dist: number, wheelY: number): number {
-  if (!wheelY) return clamp(dist, CAM_DIST.min, CAM_DIST.max);
+/**
+ * Wheel zoom. Each notch is a fixed 10% of the current distance, so the speed
+ * stays proportional from 2 m up to the far limit. `max` is the setting, or a
+ * room's own limit indoors.
+ */
+export function zoomDistance(
+  dist: number,
+  wheelY: number,
+  max: number = CAM_DIST.max,
+  min: number = CAM_DIST.min,
+): number {
+  const hi = clamp(max, min, CAM_DIST.max);
+  if (!wheelY) return clamp(dist, min, hi);
   const dir = Math.sign(wheelY);
   const next = dist * (dir > 0 ? 1.1 : 1 / 1.1);
-  return clamp(next, CAM_DIST.min, CAM_DIST.max);
+  return clamp(next, min, hi);
 }
