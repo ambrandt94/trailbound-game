@@ -21,6 +21,8 @@ import {
   tickPlayerBody,
 } from '../../characters/forge.ts';
 import { createBlockRig } from '../../characters/pawns.ts';
+import { installCrowdCharacters } from '../../characters/crowd-bodies.ts';
+import { mountCrowdPanel, unmountCrowdPanel } from '../../characters/crowd-panel.ts';
 import { SCREEN_FRAG, SCREEN_VERT } from './screen-shader.js';
 import { THREE } from './three-runtime.js';
 import { oakLoadMs, oakReady } from '../oak-batch.ts';
@@ -304,7 +306,9 @@ export async function createTownSession(canvas, hooks) {
   M2.tunic.map = M.cloak.map;
   M2.cloak.map = M.tunic.map;
 
+  installCrowdCharacters();
   await import('./boot.js');
+  if (IS_DEV) mountCrowdPanel();
 
   const BGO = new THREE.Color(0.2, 0.45, 0.85);
   const BGI = new THREE.Color('#140f0b');
@@ -449,7 +453,7 @@ export async function createTownSession(canvas, hooks) {
     goView(toggleCameraMode(vi));
   }
 
-  const ctx = { scene, BX, players: PLS, rigs: RIGS, sun, things: TH, goView };
+  const ctx = { scene, camera: cam, BX, players: PLS, rigs: RIGS, sun, things: TH, goView };
   if (window.TBArea) TBArea.attach(ctx);
   if (window.TBLive) {
     TBLive.attach(ctx);
@@ -1032,6 +1036,18 @@ export async function createTownSession(canvas, hooks) {
         o.visible = false;
         return;
       }
+      /* A mesh with its own vertex shader (crowd impostor billboards) brings its mask twin. */
+      const own = o.userData && o.userData.tbMaskMat;
+      if (own) {
+        if (own.uniforms) {
+          own.uniforms.mFogN = maskU.mFogN;
+          own.uniforms.mFogF = maskU.mFogF;
+        }
+        saved.push(o);
+        o.userData._pm = o.material;
+        o.material = own;
+        return;
+      }
       let node = o;
       let surf = false;
       while (node) {
@@ -1608,6 +1624,7 @@ export async function createTownSession(canvas, hooks) {
     },
     dispose() {
       dead = true;
+      if (IS_DEV) unmountCrowdPanel();
       /* The forge body is owned by the creator, not this visit. Detach it.
          Disposing it, or the cached geometry it shares, blanks the next entry. */
       if (forgePawn && forgePawn.object3D) {
