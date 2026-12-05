@@ -86,6 +86,7 @@ import {
   initForge,
   placeholderAvatar,
   recipeForAvatar,
+  setForgeDitherTuning,
 } from '../render/characters/forge';
 import type { ForgeRaceMetrics } from '../render/characters/forge';
 
@@ -191,6 +192,7 @@ export class Game implements GameHost {
     this.globe = new PlanetGlobe(options.root, options.mapCanvas);
     this.frameHold = new FrameHold(options.areaCanvas);
     settings.value = normalizeSettings(options.settings.load());
+    if (IS_DEV) this.tuneForgeDither(settings.value.look);
     this.minigames = new MinigameHost({
       root: options.root,
       source: this.keyboard,
@@ -731,10 +733,16 @@ export class Game implements GameHost {
     this.armNotice();
   }
 
+  /** Dev-only dither smoothing experiment: bodies in the creator and the area follow the look. */
+  private tuneForgeDither(look: AreaLook): void {
+    setForgeDitherTuning(look.litMode, look.litSoft, look.litAmt, look.litBand);
+  }
+
   private writeSettings(partial: Partial<GameSettings>): void {
     const next = normalizeSettings({ ...settings.value, ...partial });
     if (partial.look) next.look = normalizeAreaLook({ ...settings.value.look, ...partial.look });
     settings.value = next;
+    if (IS_DEV) this.tuneForgeDither(next.look);
     this.options.settings.save(next);
     if (partial.mapSkin) void this.mapRenderer.setSkin(next.mapSkin, this.world.data);
   }

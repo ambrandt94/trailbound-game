@@ -41,6 +41,7 @@ import type {
   CharacterBackend,
   CharacterBackendInit,
   CharacterBuildOptions,
+  CharacterDitherTuning,
   CharacterEditReport,
   CharacterEquipResult,
   CharacterFeatures,
@@ -251,6 +252,7 @@ interface Cf2Api {
     sunDir?: [number, number, number];
     strength?: number;
     hue?: number;
+    edge?: number;
   }): unknown;
   dispose(): void;
 }
@@ -596,7 +598,7 @@ export function createV2Backend(): CharacterBackend {
       };
     },
 
-    aimSun(camera: THREE.Camera): void {
+    aimSun(camera: THREE.Camera, tuning?: CharacterDitherTuning): void {
       if (!api) return;
       camera.updateMatrixWorld();
       const view = TRAILBOUND_SUN.clone().transformDirection(camera.matrixWorldInverse);
@@ -605,6 +607,7 @@ export function createV2Backend(): CharacterBackend {
         mode: 'tb',
         sunDir: [view.x, view.y, view.z],
         strength: 1,
+        ...(tuning ? { edge: tuning.edge } : {}),
       });
     },
 

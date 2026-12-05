@@ -134,6 +134,9 @@ uSunI:{value:1.15},
 uHemi:{value:0.58},
 uSunCol:{value:new THREE.Vector3(1,0.941,0.784)}
 };
+/* Dev-only dither smoothing experiment (see CEL_DEV below). 0 = baseline.
+   Dev builds only, so a demo build carries none of it. */
+if(IS_DEV)Object.assign(SHADE,{uLitMode:{value:0},uLitSoft:{value:0.12},uLitAmt:{value:0.6},uLitOff:{value:new THREE.Vector2(0,0)},uLitBand:{value:0.02}});
 const BAYER_LIB=[
 "float tbM2(vec2 p){",
 "float x=mod(floor(p.x),2.0);float y=mod(floor(p.y),2.0);",
@@ -227,6 +230,102 @@ const CEL=[
 "reflectedLight.indirectDiffuse=vec3(0.0);",
 "reflectedLight.directDiffuse=_col;"
 ].join("\n");
+/* Dev-only lighting experiment (build:dev / IS_DEV). The demo build compiles
+   the baseline CEL above and none of this code. Modes (uLitMode):
+   0 baseline: hard N·L steps with the screen-space Bayer edge (same as demo).
+   1 fade layer: baseline plus a second, offset Bayer layer near each step
+     boundary. Its coverage and its alpha both fade out across uLitSoft, so
+     the step blends through partial mixes instead of a hard 2-colour edge.
+   2 smooth: the band index is a smoothstep across each boundary (width
+     uLitSoft), and the colour mixes the two neighbouring steps. Albedo is
+     still the point-sampled texture; only the shading softens. uLitAmt blends
+     from baseline (0) to fully smooth (1).
+   3 anchored: baseline steps, but the Bayer cell is still one render pixel and
+     the grid is shifted by uLitOff, the screen motion of a world point near the
+     camera target (town-session keeps it continuous). Pan the camera and the
+     dither moves with the ground instead of crawling under it.
+   4 anchored + fade layer: 3 and 1 together.
+   5 anchored + narrow band: 3 with the dither zone cut to uLitBand (about one
+     texel of N·L), for a crisp FF3-style step instead of a wide ramp. */
+const LIT_DEV_LIB=!IS_DEV?"":[
+"float tbBnd(float i,float steps){",
+"if(abs(steps-4.0)<0.1)return i<0.5?0.0:(i<1.5?0.30:0.80);",
+"return (i+1.0)/steps;",
+"}",
+"float tbAnchorBayer(vec2 off){",
+"return tbBayer(gl_FragCoord.xy-uLitOff+off*max(uPix,1.0));",
+"}"
+].join("\n");
+const CEL_DEV=!IS_DEV?"":[
+"vec3 _lf=vec3(0.0);",
+"#if NUM_DIR_LIGHTS > 0",
+"for(int _li=0;_li<NUM_DIR_LIGHTS;_li++){",
+"_lf+=directionalLights[_li].color*saturate(dot(geometryNormal,directionalLights[_li].direction));",
+"}",
+"#endif",
+"float _mag=max(_lf.r,max(_lf.g,_lf.b));",
+"float _nl=uLit<0.01?0.0:_mag/uLit;",
+"float _steps=clamp(floor(uSteps+0.5),1.0,8.0);",
+"float _mode=floor(uLitMode+0.5);",
+"bool _anchor=_mode>2.5;",
+"bool _narrow=abs(_mode-5.0)<0.1;",
+"bool _fade=abs(_mode-1.0)<0.1||abs(_mode-4.0)<0.1;",
+"float _bay=_anchor?tbAnchorBayer(vec2(0.0)):tbBayer(gl_FragCoord.xy);",
+"float _w=uDithOn>0.5?(_narrow?uLitBand:uEdge*clamp(uStrength,0.0,1.0)):0.0;",
+"float _band=0.0;",
+"if(_steps>=1.5){",
+"if(abs(_steps-4.0)<0.1){",
+"_band+=tbEdge(_nl,0.0,_bay,_w);",
+"_band+=tbEdge(_nl,0.30,_bay,_w);",
+"_band+=tbEdge(_nl,0.80,_bay,_w);",
+"}else{",
+"for(int _i=1;_i<8;_i++){if(float(_i)>=_steps)break;_band+=tbEdge(_nl,float(_i)/_steps,_bay,_w);}",
+"}",
+"}",
+"float _mask=tbShadowMask();",
+"float _drop=max(_band-1.0,0.0);",
+"float _keep=1.0;",
+"if(_w<0.0001){_keep=_mask>=0.5?1.0:0.0;}",
+"else if(_mask>=0.62)_keep=1.0;",
+"else if(_mask<=0.38)_keep=0.0;",
+"else{_keep=_bay<clamp((_mask-0.38)/0.24,0.0,1.0)?1.0:0.0;}",
+"_band=mix(_drop,_band,_keep);",
+"vec3 _alb=diffuseColor.rgb;",
+"vec3 _col=tbBandCol(_alb,_band,_steps);",
+"float _fw=max(uLitSoft,0.0001);",
+"float _amt=clamp(uLitAmt,0.0,1.0);",
+"float _nb=_steps>=1.5?(abs(_steps-4.0)<0.1?3.0:_steps-1.0):0.0;",
+"if(abs(_mode-2.0)<0.1&&_nb>0.5){",
+"float _bs=0.0;",
+"for(int _i=0;_i<7;_i++){float _fi=float(_i);if(_fi>=_nb)break;float _b=tbBnd(_fi,_steps);",
+"_bs+=_b<=0.001?smoothstep(0.0,_fw,_nl):smoothstep(_b-_fw*0.5,_b+_fw*0.5,_nl);}",
+"float _ks=smoothstep(0.38,0.62,_mask);",
+"_bs=mix(max(_bs-1.0,0.0),_bs,_ks);",
+"float _bf=mix(_band,_bs,_amt);",
+"float _b0=floor(_bf);",
+"_col=mix(tbBandCol(_alb,_b0,_steps),tbBandCol(_alb,_b0+1.0,_steps),_bf-_b0);",
+"}",
+"if(_fade&&_nb>0.5&&_keep>0.5){",
+"float _bd=1000.0;float _bh=0.0;",
+"for(int _i=0;_i<7;_i++){float _fi=float(_i);if(_fi>=_nb)break;float _b=tbBnd(_fi,_steps);",
+"if(_b<=0.001){if(_nl<=0.0001)continue;_b=_fw*0.5;}",
+"float _d=_nl-_b;if(_d>0.0)_bh+=1.0;if(abs(_d)<abs(_bd))_bd=_d;}",
+"float _lo=_bd>0.0?_bh-1.0:_bh;",
+"float _a=1.0-smoothstep(0.0,_fw,abs(_bd));",
+"float _bay2=_anchor?tbAnchorBayer(vec2(2.0,1.0)):tbBayer(gl_FragCoord.xy+vec2(2.0,1.0)*max(uPix,1.0));",
+"float _sel=_bay2<_a?1.0:0.0;",
+"float _other=_band>_lo+0.5?_lo:_lo+1.0;",
+"_col=mix(_col,tbBandCol(_alb,_other,_steps),_sel*_a*0.5*_amt);",
+"}",
+"_col*=uSunCol*max(uSunI,0.0)/1.15;",
+"_col+=_alb*uHemi*0.18;",
+"_col=min(_col,vec3(0.96));",
+"float _mx=max(_col.r,max(_col.g,_col.b));",
+`if(_mx<${SHADE_VALUE_FLOOR})_col*=${SHADE_VALUE_FLOOR}/max(_mx,0.001);`,
+"reflectedLight.indirectDiffuse=vec3(0.0);",
+"reflectedLight.directDiffuse=_col;"
+].join("\n");
+const LIT_DEV_DECL=!IS_DEV?"":"uniform float uLitMode;\nuniform float uLitSoft;\nuniform float uLitAmt;\nuniform vec2 uLitOff;\nuniform float uLitBand;\n";
 const SHADE_DECL="uniform float uDithOn;\nuniform float uPat;\nuniform float uEdge;\nuniform float uStrength;\nuniform float uShHue;\nuniform float uPix;\nuniform float uLit;\nuniform float uSunI;\nuniform float uHemi;\nuniform float uTexel;\nuniform vec3 uSunCol;\n";
 /* N·L bands and the cast-shadow edge. Fog and water depth already dither in the
    last fifth of a wide band, so this pass leaves #include <fog_fragment> alone. */
@@ -251,10 +350,18 @@ if(fs.indexOf("uniform float uTexel;")>=0)decl=decl.replace("uniform float uTexe
 fs=decl+fs;
 }
 if(fs.indexOf("float tbM2")<0)fs=fs.replace("void main()","\n"+BAYER_LIB+"\n"+BAND_LIB+"\nvoid main()");
+let cel=CEL;
+if(IS_DEV){
+cel=CEL_DEV;
+if(fs.indexOf("uniform float uLitMode;")<0){
+fs=LIT_DEV_DECL+fs;
+}
+if(fs.indexOf("float tbBnd")<0)fs=fs.replace("void main()","\n"+LIT_DEV_LIB+"\nvoid main()");
+}
 const mul=/reflectedLight\.directDiffuse\s*\*=\s*BRDF_Diffuse_Lambert\(\s*diffuseColor\.rgb\s*\)\s*\*\s*getShadowMask\(\)\s*;/;
-if(mul.test(fs))fs=fs.replace(mul,CEL);
+if(mul.test(fs))fs=fs.replace(mul,cel);
 else if(fs.indexOf("#include <lights_fragment_end>")>=0&&fs.indexOf("float _nl=uLit")<0){
-fs=fs.replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n"+CEL);
+fs=fs.replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n"+cel);
 }
 else if(typeof console!=="undefined")console.warn("trail cel: shadow multiply missing");
 return fs;
@@ -274,6 +381,13 @@ sh.uniforms.uLit=SHADE.uLit;
 sh.uniforms.uSunI=SHADE.uSunI;
 sh.uniforms.uHemi=SHADE.uHemi;
 sh.uniforms.uSunCol=SHADE.uSunCol;
+if(IS_DEV){
+sh.uniforms.uLitMode=SHADE.uLitMode;
+sh.uniforms.uLitSoft=SHADE.uLitSoft;
+sh.uniforms.uLitAmt=SHADE.uLitAmt;
+sh.uniforms.uLitOff=SHADE.uLitOff;
+sh.uniforms.uLitBand=SHADE.uLitBand;
+}
 }
 function cel(m){
 const prev=m.onBeforeCompile;

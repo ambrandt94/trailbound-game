@@ -194,6 +194,11 @@ export interface CharacterLighting {
   hue?: number;
 }
 
+/** Dev-only: the v2 `setLighting` dither edge (N·L width of the Bayer ramp). */
+export interface CharacterDitherTuning {
+  edge: number;
+}
+
 export interface CharacterFeatures {
   describe: boolean;
   options: boolean;
@@ -239,7 +244,11 @@ export interface CharacterBackend {
   build(recipe: unknown, options: CharacterBuildOptions): Promise<BuiltCharacter>;
 
   /** Point the character sun. v1 calls `pixelSun(camera)`. */
-  aimSun(camera: Camera): void;
+  /**
+   * Point the body light at the Trailbound sun. `tuning` is the dev-only dither
+   * smoothing experiment; omitted, the call is unchanged from the shipped look.
+   */
+  aimSun(camera: Camera, tuning?: CharacterDitherTuning): void;
 
   /** v2 `setLighting`. Optional so v1 does not pretend to implement it. */
   setLighting?(input: CharacterLighting): void;

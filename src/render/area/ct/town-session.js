@@ -1424,6 +1424,10 @@ export async function createTownSession(canvas, hooks) {
     lamp.position.set(p.x, p.y + 1.5, p.z);
   }
 
+  const litAnchor = new THREE.Vector3();
+  const litCarry = [0, 0];
+  let litAnchorSet = false;
+
   function renderFrame(fdt) {
     const vis = window.TBVisuals ? TBVisuals.v : null;
     const crisp = !vis || vis.pixelFilter !== 0;
@@ -1531,6 +1535,29 @@ export async function createTownSession(canvas, hooks) {
     U.fb.value = 0;
     renderer.info.autoReset = false;
     renderer.info.reset();
+    /* Dev dither experiment (modes 3 to 5): shift the dither grid by the screen motion
+       of a fixed world point near the camera target, so the pattern rides the ground when
+       the camera pans. The anchor is re-picked when it drifts far from the target, and the
+       carry keeps the grid phase continuous across that switch. */
+    if (IS_DEV && window.TBTiles && TBTiles.shade && TBTiles.shade.uLitOff) {
+      const px = (v) => {
+        v.project(cam);
+        return [Math.round((v.x * 0.5 + 0.5) * sW), Math.round((v.y * 0.5 + 0.5) * sH)];
+      };
+      let at = px(litAnchor.clone());
+      const tg = px(new THREE.Vector3(ctA.x, ctA.y, ctA.z));
+      if (!litAnchorSet || Math.hypot(tg[0] - at[0], tg[1] - at[1]) > 96) {
+        const prev = litAnchorSet ? at : null;
+        litAnchor.set(ctA.x, ctA.y, ctA.z);
+        at = px(litAnchor.clone());
+        if (prev) {
+          litCarry[0] += at[0] - prev[0];
+          litCarry[1] += at[1] - prev[1];
+        }
+        litAnchorSet = true;
+      }
+      TBTiles.shade.uLitOff.value.set(at[0] - litCarry[0], at[1] - litCarry[1]);
+    }
     aimForgeSun(cam);
     renderer.setRenderTarget(rtA);
     renderer.render(scene, cam);

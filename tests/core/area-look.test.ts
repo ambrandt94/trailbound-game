@@ -92,3 +92,17 @@ test('feel presets restore the controller sidebar values', () => {
   expect(back.camDist).toBe(DEFAULT_AREA_LOOK.camDist);
   expect(back.camYaw).toBe(45);
 });
+
+test('dither smoothing defaults to the shipped baseline and keeps every mode', () => {
+  expect(DEFAULT_AREA_LOOK.litMode).toBe(0);
+  expect(DEFAULT_AREA_LOOK.litSoft).toBeCloseTo(0.12);
+  expect(DEFAULT_AREA_LOOK.litAmt).toBeCloseTo(0.6);
+  for (const mode of [0, 1, 2, 3, 4])
+    expect(normalizeAreaLook({ litMode: mode }).litMode).toBe(mode);
+  expect(normalizeAreaLook({ litMode: 9 }).litMode).toBe(5);
+  expect(DEFAULT_AREA_LOOK.litBand).toBeCloseTo(0.02);
+  expect(normalizeAreaLook({ litMode: 'x' }).litMode).toBe(0);
+  expect(normalizeAreaLook({ litPat: 1 }).litPat).toBe(1);
+  expect(normalizeAreaLook({ litSoft: 5, litAmt: -1 })).toMatchObject({ litSoft: 0.4, litAmt: 0 });
+  expect(visualNumbers(normalizeAreaLook({ litMode: 3 })).litMode).toBe(3);
+});

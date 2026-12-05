@@ -11,6 +11,7 @@ import { createCharacterBackend } from './backends/select';
 import type {
   BuiltCharacter,
   CharacterBackend,
+  CharacterDitherTuning,
   CharacterPlatform,
   CreatorPoseMeta,
   CrowdRecipeMeta,
@@ -819,9 +820,44 @@ export function tickPlayerBody(dt: number): void {
   adopted?.update(dt);
 }
 
+/** Base v2 dither edge. `aimSun` passes strength 1, so this is the whole N·L zone. */
+const FORGE_EDGE = 0.06;
+let ditherTuning: CharacterDitherTuning | undefined;
+
+/**
+ * Dev-only dither smoothing experiment. The town shader owns modes 0 to 5.
+ * Character Forge's body shader (vendored, read-only here) already dithers on
+ * the texel grid and has only an N·L zone width (`edge`), so bodies follow the
+ * mode through that one knob:
+ * - 1 and 4 (fade layer): the zone widens by `soft × amount`, so the Bayer ramp
+ *   crosses more levels and the step blends instead of snapping.
+ * - 2 (smooth): widens by twice that, the closest a texel-dither shader gets to
+ *   smoothing without a runtime change.
+ * - 5 (narrow band): the zone shrinks to `band`, about one texel.
+ * - 0 and 3: the shipped width. Bodies are already texel anchored.
+ * The demo build never calls this, so `aimSun` stays unchanged there.
+ */
+export function setForgeDitherTuning(
+  mode: number,
+  soft: number,
+  amount: number,
+  band: number,
+): void {
+  if (!IS_DEV) return;
+  if (![mode, soft, amount, band].every(Number.isFinite)) return;
+  const widen = Math.max(0, soft) * Math.min(1, Math.max(0, amount));
+  const m = Math.round(mode);
+  let edge = FORGE_EDGE;
+  if (m === 1 || m === 4) edge = FORGE_EDGE + widen;
+  else if (m === 2) edge = FORGE_EDGE + 2 * widen;
+  else if (m === 5) edge = Math.max(0.005, band);
+  // Always set: Character Forge keeps the last `edge`, so baseline must restore it.
+  ditherTuning = { edge: Math.min(0.9, edge) };
+}
+
 export function aimForgeSun(camera: THREE.Camera): void {
   if (!status.ok) return;
-  backend?.aimSun(camera);
+  backend?.aimSun(camera, IS_DEV ? ditherTuning : undefined);
 }
 
 /** Warm race assets during the loading screen. Failure leaves the placeholder. */

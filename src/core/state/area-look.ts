@@ -29,6 +29,10 @@ export const ORIGINAL_VISUAL_KEYS = [
   'litEdge',
   'litStrength',
   'shHue',
+  'litMode',
+  'litSoft',
+  'litAmt',
+  'litBand',
   'sat',
   'contrast',
   'bright',
@@ -97,6 +101,14 @@ export interface AreaLook extends CameraPose {
   litEdge: number;
   litStrength: number;
   shHue: number;
+  /** Dev-only dither smoothing experiment: 0 baseline … 5 anchored + narrow band. */
+  litMode: number;
+  /** Dev-only: N·L width of the smoothing (fade layer and smooth bands). */
+  litSoft: number;
+  /** Dev-only: how strongly the smoothing applies (0 = baseline look). */
+  litAmt: number;
+  /** Dev-only: N·L width of the narrow dither band (mode 5). 0.02 is about one texel. */
+  litBand: number;
   sat: number;
   contrast: number;
   bright: number;
@@ -397,6 +409,51 @@ export const LOOK_FIELDS: readonly LookField[] = [
     step: 1,
     fallback: 20,
     integer: true,
+  },
+  {
+    key: 'litMode',
+    label: 'Dither smoothing (dev)',
+    group: 'Lighting',
+    kind: 'choice',
+    fallback: 0,
+    choices: [
+      [0, 'Baseline'],
+      [1, 'Fade layer'],
+      [2, 'Smooth shading'],
+      [3, 'World-anchored'],
+      [4, 'Anchored + fade'],
+      [5, 'Anchored + narrow band'],
+    ],
+  },
+  {
+    key: 'litSoft',
+    label: 'Smoothing width',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0.02,
+    max: 0.4,
+    step: 0.01,
+    fallback: 0.12,
+  },
+  {
+    key: 'litAmt',
+    label: 'Smoothing amount',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0.6,
+  },
+  {
+    key: 'litBand',
+    label: 'Narrow band width',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0.005,
+    max: 0.12,
+    step: 0.005,
+    fallback: 0.02,
   },
   {
     key: 'sat',
@@ -1055,7 +1112,8 @@ export function normalizeAreaLook(value: unknown): AreaLook {
     } else if (field.kind === 'color') {
       Reflect.set(next, field.key, asHex(raw, field.fallback));
     } else {
-      const choice = clampNum(raw, 0, 1, field.fallback, true);
+      const ids = field.choices.map((pair) => pair[0]);
+      const choice = clampNum(raw, Math.min(...ids), Math.max(...ids), field.fallback, true);
       const allowed = field.choices.some((pair) => pair[0] === choice);
       Reflect.set(next, field.key, allowed ? choice : field.fallback);
     }
