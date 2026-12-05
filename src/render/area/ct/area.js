@@ -2787,6 +2787,10 @@ function buildSettlementWalls(parent, groundY, payload, meters) {
       const loc = localOf(+p.x, +p.y, origin, meters);
       const rot = ((+p.rot || 0) - 90) * Math.PI / 180;
       const gate = { x: loc.x, z: loc.z, yaw: rot };
+      // A gatehouse is an opening in a wall. With no wall or palisade beside it
+      // (an export from another tool, an old bake) it would stand alone on the
+      // road, so it is not drawn.
+      if (Math.min(nearest(posts, gate), nearest(curtains, gate)) > 12) return;
       const wood = nearest(posts, gate) + 2 < nearest(curtains, gate);
       (wood ? timberGates : stoneGates).push(gate);
     });

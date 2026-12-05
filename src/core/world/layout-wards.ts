@@ -336,6 +336,8 @@ function chaikinClosed(points: Array<[number, number]>): Array<[number, number]>
   return out;
 }
 
+const KEEP_GATE_SPACING = 22;
+
 /** Where a rank-1 avenue crosses into the keep ward. At least one gate. */
 export function keepGatePoints(
   roads: readonly { rank: number; points: Array<[number, number]> }[],
@@ -351,7 +353,8 @@ export function keepGatePoints(
       const now = inside(p[0], p[1]);
       if (prevPt && now !== prev) {
         const snap = loopHit(prevPt, p, loop) ?? nearest(loop, p[0], p[1]);
-        if (!gates.some((g) => Math.hypot(g.x - snap[0], g.y - snap[1]) < 12)) {
+        // Gatehouses are 10 m wide, so keep at least 12 m of wall between two.
+        if (!gates.some((g) => Math.hypot(g.x - snap[0], g.y - snap[1]) < KEEP_GATE_SPACING)) {
           gates.push({ x: snap[0], y: snap[1] });
         }
       }
