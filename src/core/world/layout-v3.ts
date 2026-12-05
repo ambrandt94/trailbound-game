@@ -309,7 +309,10 @@ function buildLayoutV3Attempt(world: WorldData, node: MapNode, attempt: number):
       : big
         ? traceCellLoop(tiles, ZONE_SCALE)
         : outlineOf(centre, contains);
-  const gates = pierceAvenues(edges, entries, wall);
+  const gates = pierceAvenues(edges, entries, wall).map((gate) => ({
+    ...gate,
+    rot: wallGateRot(wall, gate.x, gate.y),
+  }));
   const roads = edges.map((edge, index) => roadOf(edge, index, row));
   const roadCells = rasterRoads(edges);
   const segments = wallSegments(defence, wall, gates);
@@ -324,7 +327,7 @@ function buildLayoutV3Attempt(world: WorldData, node: MapNode, attempt: number):
     };
     const innerGates = keepGatePoints(edges, loop, insideKeep).map((gate) => ({
       ...gate,
-      rot: gateRot(edges, gate.x, gate.y),
+      rot: wallGateRot(loop, gate.x, gate.y),
     }));
     const inner = wallSegments(
       { kind: 'curtain', towers: 'every_n', gates: [1, 2] },
@@ -2130,6 +2133,7 @@ function pierceAvenues(
 ): Array<{ x: number; y: number; rot: number }> {
   if (wall.length < 4) return [];
   const gates: Array<{ x: number; y: number; rot: number }> = [];
+  const opened = new Set<Edge>();
   for (const edge of edges) {
     if (edge.rank !== 1 || edge.points.length < 2) continue;
     const first = edge.points[0]!;
@@ -2140,18 +2144,48 @@ function pierceAvenues(
     const nearLast = near(last);
     if (!nearFirst && !nearLast) continue;
     const atStart = nearFirst && (!nearLast || distToLoop(first, wall) <= distToLoop(last, wall));
-    const opened = openAvenue(edge.points, wall, atStart);
-    if (!opened) continue;
-    if (gates.some((gate) => Math.hypot(gate.x - opened.x, gate.y - opened.y) < 10)) continue;
-    edge.points = opened.points;
+    const cut = openAvenue(edge.points, wall, atStart);
+    if (!cut) continue;
+    const twin = gates.find((gate) => Math.hypot(gate.x - cut.x, gate.y - cut.y) < GATE_SPACING);
+    if (twin) continue;
+    edge.points = cut.points;
     edge.samples = samplePolyline(edge.points, 2);
-    gates.push({ x: opened.x, y: opened.y, rot: gateRot([edge], opened.x, opened.y) });
+    opened.add(edge);
+    gates.push({ x: cut.x, y: cut.y, rot: gateRot([edge], cut.x, cut.y) });
   }
-  if (gates.length) return gates;
-  return gatePoints(wall, entries).map((gate) => ({
-    ...gate,
-    rot: gateRot(edges, gate.x, gate.y),
-  }));
+  if (!gates.length) {
+    // No avenue reached the wall. Put a gate where the wall is nearest each entry.
+    for (const gate of gatePoints(wall, entries)) {
+      if (gates.some((g) => Math.hypot(g.x - gate.x, g.y - gate.y) < GATE_SPACING)) continue;
+      gates.push({ ...gate, rot: gateRot(edges, gate.x, gate.y) });
+    }
+    return gates;
+  }
+  // An avenue that did not become a gate stops short of any gatehouse near its
+  // end, instead of poking into the piers at whatever angle it arrives.
+  for (const edge of edges) {
+    if (edge.rank !== 1 || opened.has(edge) || edge.points.length < 3) continue;
+    for (const atStart of [true, false]) {
+      const end = atStart ? edge.points[0]! : edge.points[edge.points.length - 1]!;
+      const gate = gates.find((g) => Math.hypot(g.x - end[0], g.y - end[1]) < GATE_HALF_SPAN + 6);
+      if (gate) stopShort(edge, atStart, gate);
+    }
+  }
+  return gates;
+}
+
+function stopShort(edge: Edge, atStart: boolean, gate: { x: number; y: number }): void {
+  const pts = edge.points.slice();
+  const clear = GATE_HALF_SPAN + 6;
+  while (pts.length > 2) {
+    const p = atStart ? pts[0]! : pts[pts.length - 1]!;
+    if (Math.hypot(p[0] - gate.x, p[1] - gate.y) >= clear) break;
+    if (atStart) pts.shift();
+    else pts.pop();
+  }
+  if (pts.length === edge.points.length) return;
+  edge.points = pts;
+  edge.samples = samplePolyline(pts, 2);
 }
 
 function distToLoop(p: [number, number], loop: Array<[number, number]>): number {
@@ -2211,8 +2245,73 @@ function openAvenue(
   const next = (atStart ? [beyond, gate, end, ...body] : [...body, end, gate, beyond]).filter(
     (p, i, all) => i === 0 || Math.hypot(p[0] - all[i - 1]![0], p[1] - all[i - 1]![1]) > 0.4,
   );
+  // A gatehouse is 2.8 m deep and the wall runs with its long side. An avenue
+  // that meets the wall at a shallow angle would clip a pier, so the last few
+  // metres of the avenue turn to cross the wall square.
+  const squared = squareApproach(points, wall, gate, atStart);
+  if (squared && !polylineCrossesSelf(squared)) return { x: gate[0], y: gate[1], points: squared };
   if (polylineCrossesSelf(next)) return null;
   return { x: gate[0], y: gate[1], points: next };
+}
+
+const MIN_CROSS_DEG = 60;
+const APPROACH_M = 10;
+
+/** The avenue re-aimed to cross the wall at `gate` square, or null when it already does. */
+function squareApproach(
+  points: Array<[number, number]>,
+  wall: Array<[number, number]>,
+  gate: [number, number],
+  atStart: boolean,
+): Array<[number, number]> | null {
+  const acc: number[] = [0];
+  for (let i = 1; i < wall.length; i++) {
+    const a = wall[i - 1]!;
+    const b = wall[i]!;
+    acc.push(acc[i - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const tan = nearestOnLoop(wall, acc, gate[0], gate[1]);
+  let nx = -tan.ty;
+  let ny = tan.tx;
+  const ordered = atStart ? points.slice().reverse() : points.slice();
+  // The avenue is walked from its inner end out to the entry. `near` is the last
+  // point still APPROACH_M or more short of the gate, so near -> gate is the way out.
+  let near = ordered[0]!;
+  for (const p of ordered) {
+    if (Math.hypot(p[0] - gate[0], p[1] - gate[1]) < APPROACH_M) break;
+    near = p;
+  }
+  const rx = gate[0] - near[0];
+  const ry = gate[1] - near[1];
+  const rl = Math.hypot(rx, ry);
+  if (rl < 1) return null;
+  // Out is the way the avenue is already heading.
+  if (rx * nx + ry * ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const cross = (Math.acos(Math.min(1, (rx * nx + ry * ny) / rl)) * 180) / Math.PI;
+  if (cross <= 90 - MIN_CROSS_DEG) return null;
+  // Keep the avenue up to where it is APPROACH_M * 1.6 from the gate, then turn square.
+  const keep: Array<[number, number]> = [];
+  for (const p of ordered) {
+    if (Math.hypot(p[0] - gate[0], p[1] - gate[1]) < APPROACH_M * 1.6) break;
+    keep.push(p);
+  }
+  // A short avenue keeps just its inner end.
+  if (!keep.length) {
+    if (Math.hypot(ordered[0]![0] - gate[0], ordered[0]![1] - gate[1]) < 4) return null;
+    keep.push(ordered[0]!);
+  }
+  const pre: [number, number] = [
+    q(gate[0] - nx * APPROACH_M * 0.7),
+    q(gate[1] - ny * APPROACH_M * 0.7),
+  ];
+  const out: [number, number] = [q(gate[0] + nx * 14), q(gate[1] + ny * 14)];
+  const run = [...keep, pre, gate, out].filter(
+    (p, i, all) => i === 0 || Math.hypot(p[0] - all[i - 1]![0], p[1] - all[i - 1]![1]) > 0.4,
+  );
+  return atStart ? run.reverse() : run;
 }
 
 function gatePoints(
@@ -2233,6 +2332,11 @@ function gatePoints(
   });
 }
 
+/** Half the gatehouse's 9 m span: the wall stops where its piers begin. */
+const GATE_HALF_SPAN = 5.1;
+/** Two gates closer than this would leave a wall stub shorter than a gatehouse between them. */
+const GATE_SPACING = 2 * GATE_HALF_SPAN + 12;
+
 function wallSegments(
   defence: DefenceRule,
   wall: Array<[number, number]>,
@@ -2247,18 +2351,9 @@ function wallSegments(
       : defence.kind === 'hedge'
         ? 'prop_fence_hedge_3m'
         : 'civ_wall_palisade_3m';
-  const gap = defence.kind === 'curtain' ? 5.5 : defence.kind === 'hedge' ? 3.2 : 4.6;
-  const chains: Array<Array<[number, number]>> = [];
-  let current: Array<[number, number]> = [];
-  for (const p of wall) {
-    if (gates.some((g) => Math.hypot(g.x - p[0], g.y - p[1]) < gap)) {
-      if (current.length >= 2) chains.push(current);
-      current = [];
-      continue;
-    }
-    current.push(p);
-  }
-  if (current.length >= 2) chains.push(current);
+  // A hedge has no gatehouse; its gap is a plain opening.
+  const half = defence.kind === 'hedge' ? 1.6 : GATE_HALF_SPAN;
+  const chains = cutLoopAtGates(wall, gates, half);
   return chains.map((points, index) => ({
     id: `w${index}`,
     kind,
@@ -2266,6 +2361,138 @@ function wallSegments(
     points,
     gates: [],
   }));
+}
+
+/**
+ * Cut a closed wall loop open at each gate. The cut is measured along the wall,
+ * so the two wall ends meet the gate piers whatever the vertex spacing is. A
+ * loop vertex near a gate never leaves a long hole behind it. A gate that
+ * sits off the loop cuts nothing, so it cannot leave a gate over solid wall.
+ */
+function cutLoopAtGates(
+  loop: Array<[number, number]>,
+  gates: Array<{ x: number; y: number }>,
+  half: number,
+): Array<Array<[number, number]>> {
+  const closed =
+    loop.length > 2 &&
+    loop[0]![0] === loop[loop.length - 1]![0] &&
+    loop[0]![1] === loop[loop.length - 1]![1];
+  const acc: number[] = [0];
+  for (let i = 1; i < loop.length; i++) {
+    const a = loop[i - 1]!;
+    const b = loop[i]!;
+    acc.push(acc[i - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const total = acc[acc.length - 1]!;
+  if (total < 1) return [];
+  const cuts: Array<[number, number]> = [];
+  for (const gate of gates) {
+    const hit = nearestOnLoop(loop, acc, gate.x, gate.y);
+    if (hit.dist > 4) continue;
+    cuts.push([hit.s - half, hit.s + half]);
+  }
+  if (!cuts.length) return [loop.map((p) => [p[0], p[1]] as [number, number])];
+  // Merge cuts, wrapping a closed loop onto [0, total).
+  const spans: Array<[number, number]> = [];
+  for (const [lo, hi] of cuts) {
+    if (closed && lo < 0) {
+      spans.push([lo + total, total], [0, hi]);
+    } else if (closed && hi > total) {
+      spans.push([lo, total], [0, hi - total]);
+    } else {
+      spans.push([Math.max(0, lo), Math.min(total, hi)]);
+    }
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const span of spans) {
+    const last = merged[merged.length - 1];
+    if (last && span[0] <= last[1] + 0.01) last[1] = Math.max(last[1], span[1]);
+    else merged.push([span[0], span[1]]);
+  }
+  // Open arcs are the gaps between cuts. On a closed loop the arc after the last
+  // cut joins the arc before the first.
+  const arcs: Array<[number, number]> = [];
+  let cursor = 0;
+  for (const [lo, hi] of merged) {
+    if (lo > cursor + 0.01) arcs.push([cursor, lo]);
+    cursor = Math.max(cursor, hi);
+  }
+  if (cursor < total - 0.01) arcs.push([cursor, total]);
+  if (closed && arcs.length > 1) {
+    const first = arcs[0]!;
+    const last = arcs[arcs.length - 1]!;
+    if (first[0] <= 0.01 && last[1] >= total - 0.01) {
+      arcs.shift();
+      arcs[arcs.length - 1] = [last[0], total + first[1]];
+    }
+  }
+  const at = (s: number): [number, number] => {
+    const t = ((s % total) + total) % total;
+    let i = 1;
+    while (i < acc.length - 1 && acc[i]! < t) i++;
+    const a = loop[i - 1]!;
+    const b = loop[i]!;
+    const span = acc[i]! - acc[i - 1]! || 1;
+    const u = (t - acc[i - 1]!) / span;
+    return [q(a[0] + (b[0] - a[0]) * u), q(a[1] + (b[1] - a[1]) * u)];
+  };
+  const chains: Array<Array<[number, number]>> = [];
+  for (const [lo, hi] of arcs) {
+    if (hi - lo < 1.5) continue;
+    const pts: Array<[number, number]> = [at(lo)];
+    for (let lap = 0; lap < 2; lap++) {
+      for (let i = 1; i < loop.length - 1; i++) {
+        const s = acc[i]! + lap * total;
+        if (s > lo + 0.3 && s < hi - 0.3) pts.push([loop[i]![0], loop[i]![1]]);
+      }
+    }
+    pts.push(at(hi));
+    const clean = pts.filter(
+      (p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) > 0.05,
+    );
+    if (clean.length >= 2) chains.push(clean);
+  }
+  return chains;
+}
+
+function nearestOnLoop(
+  loop: Array<[number, number]>,
+  acc: number[],
+  x: number,
+  y: number,
+): { s: number; dist: number; tx: number; ty: number } {
+  let best = { s: 0, dist: Infinity, tx: 1, ty: 0 };
+  for (let i = 1; i < loop.length; i++) {
+    const a = loop[i - 1]!;
+    const b = loop[i]!;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) continue;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (len * len)));
+    const d = Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y);
+    if (d < best.dist) best = { s: acc[i - 1]! + t * len, dist: d, tx: dx / len, ty: dy / len };
+  }
+  return best;
+}
+
+/**
+ * The gatehouse's long side runs with the wall, so the gate is a break in the
+ * wall and not a bracket across the road.
+ */
+function wallGateRot(loop: Array<[number, number]>, x: number, y: number): number {
+  const acc: number[] = [0];
+  for (let i = 1; i < loop.length; i++) {
+    const a = loop[i - 1]!;
+    const b = loop[i]!;
+    acc.push(acc[i - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const hit = nearestOnLoop(loop, acc, x, y);
+  // Gate local +X is (cos t, -sin t) with t = rot - 90 and yawToward(dx, dy) = atan2(dx, dy).
+  // The wall tangent (tx, ty) is local +X, so t = atan2(-ty, tx) -> rot = t + 90.
+  return qYaw((Math.atan2(-hit.ty, hit.tx) * 180) / Math.PI + 90);
 }
 
 function gateRot(edges: Edge[], x: number, y: number): number {
