@@ -40,6 +40,12 @@ export interface WorldPose {
   yaw: number;
 }
 
+/** Skill and tool quality for a camp chore, both 0..1. Missing means novice with basic tools. */
+export interface ChoreLevel {
+  skill: number;
+  tool: number;
+}
+
 export interface MinigameContext {
   in: MinigameStick;
   pointer: MinigamePointer;
@@ -68,6 +74,8 @@ export interface MinigameContext {
   t: number;
   over: boolean;
   supplies: PartyState;
+  /** Camp chores read this to widen the window and slow the motion. */
+  chore?: ChoreLevel | null;
   helpers: MinigameHelpers;
   done(result: MinigameResult): void;
 }
