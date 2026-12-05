@@ -49,6 +49,10 @@ try {
   await page.screenshot({ path: `${out}/creator-title.png` });
 
   await page.getByRole('button', { name: 'New', exact: true }).click();
+  // New opens world setup first; the creator is one step on.
+  const choose = page.getByRole('button', { name: 'Choose character', exact: true });
+  await choose.waitFor({ timeout: 15_000 }).catch(() => {});
+  if (await choose.isVisible()) await choose.click();
   await page.waitForFunction(
     () => document.querySelector('#app')?.dataset.scene === 'CharacterCreator',
   );
@@ -62,7 +66,22 @@ try {
   };
   console.log('first look', first);
   await page.screenshot({ path: `${out}/creator-human-before.png` });
-  const skin = page.getByRole('listbox', { name: 'Skin' }).getByRole('button');
+  // Menu v2: options live on category tabs as choice grids (listbox of buttons).
+  const reveal = async (name) => {
+    const box = page.getByRole('listbox', { name, exact: true });
+    if (await box.isVisible()) return box;
+    const tabs = page.getByRole('tab');
+    for (let index = 0; index < (await tabs.count()); index += 1) {
+      await tabs.nth(index).click();
+      if (await box.isVisible()) return box;
+    }
+    throw new Error(`no tab shows ${name}`);
+  };
+  const pick = async (name, value) => {
+    const box = await reveal(name);
+    await box.locator(`button[data-value="${value}"]`).click();
+  };
+  const skin = (await reveal('Skin')).getByRole('button');
   const skinCount = await skin.count();
   if (skinCount < 2) throw new Error('expected more than one skin swatch');
   const beforeSkin = await buildSerial();
@@ -72,35 +91,27 @@ try {
   await page.screenshot({ path: `${out}/creator-human-after.png` });
 
   const beforePixie = await buildSerial();
-  await page.getByLabel('Race', { exact: true }).selectOption('pixie');
+  await pick('Race', 'pixie');
   await settle(beforePixie);
   console.log('pixie before', await root().getAttribute('data-cf-build-ms'));
   await page.screenshot({ path: `${out}/creator-pixie-before.png` });
-  const hair = page.getByLabel('Hair style', { exact: true });
-  const hairValue = await hair.inputValue();
-  const hairOptions = await hair.locator('option').all();
-  let nextHair = '';
-  for (const option of hairOptions) {
-    const value = await option.getAttribute('value');
-    if (value && value !== hairValue) {
-      nextHair = value;
-      break;
-    }
-  }
+  const hair = await reveal('Hair style');
+  const nextHair =
+    (await hair.locator('button[aria-pressed="false"]').first().getAttribute('data-value')) ?? '';
   if (!nextHair) throw new Error('pixie has no alternate hair style');
   const beforeHair = await buildSerial();
-  await hair.selectOption(nextHair);
+  await pick('Hair style', nextHair);
   await settle(beforeHair);
   console.log('pixie hair', nextHair, await root().getAttribute('data-cf-build-ms'));
   await page.screenshot({ path: `${out}/creator-pixie-after.png` });
 
   const beforeGoliath = await buildSerial();
-  await page.getByLabel('Race', { exact: true }).selectOption('goliath');
+  await pick('Race', 'goliath');
   await settle(beforeGoliath);
   console.log('goliath before', await root().getAttribute('data-cf-build-ms'));
   await page.screenshot({ path: `${out}/creator-goliath-before.png` });
   const beforeEyes = await buildSerial();
-  const eyes = page.getByRole('listbox', { name: 'Eyes' }).getByRole('button');
+  const eyes = (await reveal('Eyes')).getByRole('button');
   const eyeCount = await eyes.count();
   let pickedEye = false;
   for (let index = 0; index < eyeCount; index += 1) {
@@ -112,7 +123,10 @@ try {
   }
   if (!pickedEye) throw new Error('goliath has no other eye colour');
   await settle(beforeEyes);
-  await page.getByLabel('Name', { exact: true }).fill('Sera');
+  for (const tab of await page.getByRole('tab').all()) {
+    if ((await tab.textContent())?.includes('Name')) await tab.click();
+  }
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Sera');
   console.log('goliath edited', await root().getAttribute('data-cf-build-ms'));
   await page.screenshot({ path: `${out}/creator-goliath-after.png` });
 

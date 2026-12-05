@@ -1,5 +1,5 @@
 /**
- * Character Forge 2.7.0 colours persist through serialize/deserialize and a
+ * Character Forge 2.7.8 colours persist through serialize/deserialize and a
  * JSON save of the recipe, and the wardrobe groups the live slot list.
  */
 import { readFile } from 'node:fs/promises';

@@ -2,7 +2,15 @@
  * Character creator backdrops (Trailbound Artist concept v1/v2, 2026-12-04).
  * Rig values come from the README's "Light rig" and "Look-dev targets" tables.
  * Positions are relative to the character origin, +y up, camera on +z.
- * Colours are palette v2 hex values. D's fog (#226484) is the proposed new entry.
+ * Colours are palette v2 hex values.
+ *
+ * Look-dev polish (Trailbound Artist review of PR #93, 2026-12-05): keys sit lower and
+ * warmer from the top left than the README table, and the character shadow grade is
+ * darker and bluer, so the lit:shadow ratio and the +8..+20 degree shadow hue shift land
+ * on the look-dev targets.
+ *
+ * PROVISIONAL: D's fog #226484 is a proposed palette v2 entry. Trailbound Artist confirmed
+ * it for dev builds only; Alex has not approved it for the palette yet.
  */
 
 export type BackdropId = 'camp' | 'shop' | 'meadow' | 'grove';
@@ -36,6 +44,11 @@ export interface LightRig {
   /** Character grade: multiply on the lit and the shadow side (near white keeps skin fair). */
   gradeKey: string;
   gradeShadow: string;
+  /**
+   * Gain on the key and shadow grade tints (default 1, 1). Character Forge's bands fix the
+   * lit:shadow step, so this is how a scene reaches its look-dev key/shadow targets.
+   */
+  gradeGain?: readonly [number, number];
   /** Set exposure (the set shader's light sum is scaled by this). */
   exposure: number;
 }
@@ -67,7 +80,7 @@ export const BACKDROPS: readonly Backdrop[] = [
     short: 'Camp',
     colourRead: 'Warm cast',
     rig: {
-      key: { color: '#FBA526', intensity: 1.0, dir: [-2.2, 0.9, 1.8] },
+      key: { color: '#FBA526', intensity: 0.7, dir: [-2.4, 0.8, 1.8] },
       keyPoint: {
         color: '#FBA526',
         intensity: 1.0,
@@ -79,16 +92,17 @@ export const BACKDROPS: readonly Backdrop[] = [
         flickerHz: 7,
       },
       fill: { sky: '#5E3492', ground: '#3E2120', intensity: 0.45 },
-      rim: { color: '#5A8ED0', intensity: 0.9, dir: [2.5, 2.0, -3.0] },
+      rim: { color: '#5A8ED0', intensity: 0.3, dir: [2.5, 2.0, -3.0] },
       ambient: { color: '#2C3E72', intensity: 0.15 },
       extras: [],
       sky: ['#463362', '#62567E', '#9F5770'],
       fog: { color: '#62567E', near: 18, far: 60 },
       dither: 0.06,
       shadowHue: 16,
-      gradeKey: '#FFE3C2',
-      gradeShadow: '#C9C2E8',
-      exposure: 1.25,
+      gradeKey: '#FFB86C',
+      gradeShadow: '#8E96D8',
+      gradeGain: [0.76, 1.0],
+      exposure: 1.1,
     },
     pose: {
       clip: 'P_Creator_CampWarmHands',
@@ -103,11 +117,11 @@ export const BACKDROPS: readonly Backdrop[] = [
     short: 'Shop',
     colourRead: 'Good, mild warm',
     rig: {
-      key: { color: '#F59A62', intensity: 1.0, dir: [-1.6, 3.0, 1.6] },
+      key: { color: '#F59A62', intensity: 1.05, dir: [-2.1, 2.1, 1.7] },
       keyPoint: {
         color: '#F59A62',
         intensity: 1.0,
-        pos: [-1.6, 3.0, 1.6],
+        pos: [-2.1, 2.1, 1.7],
         range: 10,
         decay: 2,
         flicker: 0.04,
@@ -121,8 +135,9 @@ export const BACKDROPS: readonly Backdrop[] = [
       fog: { color: '#3E2120', near: 12, far: 30 },
       dither: 0.06,
       shadowHue: 14,
-      gradeKey: '#FFEBD6',
-      gradeShadow: '#D2C8E2',
+      gradeKey: '#F4E6DA',
+      gradeShadow: '#A8C4C8',
+      gradeGain: [0.9, 1.6],
       exposure: 0.64,
     },
     pose: {
@@ -138,7 +153,8 @@ export const BACKDROPS: readonly Backdrop[] = [
     short: 'Meadow',
     colourRead: 'Best (near neutral)',
     rig: {
-      key: { color: '#F5DE8A', intensity: 1.15, dir: [-3.0, 3.5, 2.5] },
+      // Warmer and lower than the table's #F5DE8A from (-3.0, 3.5, 2.5): golden hour.
+      key: { color: '#F8CC78', intensity: 1.35, dir: [-3.4, 2.1, 2.3] },
       fill: { sky: '#9CC6E8', ground: '#A87545', intensity: 0.55 },
       rim: { color: '#FFF1D2', intensity: 0.6, dir: [3.0, 2.0, -3.0] },
       ambient: { color: '#F1D7AE', intensity: 0.2 },
@@ -147,8 +163,9 @@ export const BACKDROPS: readonly Backdrop[] = [
       fog: { color: '#E6C89C', near: 25, far: 90 },
       dither: 0.05,
       shadowHue: 13,
-      gradeKey: '#FFF8EA',
-      gradeShadow: '#E6E6F2',
+      gradeKey: '#F4F2F2',
+      gradeShadow: '#EEF2EA',
+      gradeGain: [1.3, 2.0],
       exposure: 1.0,
     },
     pose: {
@@ -164,7 +181,8 @@ export const BACKDROPS: readonly Backdrop[] = [
     short: 'Grove',
     colourRead: 'Cool cast',
     rig: {
-      key: { color: '#A8D0F2', intensity: 0.85, dir: [-3.0, 4.0, 2.0] },
+      // Lower from the top left like the others; the moon stays cool (a warm key would fight D).
+      key: { color: '#A8D0F2', intensity: 1.25, dir: [-3.3, 2.8, 2.1] },
       fill: { sky: '#2C3E72', ground: '#22604A', intensity: 0.55 },
       rim: { color: '#52B4A0', intensity: 0.8, dir: [2.5, 1.5, -3.0] },
       ambient: { color: '#1E2A52', intensity: 0.2 },
@@ -173,11 +191,13 @@ export const BACKDROPS: readonly Backdrop[] = [
         { color: '#52B4A0', intensity: 0.6, pos: [0, 0.1, 0], range: 3, decay: 2 },
       ],
       sky: ['#262060', '#293F88', '#3EB8D8'],
+      // PROVISIONAL palette entry (dev only, not yet approved by Alex).
       fog: { color: '#226484', near: 8, far: 40 },
       dither: 0.07,
       shadowHue: 14,
-      gradeKey: '#E2EEFF',
-      gradeShadow: '#BCC8EC',
+      gradeKey: '#ECFAFF',
+      gradeShadow: '#A8CCE0',
+      gradeGain: [1.22, 1.8],
       exposure: 1.35,
     },
     pose: {

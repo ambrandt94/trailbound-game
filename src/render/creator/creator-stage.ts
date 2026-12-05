@@ -38,6 +38,8 @@ export interface StageTuning {
   poseAmount: number;
   poseBlend: number;
   forcePlaceholder: boolean;
+  /** B's live mirror reflection (one extra small render per frame while B is shown). */
+  mirror: boolean;
 }
 
 export const DEFAULT_STAGE_TUNING: StageTuning = {
@@ -55,6 +57,7 @@ export const DEFAULT_STAGE_TUNING: StageTuning = {
   poseAmount: 1,
   poseBlend: 0.4,
   forcePlaceholder: false,
+  mirror: true,
 };
 
 const white = new THREE.Color(1, 1, 1);
@@ -152,6 +155,11 @@ export class CreatorStage {
   update(dt: number, cameraYawFromFront: number): void {
     this.time += dt;
     this.active?.animated.forEach((row) => row.tick(this.time, dt));
+    const mirror = this.active?.mirror;
+    if (mirror) {
+      mirror.reflector.visible = this.tuning.mirror;
+      mirror.card.visible = !this.tuning.mirror;
+    }
     this.applyRig(dt);
     this.poses.blendSeconds = this.tuning.poseBlend;
     this.poses.amount = this.tuning.poseAmount;
@@ -162,6 +170,7 @@ export class CreatorStage {
     this.poses.update(dt);
     this.poses.apply();
     this.placeFirefly();
+    this.fitMarker();
   }
 
   /** Per frame, before the main render: Character Forge's global light uniforms. */
@@ -182,6 +191,9 @@ export class CreatorStage {
     const amount = this.tuning.gradeAmount;
     g.keyTint.set(rig.gradeKey).lerp(white, 1 - amount);
     g.shadowTint.set(rig.gradeShadow).lerp(white, 1 - amount);
+    const [keyGain, shadowGain] = rig.gradeGain ?? [1, 1];
+    g.keyTint.multiplyScalar(1 + (keyGain - 1) * amount);
+    g.shadowTint.multiplyScalar(1 + (shadowGain - 1) * amount);
     g.keyDir.set(...rig.key.dir);
     if (rig.rim) {
       g.rimColor.set(rig.rim.color);
@@ -252,21 +264,59 @@ export class CreatorStage {
 
   private placeFirefly(): void {
     const posed = this.poses.current() === 'grove' && this.poses.blend() > 0.6;
-    const hand = posed && this.body ? findBone(this.body, 'Hand_L') : null;
+    const meta = posed && this.poses.mode() === 'clip' ? this.poses.meta('grove') : null;
+    const boneName = meta?.contactBone ?? 'Hand_L';
+    const hand = posed && this.body ? findBone(this.body, boneName) : null;
     if (!hand) {
       this.firefly.removeFromParent();
       return;
     }
     if (this.firefly.parent !== hand) hand.add(this.firefly);
-    // Lands, flickers, lifts off, another lands (5 s loop).
-    const t = (this.time % 5) / 5;
-    const lift = t < 0.1 ? 1 - t / 0.1 : t > 0.85 ? (t - 0.85) / 0.15 : 0;
     const parentScale = new THREE.Vector3();
     hand.getWorldScale(parentScale);
     const inv = 1 / Math.max(0.001, parentScale.x);
     this.firefly.scale.setScalar(inv);
+    const clipTime = this.poses.clipTime();
+    if (meta && clipTime !== null) {
+      // CF 2.7.8 timeline: fireflyLand / fireflyFlicker / fireflyLiftOff on the
+      // fingertip socket (contact.handLocalOffset, in the hand's local units).
+      const { lift, flicker, shown } = fireflyState(meta, clipTime);
+      const [ox, oy, oz] = meta.handOffset ?? [0, 0.105, 0];
+      this.firefly.position.set(ox, oy + lift * 0.25 * inv, oz + lift * 0.08 * inv);
+      this.firefly.visible = shown && (!flicker || Math.sin(this.time * 24) > -0.3);
+      return;
+    }
+    // Placeholder: lands, flickers, lifts off, another lands (5 s loop).
+    const t = (this.time % 5) / 5;
+    const lift = t < 0.1 ? 1 - t / 0.1 : t > 0.85 ? (t - 0.85) / 0.15 : 0;
     this.firefly.position.set(0, (0.1 + lift * 0.25) * inv, 0.02 * inv);
     this.firefly.visible = Math.sin(this.time * 9) > -0.5 || lift > 0;
+  }
+
+  /**
+   * Meadow: fit the marker stone to the lean clip's resting hand (CF 2.7.8
+   * `meta.anchor`, Root-relative, already scaled by the race). The stone stays
+   * screen left; its centre goes under the palm and its top just below it, so
+   * every race's right hand lands on the stone. Without clip data the stone
+   * keeps its authored size.
+   */
+  private fitMarker(): void {
+    const marker = this.active?.marker;
+    if (!marker) return;
+    const meta = this.body && this.poses.hasClip('meadow') ? this.poses.meta('meadow') : null;
+    if (!this.body || !meta?.wrist || !meta.fingertip) {
+      marker.mesh.position.copy(marker.home);
+      marker.mesh.scale.set(1, 1, 1);
+      return;
+    }
+    this.body.updateMatrixWorld(true);
+    const wrist = this.body.localToWorld(new THREE.Vector3(...meta.wrist));
+    const tip = this.body.localToWorld(new THREE.Vector3(...meta.fingertip));
+    const palm = wrist.clone().lerp(tip, 0.55);
+    const top = (wrist.y + tip.y) / 2 - marker.palmGap;
+    const height = Math.max(0.2, top - marker.base);
+    marker.mesh.scale.set(1, height / marker.height, 1);
+    marker.mesh.position.set(palm.x - marker.palmInset, marker.base + height / 2, palm.z - 0.02);
   }
 
   /** Thumbnail of one backdrop around the character (56x36 at 2x). */
@@ -340,3 +390,31 @@ function valueNoise(t: number): number {
 }
 
 export { BACKDROPS };
+
+/** Firefly state at `t` in the grove clip from its land / flicker / lift-off events. */
+export function fireflyState(
+  meta: { duration: number; events: ReadonlyArray<{ t: number; name: string }> },
+  t: number,
+): { lift: number; flicker: boolean; shown: boolean } {
+  const fly = 0.45;
+  const time = ((t % meta.duration) + meta.duration) % meta.duration;
+  const events = [...meta.events].sort((a, b) => a.t - b.t);
+  let lift = 1;
+  let flicker = false;
+  for (let i = 0; i < events.length; i += 1) {
+    const land = events[i];
+    if (land?.name !== 'fireflyLand') continue;
+    const off = events.slice(i + 1).find((e) => e.name === 'fireflyLiftOff');
+    if (!off) continue;
+    if (time >= land.t && time <= off.t) {
+      lift = 0;
+      const blink = events.find((e) => e.name === 'fireflyFlicker' && e.t > land.t && e.t < off.t);
+      flicker = !!blink && Math.abs(time - blink.t) < 0.3;
+    } else if (time > off.t && time < off.t + fly) {
+      lift = Math.min(lift, (time - off.t) / fly);
+    } else if (time < land.t && time > land.t - fly) {
+      lift = Math.min(lift, (land.t - time) / fly);
+    }
+  }
+  return { lift, flicker, shown: lift < 1 };
+}

@@ -32,6 +32,10 @@ import {
 import { signal } from '@preact/signals';
 import { stageCommands, stageView } from './creator-stage-state';
 import { skinText } from './glyphs';
+import iconPose from './creator-art/icon_pose.png';
+import iconStudio from './creator-art/icon_studio_grey.png';
+import iconSun from './creator-art/icon_sun.png';
+import waystoneIcon from './creator-art/waystone_16.png';
 import './creator-v2.css';
 import { WardrobeScreen } from './wardrobe';
 
@@ -78,9 +82,10 @@ function Swatches(props: {
 
 function SliderRow(props: { slider: SliderView; onChange: (id: string, value: number) => void }) {
   return (
-    <label class="field">
-      <span>
-        {props.slider.label} {props.slider.value.toFixed(2)}
+    <label class="field cv2-slider">
+      <span class="cv2-slider-head">
+        <span>{props.slider.label}</span>
+        <span class="cv2-val">{props.slider.value.toFixed(2)}</span>
       </span>
       <input
         type="range"
@@ -99,6 +104,51 @@ function SliderRow(props: { slider: SliderView; onChange: (id: string, value: nu
         onBlur={() => creatorCommands.endGesture()}
       />
     </label>
+  );
+}
+
+interface Choice {
+  id: string;
+  label: string;
+}
+
+/**
+ * Menu v2 option grid (menu_mockup_1_v2): every choice visible as a pixel tile,
+ * the picked one in the brass selected state. Replaces the old dropdowns.
+ */
+function ChoiceGrid(props: {
+  label: string;
+  value: string;
+  options: readonly Choice[];
+  onPick: (id: string) => void;
+  wide?: boolean;
+}) {
+  if (props.options.length === 0) return null;
+  return (
+    <div class="field cv2-choice-field">
+      <span>{props.label}</span>
+      <div
+        class={props.wide ? 'cv2-choices wide' : 'cv2-choices'}
+        role="listbox"
+        aria-label={props.label}
+      >
+        {props.options.map((option) => {
+          const on = option.id === props.value;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              class={on ? 'cv2-choice on' : 'cv2-choice'}
+              aria-pressed={on}
+              data-value={option.id}
+              onClick={() => props.onPick(option.id)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -147,45 +197,32 @@ function WorldControls() {
   const gen = newWorldGen.value;
   return (
     <>
-      <label class="field">
-        <span>World size</span>
-        <select
-          aria-label="World size"
-          value={String(gen.worldScale)}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            if (!(target instanceof HTMLSelectElement)) return;
-            const next = Number(target.value);
-            if ((WORLD_SCALES as readonly number[]).includes(next)) {
-              setNewWorldGen({ worldScale: next as WorldScale });
-            }
-          }}
-        >
-          {WORLD_SCALES.map((scale) => (
-            <option key={scale} value={String(scale)}>
-              {worldScaleLabel(scale)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label class="field">
-        <span>Planet</span>
-        <select
-          aria-label="Planet"
-          value={gen.planet}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            if (!(target instanceof HTMLSelectElement)) return;
-            if (isPlanetPreset(target.value)) setNewWorldGen({ planet: target.value });
-          }}
-        >
-          {PLANET_PRESETS.map((preset) => (
-            <option key={preset} value={preset}>
-              {PLANET_PRESET_SPECS[preset].label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ChoiceGrid
+        label="World size"
+        value={String(gen.worldScale)}
+        wide
+        options={WORLD_SCALES.map((scale) => ({
+          id: String(scale),
+          label: worldScaleLabel(scale),
+        }))}
+        onPick={(id) => {
+          const next = Number(id);
+          if ((WORLD_SCALES as readonly number[]).includes(next)) {
+            setNewWorldGen({ worldScale: next as WorldScale });
+          }
+        }}
+      />
+      <ChoiceGrid
+        label="Planet"
+        value={gen.planet}
+        options={PLANET_PRESETS.map((preset) => ({
+          id: preset,
+          label: PLANET_PRESET_SPECS[preset].label,
+        }))}
+        onPick={(id) => {
+          if (isPlanetPreset(id)) setNewWorldGen({ planet: id });
+        }}
+      />
       {EXPERIMENTAL_WORLD_SCALES.includes(gen.worldScale) ? (
         <p class="note">
           Experimental: about four times the terrain memory of 16× (377 MB vs 94 MB) and a slower
@@ -198,29 +235,22 @@ function WorldControls() {
         <WorldCount id="wanderers" label="Wanderers" min={0} max={200} />
         <WorldCount id="caravans" label="Caravans" min={0} max={40} />
         <WorldCount id="armies" label="Armies" min={0} max={20} />
-        <label class="field">
-          <span>Residents</span>
-          <select
-            aria-label="Residents"
-            value={gen.residentsMode}
-            onChange={(event) => {
-              const target = event.currentTarget;
-              if (!(target instanceof HTMLSelectElement)) return;
-              setNewWorldGen({
-                residentsMode:
-                  target.value === 'perHouse'
-                    ? 'perHouse'
-                    : target.value === 'perPlace'
-                      ? 'perPlace'
-                      : 'bySize',
-              });
-            }}
-          >
-            <option value="bySize">By size and buildings</option>
-            <option value="perPlace">Per place</option>
-            <option value="perHouse">Per house</option>
-          </select>
-        </label>
+        <ChoiceGrid
+          label="Residents"
+          value={gen.residentsMode}
+          wide
+          options={[
+            { id: 'bySize', label: 'By size and buildings' },
+            { id: 'perPlace', label: 'Per place' },
+            { id: 'perHouse', label: 'Per house' },
+          ]}
+          onPick={(id) =>
+            setNewWorldGen({
+              residentsMode:
+                id === 'perHouse' ? 'perHouse' : id === 'perPlace' ? 'perPlace' : 'bySize',
+            })
+          }
+        />
         {gen.residentsMode === 'perHouse' ? (
           <WorldCount id="avgPerHouse" label="People per house" min={0} max={20} step={0.5} />
         ) : gen.residentsMode === 'perPlace' ? (
@@ -234,25 +264,12 @@ function WorldControls() {
 function PartSelect(props: { part: PartView }) {
   if (props.part.options.length < 2) return null;
   return (
-    <label class="field">
-      <span>{props.part.label}</span>
-      <select
-        aria-label={props.part.label}
-        value={props.part.value}
-        onChange={(event) => {
-          const target = event.currentTarget;
-          if (target instanceof HTMLSelectElement) {
-            creatorCommands.setFacePart(props.part.key, target.value);
-          }
-        }}
-      >
-        {props.part.options.map((option) => (
-          <option key={option} value={option}>
-            {pretty(option)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <ChoiceGrid
+      label={props.part.label}
+      value={props.part.value}
+      options={props.part.options.map((option) => ({ id: option, label: pretty(option) }))}
+      onPick={(id) => creatorCommands.setFacePart(props.part.key, id)}
+    />
   );
 }
 
@@ -282,7 +299,7 @@ const ICON_INK: Record<string, string> = {
   f: '#5E3A6E',
   g: '#845437',
 };
-const ICONS: Record<CreatorTab | 'sun' | 'pose', string[]> = {
+const ICONS: Record<CreatorTab, string[]> = {
   race: [
     '..aaaa..',
     '.acccca.',
@@ -363,26 +380,6 @@ const ICONS: Record<CreatorTab | 'sun' | 'pose', string[]> = {
     '.aaaaaa.',
     '........',
   ],
-  sun: [
-    '...d....',
-    '.d.d.d..',
-    '..ddd...',
-    'dddddd..',
-    '..ddd...',
-    '.d.d.d..',
-    '...d....',
-    '........',
-  ],
-  pose: [
-    '...aa...',
-    '...aa...',
-    'abbbbbba',
-    '..bbbb..',
-    '..bbbb..',
-    '..b..b..',
-    '.ab..ba.',
-    '........',
-  ],
 };
 
 function PixelIcon(props: { name: keyof typeof ICONS }) {
@@ -408,41 +405,25 @@ function RaceTab() {
   const view = creatorView.value;
   return (
     <>
-      <label class="field">
-        <span>Race</span>
-        <select
-          aria-label="Race"
-          value={view.race}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            if (target instanceof HTMLSelectElement) creatorCommands.setRace(target.value);
-          }}
-        >
-          {view.races.map((race) => (
-            <option key={race} value={race}>
-              {pretty(race)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ChoiceGrid
+        label="Race"
+        value={view.race}
+        options={view.races.map((race) => ({ id: race, label: pretty(race) }))}
+        onPick={(id) => creatorCommands.setRace(id)}
+      />
       {view.pixieNote ? <p class="note">{skinText(view.pixieNote)}</p> : null}
-      <label class="field">
-        <span>Gender</span>
-        <select
-          aria-label="Gender"
-          value={view.gender}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            if (target instanceof HTMLSelectElement) {
-              const gender: AvatarGender = target.value === 'f' ? 'f' : 'm';
-              creatorCommands.setGender(gender);
-            }
-          }}
-        >
-          <option value="f">Female</option>
-          <option value="m">Male</option>
-        </select>
-      </label>
+      <ChoiceGrid
+        label="Gender"
+        value={view.gender}
+        options={[
+          { id: 'f', label: 'Female' },
+          { id: 'm', label: 'Male' },
+        ]}
+        onPick={(id) => {
+          const gender: AvatarGender = id === 'f' ? 'f' : 'm';
+          creatorCommands.setGender(gender);
+        }}
+      />
       <p class="age">Age: adult</p>
     </>
   );
@@ -495,23 +476,15 @@ function FaceTab() {
   return (
     <>
       {view.facePresets.length > 0 ? (
-        <label class="field">
-          <span>Face</span>
-          <select
-            aria-label="Face preset"
-            value={view.facePreset}
-            onChange={(event) => {
-              const target = event.currentTarget;
-              if (target instanceof HTMLSelectElement) creatorCommands.setFacePreset(target.value);
-            }}
-          >
-            {view.facePresets.map((preset) => (
-              <option key={preset} value={preset}>
-                {preset === 'race' ? 'Race face' : preset.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceGrid
+          label="Face preset"
+          value={view.facePreset}
+          options={view.facePresets.map((preset) => ({
+            id: preset,
+            label: preset === 'race' ? 'Race face' : preset.toUpperCase(),
+          }))}
+          onPick={(id) => creatorCommands.setFacePreset(id)}
+        />
       ) : null}
       {view.faceParts.map((part) => (
         <PartSelect key={part.key} part={part} />
@@ -526,23 +499,12 @@ function HairTab() {
   return (
     <>
       {view.showHairStyle ? (
-        <label class="field">
-          <span>Hair style</span>
-          <select
-            aria-label="Hair style"
-            value={view.hairStyle}
-            onChange={(event) => {
-              const target = event.currentTarget;
-              if (target instanceof HTMLSelectElement) creatorCommands.setHairStyle(target.value);
-            }}
-          >
-            {view.styles.map((style) => (
-              <option key={style.id} value={style.id}>
-                {style.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceGrid
+          label="Hair style"
+          value={view.hairStyle}
+          options={view.styles}
+          onPick={(id) => creatorCommands.setHairStyle(id)}
+        />
       ) : null}
       {view.hatNote ? <p class="note">{skinText(view.hatNote)}</p> : null}
       {sliderBlock(view.lengths, (id, value) => creatorCommands.setLength(id, value))}
@@ -555,28 +517,19 @@ function HairTab() {
         />
       ) : null}
       {view.showFacial ? (
-        <label class="field">
-          <span>Facial hair</span>
-          <select
-            aria-label="Facial hair"
-            value={view.facial}
-            onChange={(event) => {
-              const target = event.currentTarget;
-              if (target instanceof HTMLSelectElement) creatorCommands.setFacialHair(target.value);
-            }}
-          >
-            <option value="">None</option>
-            {view.facialHair.map((style) => (
-              <option key={style.id} value={style.id}>
-                {style.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceGrid
+          label="Facial hair"
+          value={view.facial}
+          options={[{ id: '', label: 'None' }, ...view.facialHair]}
+          onPick={(id) => creatorCommands.setFacialHair(id)}
+        />
       ) : null}
       {view.showStubble ? (
-        <label class="field">
-          <span>Stubble {view.stubble.toFixed(2)}</span>
+        <label class="field cv2-slider">
+          <span class="cv2-slider-head">
+            <span>Stubble</span>
+            <span class="cv2-val">{view.stubble.toFixed(2)}</span>
+          </span>
           <input
             type="range"
             min="0"
@@ -675,46 +628,32 @@ function NameTab() {
       </label>
       {view.intent === 'new' ? (
         <>
-          <label class="field">
-            <span>World</span>
-            <select
-              aria-label="World"
-              value={newWorldGen.value.worldSource}
-              onChange={(event) => {
-                const target = event.currentTarget;
-                if (!(target instanceof HTMLSelectElement)) return;
-                if (isWorldSource(target.value)) setNewWorldGen({ worldSource: target.value });
-              }}
-            >
-              {WORLD_SOURCES.map((source) => (
-                <option key={source} value={source}>
-                  {WORLD_SOURCE_LABELS[source]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ChoiceGrid
+            label="World"
+            value={newWorldGen.value.worldSource}
+            wide
+            options={WORLD_SOURCES.map((source) => ({
+              id: source,
+              label: WORLD_SOURCE_LABELS[source],
+            }))}
+            onPick={(id) => {
+              if (isWorldSource(id)) setNewWorldGen({ worldSource: id });
+            }}
+          />
           {newWorldGen.value.worldSource === 'island' ? (
-            <label class="field">
-              <span>Land</span>
-              <select
-                aria-label="Land"
-                value={newWorldLand.value}
-                onChange={(event) => {
-                  const target = event.currentTarget;
-                  if (!(target instanceof HTMLSelectElement)) return;
-                  const next = target.value;
-                  if ((LAND_CHOICES as readonly string[]).includes(next)) {
-                    newWorldLand.value = next as LandStyle;
-                  }
-                }}
-              >
-                {LAND_CHOICES.map((choice) => (
-                  <option key={choice} value={choice}>
-                    {LAND_CHOICE_LABELS[choice]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ChoiceGrid
+              label="Land"
+              value={newWorldLand.value}
+              options={LAND_CHOICES.map((choice) => ({
+                id: choice,
+                label: LAND_CHOICE_LABELS[choice],
+              }))}
+              onPick={(id) => {
+                if ((LAND_CHOICES as readonly string[]).includes(id)) {
+                  newWorldLand.value = id as LandStyle;
+                }
+              }}
+            />
           ) : null}
           <WorldControls />
         </>
@@ -750,51 +689,58 @@ function BackdropStrip() {
   const chosen = stage.backdrops.find((row) => row.id === stage.backdrop);
   return (
     <div class="cv2-strip" role="group" aria-label="Backdrop">
-      <span class="cv2-chip">{stage.studio ? 'Studio check' : (chosen?.short ?? '')}</span>
-      <div class="cv2-thumbs">
-        {stage.backdrops.map((row) => {
-          const on = row.id === stage.backdrop && !stage.studio;
-          const thumb = stage.thumbs[row.id];
-          return (
-            <button
-              key={row.id}
-              type="button"
-              class={`cv2-thumb cv2-thumb-${row.id}${on ? ' on' : ''}`}
-              aria-pressed={on}
-              aria-label={`Backdrop ${row.name}`}
-              title={`${row.name} · colour read: ${row.colourRead}`}
-              onClick={() => stageCommands.setBackdrop(row.id)}
-            >
-              {thumb ? <img src={thumb} alt="" draggable={false} /> : null}
-              {on ? <span class="cv2-pip" aria-hidden="true" /> : null}
-            </button>
-          );
-        })}
-      </div>
-      <div class="cv2-toggles">
-        <button
-          type="button"
-          class={`cv2-switch${stage.studio ? ' on' : ''}`}
-          aria-pressed={stage.studio}
-          aria-label="Studio check lighting"
-          onClick={() => stageCommands.setStudio(!stage.studio)}
-        >
-          <PixelIcon name="sun" />
-          <span>{stage.studio ? 'Studio' : 'Scene'}</span>
-          <span class="cv2-toggle" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          class={`cv2-switch${stage.pose ? ' on' : ''}`}
-          aria-pressed={stage.pose}
-          aria-label="Pose"
-          title={stage.pose ? `${stage.poseLabel} (${stage.poseMode})` : 'Pose'}
-          onClick={() => stageCommands.setPose(!stage.pose)}
-        >
-          <PixelIcon name="pose" />
-          <span>Pose</span>
-          <span class="cv2-toggle" aria-hidden="true" />
-        </button>
+      <span class="cv2-chip">
+        {!stage.studio && chosen?.id === 'meadow' ? (
+          <img class="cv2-chip-icon" src={waystoneIcon} alt="" draggable={false} />
+        ) : null}
+        {stage.studio ? 'Studio check' : (chosen?.short ?? '')}
+      </span>
+      <div class="cv2-strip-frame">
+        <div class="cv2-thumbs">
+          {stage.backdrops.map((row) => {
+            const on = row.id === stage.backdrop && !stage.studio;
+            const thumb = stage.thumbs[row.id];
+            return (
+              <button
+                key={row.id}
+                type="button"
+                class={`cv2-thumb cv2-thumb-${row.id}${on ? ' on' : ''}`}
+                aria-pressed={on}
+                aria-label={`Backdrop ${row.name}`}
+                title={`${row.name} · colour read: ${row.colourRead}`}
+                onClick={() => stageCommands.setBackdrop(row.id)}
+              >
+                {thumb ? <img src={thumb} alt="" draggable={false} /> : null}
+                {on ? <span class="cv2-pip" aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+        <div class="cv2-toggles">
+          <button
+            type="button"
+            class={`cv2-switch${stage.studio ? ' on' : ''}`}
+            aria-pressed={stage.studio}
+            aria-label="Studio check lighting"
+            onClick={() => stageCommands.setStudio(!stage.studio)}
+          >
+            <img class="cv2-art-icon" src={stage.studio ? iconStudio : iconSun} alt="" />
+            <span>{stage.studio ? 'Studio' : 'Scene'}</span>
+            <span class="cv2-toggle cv2-toggle-scene" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class={`cv2-switch${stage.pose ? ' on' : ''}`}
+            aria-pressed={stage.pose}
+            aria-label="Pose"
+            title={stage.pose ? `${stage.poseLabel} (${stage.poseMode})` : 'Pose'}
+            onClick={() => stageCommands.setPose(!stage.pose)}
+          >
+            <img class="cv2-art-icon" src={iconPose} alt="" />
+            <span>Pose</span>
+            <span class="cv2-toggle cv2-toggle-pose" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -806,20 +752,18 @@ function CameraCluster() {
       <span class="cv2-cam-label">Cam</span>
       <button
         type="button"
-        class="chip"
+        class="cv2-rot cv2-zoom cv2-zoom-in"
         aria-label="Zoom in"
+        title="Zoom in"
         onClick={() => stageCommands.zoom(0.88)}
-      >
-        +
-      </button>
+      />
       <button
         type="button"
-        class="chip"
+        class="cv2-rot cv2-zoom cv2-zoom-out"
         aria-label="Zoom out"
+        title="Zoom out"
         onClick={() => stageCommands.zoom(1.14)}
-      >
-        −
-      </button>
+      />
       <button
         type="button"
         class="cv2-rot cv2-rot-left"
@@ -937,7 +881,12 @@ export function CreatorScreen() {
           <dd>{skinLabel}</dd>
         </dl>
         <div class="cv2-confirm">
-          <button type="button" class="action" onClick={() => creatorCommands.confirm()}>
+          <button
+            type="button"
+            class="action cv2-confirm-btn"
+            onClick={() => creatorCommands.confirm()}
+          >
+            <span class="cv2-check" aria-hidden="true" />
             {confirmLabel}
           </button>
           <button type="button" class="action secondary" onClick={() => creatorCommands.cancel()}>
