@@ -33,7 +33,16 @@ export function normalizeHudPrefs(value: unknown): HudPrefs {
   };
 }
 
+/**
+ * Bumped when a shipped default changes in a way old saves should follow.
+ * 2: pixel scale defaults to 1 (no pixelation) instead of 2. A save still holding the old
+ * default of 2 moves to 1. A save the player tuned to anything else keeps its value.
+ */
+export const SETTINGS_REV = 2;
+
 export interface GameSettings {
+  /** Which default revision these settings were last migrated to. */
+  settingsRev: number;
   master: number;
   music: number;
   effects: number;
@@ -64,6 +73,7 @@ export interface GameSettings {
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
+  settingsRev: SETTINGS_REV,
   master: 80,
   music: 70,
   effects: 80,
@@ -94,7 +104,12 @@ export function normalizeSettings(value: unknown): GameSettings {
   const record = isRecord(value) ? value : {};
   const outlines =
     typeof record.zoneOutlines === 'boolean' ? record.zoneOutlines : DEFAULT_SETTINGS.zoneOutlines;
+  const look = normalizeAreaLook(record.look);
+  const rev = typeof record.settingsRev === 'number' ? record.settingsRev : 1;
+  const savedLook = isRecord(record.look) ? record.look : null;
+  if (rev < 2 && savedLook && savedLook.px === 2) look.px = 1;
   return {
+    settingsRev: SETTINGS_REV,
     master: clampPercent(record.master, DEFAULT_SETTINGS.master),
     music: clampPercent(record.music, DEFAULT_SETTINGS.music),
     effects: clampPercent(record.effects, DEFAULT_SETTINGS.effects),
@@ -119,7 +134,7 @@ export function normalizeSettings(value: unknown): GameSettings {
         : typeof record.zoneOutlines === 'boolean'
           ? record.zoneOutlines
           : DEFAULT_SETTINGS.zonePreview,
-    look: normalizeAreaLook(record.look),
+    look,
     hud: normalizeHudPrefs(record.hud),
   };
 }

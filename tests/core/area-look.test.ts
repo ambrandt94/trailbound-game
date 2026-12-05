@@ -25,7 +25,7 @@ test('every original visual control is in the settings schema', () => {
     for (const field of fieldsInGroup(group)) keys.add(field.key);
   }
   for (const key of ORIGINAL_VISUAL_KEYS) expect(keys.has(key)).toBe(true);
-  expect(DEFAULT_AREA_LOOK.px).toBe(2);
+  expect(DEFAULT_AREA_LOOK.px).toBe(1);
   expect(DEFAULT_AREA_LOOK.camDist).toBe(60);
   expect(DEFAULT_AREA_LOOK.fog).toBe(1);
   expect(DEFAULT_AREA_LOOK.outline).toBe(true);
@@ -39,12 +39,14 @@ test('every original visual control is in the settings schema', () => {
 
 test('saved looks clamp and old saves without a look keep the shipped defaults', () => {
   expect(normalizeSettings({}).look.camDist).toBe(60);
-  expect(normalizeSettings({ look: { camDist: 500, fog: -2, grass: 'nope' } }).look).toMatchObject({
-    camDist: 80,
-    fog: 0,
-    grass: '#ffffff',
-    px: 2,
-  });
+  expect(normalizeSettings({ look: { camDist: 5000, fog: -2, grass: 'nope' } }).look).toMatchObject(
+    {
+      camDist: 1500,
+      fog: 0,
+      grass: '#ffffff',
+      px: 1,
+    },
+  );
   const next = normalizeSettings({
     look: { px: 4, litDither: false, litPat: 1, camYaw: 10.25, fps: 1 },
   });
@@ -83,7 +85,7 @@ test('feel presets restore the controller sidebar values', () => {
   expect(souls.sprintMps).toBe(4.4);
   expect(souls.camDist).toBe(11);
   expect(souls.turn).toBe(7);
-  expect(souls.px).toBe(2);
+  expect(souls.px).toBe(1);
   const back = applyFeelPreset(souls, 'Default');
   expect(back.walkMps).toBe(DEFAULT_AREA_LOOK.walkMps);
   expect(back.sprintMps).toBe(DEFAULT_AREA_LOOK.sprintMps);

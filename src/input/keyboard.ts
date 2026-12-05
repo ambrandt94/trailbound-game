@@ -119,6 +119,8 @@ export class Keyboard {
       camRight: this.isDown('KeyE'),
       camUp: this.isDown('KeyX'),
       camDown: this.isDown('KeyZ'),
+      camStickX: this.camStick.x,
+      camStickY: this.camStick.y,
       view: this.consumePress('KeyV') || this.viewPulse,
       mode: this.consumePress('KeyC') || this.modePulse,
     };
@@ -135,7 +137,11 @@ export class Keyboard {
   private viewPulse = false;
   private modePulse = false;
 
+  /** Right stick of the first pad: x orbits, y tilts. Updated by `gamepads()`. */
+  private camStick = { x: 0, y: 0 };
+
   private gamepads(): [AreaActionPad, AreaActionPad] {
+    this.camStick = { x: 0, y: 0 };
     const pads: [AreaActionPad, AreaActionPad] = [blankPad(), blankPad()];
     const nav = globalThis.navigator;
     if (!nav?.getGamepads) return pads;
@@ -152,6 +158,10 @@ export class Keyboard {
       const dead = (value: number) => (Math.abs(value) < 0.18 ? 0 : value);
       out.x += dead(pad.axes[0] ?? 0);
       out.z += -dead(pad.axes[1] ?? 0);
+      if (index === 0) {
+        // Right stick orbits like a mouse drag: right turns the view right, down raises the camera.
+        this.camStick = { x: dead(pad.axes[2] ?? 0), y: dead(pad.axes[3] ?? 0) };
+      }
       const jump = !!pad.buttons[0]?.pressed;
       const roll = !!(pad.buttons[1]?.pressed || pad.buttons[5]?.pressed);
       const use = !!pad.buttons[2]?.pressed;
@@ -194,6 +204,9 @@ export interface AreaActionSnapshot {
   camRight: boolean;
   camUp: boolean;
   camDown: boolean;
+  /** Right stick, −1..1, already past the dead zone. Optional so older callers still type. */
+  camStickX?: number;
+  camStickY?: number;
   view: boolean;
   mode: boolean;
 }
