@@ -145,6 +145,10 @@ export interface CharacterEquipResult {
 
 /** v2 `setLighting`. Modes are `current`, `tb`, and `flat` (`pixel` aliases `tb`). */
 export interface CharacterLighting {
+  /** Dither zone width at each band edge (N·L). 2.7.0 default 0.06. */
+  edge?: number;
+  /** Bayer pattern: below 3 is 2x2, otherwise 4x4. 2.7.0 default 4. */
+  pattern?: number;
   mode?: 'current' | 'tb' | 'flat' | 'pixel';
   sunDir?: readonly [number, number, number];
   strength?: number;

@@ -553,7 +553,12 @@ export function createV2Backend(): CharacterBackend {
 
     setLighting(input: CharacterLighting): void {
       if (!api) return;
-      api.setLighting({
+      // `edge` and `pattern` are documented `CF.setLighting` keys (API.md).
+      const extra: { edge?: number; pattern?: number } = {};
+      if (typeof input.edge === 'number' && Number.isFinite(input.edge)) extra.edge = input.edge;
+      if (typeof input.pattern === 'number' && Number.isFinite(input.pattern))
+        extra.pattern = input.pattern;
+      const payload: Parameters<Cf2Api['setLighting']>[0] = {
         ...(input.mode ? { mode: input.mode } : {}),
         ...(input.sunDir
           ? {
@@ -566,7 +571,8 @@ export function createV2Backend(): CharacterBackend {
           : {}),
         ...(typeof input.strength === 'number' ? { strength: input.strength } : {}),
         ...(typeof input.hue === 'number' ? { hue: input.hue } : {}),
-      });
+      };
+      api.setLighting(Object.assign(payload, extra));
     },
 
     equip(recipe: unknown, item: unknown): CharacterEquipResult {
