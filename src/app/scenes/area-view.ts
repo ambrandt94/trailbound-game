@@ -8,6 +8,16 @@ import type { AreaEntry } from '../../render/area/area-from-export';
 import { clearAreaLeaveOverlay } from '../../render/area/leave-overlay';
 import { AreaRenderer, type ConvoyStatus } from '../../render/area/area-renderer';
 import { hint, prompt, settingsOpen, travelHud } from '../../ui/state';
+import { listAreaPeople, nearbyPersonLine, type AreaNpcPose } from '../../core/area/area-npcs';
+import {
+  bindPeopleCommands,
+  peopleAvailable,
+  peopleFocused,
+  peopleOpen,
+  peopleRows,
+  peopleSelected,
+  resetPeople,
+} from '../../ui/people-state';
 import { areaEscapeAction } from '../area-escape';
 import {
   controllerExitToMap,
@@ -55,6 +65,11 @@ export class AreaView implements Scene {
   } | null = null;
 
   handoff: AreaHandoff | null;
+  /** Seconds until the next people-panel refresh. */
+  private peopleIn = 0;
+  private peopleKey = '';
+  /** The entry toast ("Wren Ranger is 9 m away") is said once per area. */
+  private peopleNoted = false;
 
   constructor(
     private readonly host: GameHost & {
@@ -118,6 +133,7 @@ export class AreaView implements Scene {
     if (ctx?.areaExport && this.renderer) {
       await this.renderer.start(ctx.areaExport, ctx.entry);
     }
+    this.bindPeople();
   }
 
   update(dt: number): void {
@@ -145,6 +161,7 @@ export class AreaView implements Scene {
     if (this.driver) this.stepConvoy(dt);
     this.renderer.step(dt);
     this.advanceAreaClock(dt);
+    this.refreshPeople(dt);
     const action = areaEscapeAction({
       minigameOpen: false,
       settingsOpen: settingsOpen.value,
@@ -179,6 +196,8 @@ export class AreaView implements Scene {
 
   exit(): void {
     prompt.value = '';
+    this.syncPeople();
+    resetPeople();
     this.renderer?.dispose();
     this.renderer = null;
     if (this.hudKey) travelHud.value = null;
@@ -321,6 +340,7 @@ export class AreaView implements Scene {
     const hop = this.hop;
     this.hop = null;
     const source = hop ? hop.centre : (usable ?? driver.recutCentre());
+    this.syncPeople();
     old.dispose();
     this.renderer = null;
     const next = await this.host.recutConvoy(source, (fresh) => {
@@ -359,7 +379,72 @@ export class AreaView implements Scene {
     this.driver = next.driver;
     this.handoff = next.handoff;
     this.recut = null;
+    this.peopleNoted = false;
+    this.peopleKey = '';
+    peopleSelected.value = null;
+    peopleFocused.value = false;
+    this.peopleIn = 0;
     this.host.releaseFrame(RECUT_DISSOLVE_SEC);
+  }
+
+  /** The panel reads these; they call the renderer that is current (it changes on a recut). */
+  private bindPeople(): void {
+    peopleAvailable.value = true;
+    bindPeopleCommands({
+      select: (id) => {
+        this.renderer?.npcSelect(id, true);
+        this.peopleIn = 0;
+      },
+      unfocus: () => {
+        this.renderer?.npcUnfocus();
+        this.peopleIn = 0;
+      },
+      clear: () => {
+        this.renderer?.npcSelect(null);
+        this.renderer?.npcUnfocus();
+        this.peopleIn = 0;
+      },
+    });
+  }
+
+  /** Refresh the people list a few times a second; say who is near, once, on entry. */
+  private refreshPeople(dt: number): void {
+    const renderer = this.renderer;
+    if (!renderer) return;
+    this.peopleIn -= dt;
+    if (this.peopleIn > 0) return;
+    this.peopleIn = peopleOpen.peek() ? 0.25 : 0.5;
+    const roster = renderer.npcRoster();
+    if (!roster) return;
+    const rows = listAreaPeople(roster.list, roster.player);
+    const key =
+      rows.map((r) => `${r.id}:${r.dist}:${r.inside ? 1 : 0}`).join('|') +
+      `#${roster.selected ?? ''}#${roster.focused ?? ''}`;
+    if (key !== this.peopleKey) {
+      this.peopleKey = key;
+      peopleRows.value = rows;
+      peopleSelected.value = roster.selected;
+      peopleFocused.value = roster.focused !== null;
+    }
+    if (!this.peopleNoted && rows.length) {
+      this.peopleNoted = true;
+      const near = nearbyPersonLine(rows);
+      if (near) this.host.toast(`${near}. P lists who is here.`);
+    }
+  }
+
+  /** Write where the people stand in 3D back to the map entities they came from. */
+  private syncPeople(): void {
+    const exp = this.handoff?.areaExport;
+    const roster = this.renderer?.npcRoster();
+    if (!exp || !roster?.list.length) return;
+    const poses: AreaNpcPose[] = roster.list.map((p) => ({
+      id: p.id,
+      x: p.x,
+      z: p.z,
+      yaw: p.yaw,
+    }));
+    this.host.world.syncAreaPeople(exp, poses);
   }
 
   private publishTravel(): void {

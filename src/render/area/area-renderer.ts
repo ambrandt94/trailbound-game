@@ -3,11 +3,12 @@ import {
   createTownSession,
   type ConvoyFrame,
   type ConvoyStatus,
+  type NpcRoster,
   type TownExitInfo,
   type TownSession,
 } from './ct/town-session.js';
 
-export type { ConvoyFrame, ConvoyStatus };
+export type { ConvoyFrame, ConvoyStatus, NpcRoster };
 
 export interface AreaPose {
   x: number;
@@ -86,6 +87,20 @@ export class AreaRenderer {
 
   worldView(): ReturnType<TownSession['worldView']> | null {
     return this.session?.worldView() ?? null;
+  }
+
+  /** The people spawned in this area, the hero, and who is marked. Null before boot. */
+  npcRoster(): NpcRoster | null {
+    return this.session?.npcRoster() ?? null;
+  }
+
+  /** Mark a person (null clears). With `focus` the camera pans to them until the hero moves. */
+  npcSelect(id: string | null, focus = false): boolean {
+    return this.session?.npcSelect(id, focus) ?? false;
+  }
+
+  npcUnfocus(): void {
+    this.session?.npcUnfocus();
   }
 
   indoors(): boolean {

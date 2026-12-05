@@ -16,6 +16,8 @@ import { clearBiomeFocus, mapBiomeOverlay } from './biome-overlay-state';
 import { skinText } from './glyphs';
 import { SettingsPanel } from './area-settings';
 import { DayCycleHud } from './day-cycle/hud';
+import { PeoplePanel } from './people-panel';
+import { peopleAvailable, peopleOpen, togglePeoplePanel } from './people-state';
 import { HudIcon, type HudIconName } from './hud-icons';
 import {
   bootError,
@@ -194,6 +196,15 @@ function Toolbar() {
         pressed={settings.value.hud.caravan}
         onClick={() => setHudPref('caravan', !settings.value.hud.caravan)}
       />
+      {peopleAvailable.value ? (
+        <ToolButton
+          icon="person"
+          label="People"
+          title="Who is here (P)"
+          pressed={peopleOpen.value}
+          onClick={togglePeoplePanel}
+        />
+      ) : null}
       <ToolButton
         icon="wagon"
         label="Wagon"
@@ -626,6 +637,7 @@ function Hud() {
               <MapViewToggle />
               <MoreMenu />
               {rightPanel}
+              <PeoplePanel />
             </div>
           </div>
           <div class="hud-foot">
@@ -738,8 +750,8 @@ function isTyping(target: EventTarget | null): boolean {
 
 /**
  * HUD shortcuts while playing: U hides or shows every HUD element, I the caravan
- * card, O settings, K the controls, T the overworld "time waits / time runs"
- * toggle. H is the caravan's Halt / Roll out, on the map and in 3D.
+ * card, O settings, P the people in a 3D area, K the controls, T the overworld
+ * "time waits / time runs" toggle. H is the caravan's Halt / Roll out, on the map and in 3D.
  */
 function useHudKeys(): void {
   useEffect(() => {
@@ -758,6 +770,12 @@ function useHudKeys(): void {
           break;
         case 'KeyO':
           toggleSettings();
+          break;
+        case 'KeyP':
+          // 3D only: who the map put in this area. Nothing to list on the map.
+          if (!peopleAvailable.value) return;
+          hudHidden.value = false;
+          togglePeoplePanel();
           break;
         case 'KeyK':
           hudHidden.value = false;

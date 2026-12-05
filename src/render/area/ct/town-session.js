@@ -1155,6 +1155,11 @@ export async function createTownSession(canvas, hooks) {
     return { d: fr.d, ph: pitch, look: fr };
   }
 
+  /* Camera focus on a person picked in the HUD panel (see npcFocus). */
+  let focusId = null;
+  let focusSeen = null;
+  let focusFrom = null;
+  let focusEase = 0;
   let actions = blankActions();
   let dragX = 0;
   let dragY = 0;
@@ -1266,6 +1271,21 @@ export async function createTownSession(canvas, hooks) {
     const kk = P.camLag > 0 ? 1 - Math.exp(-fdt / P.camLag) : 1;
     const a = PLS[0];
     const b = PLS[1];
+    /* HUD focus: pan to a picked person. Moving the hero hands the camera back. */
+    const fa = focusId && window.TBNpcs && TBNpcs.actorAt ? TBNpcs.actorAt(focusId) : null;
+    if (focusId && !fa) focusId = null;
+    if (fa && focusFrom && Math.hypot(a.x - focusFrom.x, a.z - focusFrom.z) > 0.75) {
+      focusId = null;
+    }
+    if (focusId !== focusSeen) {
+      focusSeen = focusId;
+      focusEase = 1.5;
+    }
+    const fy = fa && focusId ? (fa.root ? fa.root.position.y : a.y) : a.y;
+    const fx = fa && focusId ? fa.x : a.x;
+    const fz = fa && focusId ? fa.z : a.z;
+    const kA = focusId || focusEase > 0 ? Math.min(kk, 1 - Math.exp(-fdt * 4)) : kk;
+    if (focusEase > 0) focusEase -= fdt;
     if (!camReady || a.snap) {
       ctA.set(a.x, a.y, a.z);
       a.snap = false;
@@ -1275,9 +1295,9 @@ export async function createTownSession(canvas, hooks) {
       b.snap = false;
     }
     camReady = true;
-    ctA.x += (a.x - ctA.x) * kk;
-    ctA.y += (a.y - ctA.y) * kk;
-    ctA.z += (a.z - ctA.z) * kk;
+    ctA.x += (fx - ctA.x) * kA;
+    ctA.y += (fy - ctA.y) * kA;
+    ctA.z += (fz - ctA.z) * kA;
     ctB.x += (b.x - ctB.x) * kk;
     ctB.y += (b.y - ctB.y) * kk;
     ctB.z += (b.z - ctB.z) * kk;
@@ -1561,6 +1581,32 @@ export async function createTownSession(canvas, hooks) {
     },
     cameraDistance() {
       return cs.d;
+    },
+    /** Who is in the area, as the 3D side sees them, plus the hero and who is picked. */
+    npcRoster() {
+      const p = PLS[0];
+      const list = window.TBNpcs && TBNpcs.roster ? TBNpcs.roster() : [];
+      return {
+        player: { x: p.x, z: p.z },
+        selected: window.TBNpcs && TBNpcs.selected ? TBNpcs.selected() : null,
+        focused: focusId,
+        list,
+      };
+    },
+    /** Mark a person (null clears) and, with `focus`, pan the camera to them until the hero moves. */
+    npcSelect(id, focus) {
+      if (!window.TBNpcs || !TBNpcs.select) return false;
+      const have = id && TBNpcs.actorAt ? TBNpcs.actorAt(id) : null;
+      TBNpcs.select(have ? id : null);
+      focusId = have && focus ? id : null;
+      const p = PLS[0];
+      focusFrom = focusId ? { x: p.x, z: p.z } : null;
+      return !!have;
+    },
+    /** Hand the camera back to the hero but keep the person marked. */
+    npcUnfocus() {
+      focusId = null;
+      focusFrom = null;
     },
     convoyStatus() {
       if (convoyGone && convoyWagonMounted()) {

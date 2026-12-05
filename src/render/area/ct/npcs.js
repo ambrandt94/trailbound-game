@@ -868,7 +868,50 @@ const outside=nx<0||nz<0||nx>=nav.w||nz>=nav.h||!nav.place||!nav.place[nz*nav.w+
 if(!outside)return null;
 return {side:side,held:true};
 }
+/* HUD selection: a gold ring on the ground and a bobbing pin over the head. */
+let selId=null, marker=null;
+function select(id){selId=id?String(id):null;if(!selId&&marker)marker.visible=false;}
+function makeMarker(){
+const g=new THREE.Group();
+g.name="tb-npc-marker";g.userData.tbKeep=1;
+const mat=new THREE.MeshBasicMaterial({color:0xffd25a,transparent:true,opacity:0.95,depthTest:false,depthWrite:false});
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.72,28),mat);
+ring.rotation.x=-Math.PI/2;ring.position.y=0.07;ring.renderOrder=998;ring.name="ring";
+const pin=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.36,4),mat);
+pin.rotation.x=Math.PI;pin.renderOrder=999;pin.name="pin";
+g.add(ring);g.add(pin);
+return g;
+}
+function updateMarker(){
+const parent=ctx&&ctx.scene;
+let a=null;
+if(selId)for(let i=0;i<actors.length;i++)if(actors[i].id===selId){a=actors[i];break;}
+if(!a||!parent||!canDraw()){if(marker)marker.visible=false;return;}
+if(!marker){marker=makeMarker();parent.add(marker);}
+else if(!marker.parent)parent.add(marker);
+const t=(typeof performance!=="undefined"?performance.now():Date.now())/1000;
+marker.visible=!a.hidden&&a.fade>0.02;
+marker.position.set(a.x,footY(a.x,a.z),a.z);
+const pulse=1+Math.sin(t*4)*0.08;
+const ring=marker.getObjectByName("ring"),pin=marker.getObjectByName("pin");
+if(ring)ring.scale.setScalar(pulse*(a.kind==="army"||a.kind==="caravan"?1.5:1));
+if(pin)pin.position.y=placeholderHeight()+0.45+Math.sin(t*3)*0.08;
+}
+function roster(){
+const out=[];
+for(let i=0;i<actors.length;i++){
+const a=actors[i];
+if(a.remove||a.fading==="out"&&a.fade<=0.02)continue;
+out.push({id:a.id,name:a.name||a.id,kind:a.kind,x:a.x,z:a.z,yaw:a.yaw,hidden:!!a.hidden});
+}
+return out;
+}
+function actorAt(id){
+for(let i=0;i<actors.length;i++)if(actors[i].id===id)return actors[i];
+return null;
+}
 function update(dt){
+updateMarker();
 if(!actors.length)return;
 frameN++;
 const raw=dt>0?dt:0;
@@ -907,6 +950,7 @@ attach:attach,update:update,onArea:onArea,applySim:applySim,chatter:chatter,face
 setStandalone:setStandalone,edgeHold:edgeHold,buildNav:buildNav,findPath:findPath,listDoors:listDoors,
 listEntries:listEntries,capLeads:capLeads,decodeU8:decodeU8,
 actors:function(){return actors;},
+select:select,selected:function(){return selId;},roster:roster,actorAt:actorAt,
 nav:function(){return nav;},
 doors:function(){return doors;},
 entries:function(){return entries;},
