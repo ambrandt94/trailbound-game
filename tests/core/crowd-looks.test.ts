@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyCrowdOverride,
+  CF_CROWD_ROLES,
   CROWD_CAP_BY_TIER,
   crowdCapFor,
   crowdLookFor,
@@ -24,6 +26,50 @@ describe('crowd looks', () => {
   it('gives the same person the same look every time', () => {
     expect(crowdLookFor(block, 17)).toEqual(crowdLookFor(block, 17));
     expect(crowdLooks(block, 40)).toEqual(crowdLooks({ ...block }, 40));
+  });
+
+  it('seeds Character Forge from a stable NPC id', () => {
+    const look = crowdLookFor(block, 17);
+    expect(look.npcId).toBe('npc:3689121389/17');
+    expect(look.index).toBe(17);
+    expect(CF_CROWD_ROLES).toContain(look.role);
+  });
+
+  it('shows every race, every age and every gender in a big place', () => {
+    const looks = crowdLooks({ ...block, tier: 'capital' }, 600);
+    expect(new Set(looks.map((l) => l.race)).size).toBe(FORGE_RACES.length);
+    expect(new Set(looks.map((l) => l.age))).toEqual(new Set(['child', 'young', 'adult', 'elder']));
+    expect(new Set(looks.map((l) => l.gender))).toEqual(new Set(['m', 'f', 'n']));
+    const kids = looks.filter((l) => l.age === 'child');
+    expect(kids.every((l) => l.role === 'child')).toBe(true);
+    expect(looks.filter((l) => l.role === 'guard').every((l) => l.age !== 'child')).toBe(true);
+  });
+
+  it('even an orc town keeps some of every people over enough members', () => {
+    const looks = crowdLooks({ ...block, culture: 'orc', tier: 'city' }, 2000);
+    expect(new Set(looks.map((l) => l.race)).size).toBe(FORGE_RACES.length);
+  });
+
+  it('camps have few children, villages more', () => {
+    const share = (tier: string) =>
+      crowdLooks({ ...block, tier }, 1000).filter((l) => l.age === 'child').length / 1000;
+    expect(share('camp')).toBeLessThan(0.05);
+    expect(share('village')).toBeGreaterThan(share('camp'));
+  });
+
+  it('dev overrides force a race or age, or sample every race, and re-key the cache', () => {
+    const base = crowdLookFor(block, 5);
+    expect(applyCrowdOverride(base, null)).toBe(base);
+    const imp = applyCrowdOverride(base, { race: 'imp' });
+    expect(imp.race).toBe('imp');
+    expect(imp.npcId).toBe(base.npcId);
+    expect(imp.seed).not.toBe(base.seed);
+    expect(applyCrowdOverride(base, { race: 'imp' })).toEqual(imp);
+    const kid = applyCrowdOverride(base, { age: 'child' });
+    expect(kid.age).toBe('child');
+    expect(kid.role).toBe('child');
+    const sampled = crowdLooks(block, 34).map((l) => applyCrowdOverride(l, { allRaces: true }));
+    expect(sampled.map((l) => l.race)).toEqual([...FORGE_RACES, ...FORGE_RACES]);
   });
 
   it('only uses Character Forge races and both body types', () => {

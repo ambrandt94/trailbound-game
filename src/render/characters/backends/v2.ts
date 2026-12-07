@@ -45,6 +45,7 @@ import type {
   CharacterEquipResult,
   CharacterFeatures,
   CharacterGenerateRequest,
+  CrowdRecipeRequest,
   CharacterLighting,
   CharacterSocket,
   CreatorPoseMeta,
@@ -154,6 +155,13 @@ interface Cf2Api {
       outfit?: unknown;
     },
   ): CfRecipe;
+  /** 2.7.9 crowd recipes. Absent before 2.7.9. */
+  crowd?: {
+    describe(
+      seed: number | string,
+      opts?: Record<string, string>,
+    ): { recipe: CfRecipe; meta: Record<string, unknown> };
+  };
   generate(
     seed: number,
     profileEntry?: PlayerProfileEntry,
@@ -391,6 +399,32 @@ export function createV2Backend(): CharacterBackend {
         race,
         gender: request.gender,
       });
+    },
+
+    crowdRecipe(seed: string | number, request: CrowdRecipeRequest) {
+      if (!api) throw new Error('forge is not ready');
+      const crowd = api.crowd;
+      if (!crowd || typeof crowd.describe !== 'function') return null;
+      const opts: Record<string, string> = {};
+      if (request.race) opts.race = v2RaceId(request.race);
+      if (request.bodyType) opts.bodyType = request.bodyType;
+      if (request.gender) opts.gender = request.gender;
+      if (request.role) opts.role = request.role;
+      if (request.age) opts.age = request.age;
+      const { recipe, meta } = crowd.describe(seed, opts);
+      const scale = Number(meta.scale);
+      return {
+        recipe,
+        meta: {
+          scale: scale > 0 && scale <= 2 ? scale : 1,
+          race: String(meta.race ?? ''),
+          bodyType: String(meta.bodyType ?? ''),
+          gender: String(meta.gender ?? ''),
+          age: String(meta.age ?? ''),
+          role: String(meta.role ?? ''),
+          pickHash: String(meta.pickHash ?? ''),
+        },
+      };
     },
 
     describe(recipe: unknown): unknown {
