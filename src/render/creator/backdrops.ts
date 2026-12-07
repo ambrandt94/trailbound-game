@@ -9,8 +9,7 @@
  * darker and bluer, so the lit:shadow ratio and the +8..+20 degree shadow hue shift land
  * on the look-dev targets.
  *
- * PROVISIONAL: D's fog #226484 is a proposed palette v2 entry. Trailbound Artist confirmed
- * it for dev builds only; Alex has not approved it for the palette yet.
+ * D's fog #226484 is a palette v2 entry, approved (Alex, Dec 7).
  */
 
 export type BackdropId = 'camp' | 'shop' | 'meadow' | 'grove';
@@ -191,7 +190,7 @@ export const BACKDROPS: readonly Backdrop[] = [
         { color: '#52B4A0', intensity: 0.6, pos: [0, 0.1, 0], range: 3, decay: 2 },
       ],
       sky: ['#262060', '#293F88', '#3EB8D8'],
-      // PROVISIONAL palette entry (dev only, not yet approved by Alex).
+      // Palette v2 entry, approved (Alex, Dec 7).
       fog: { color: '#226484', near: 8, far: 40 },
       dither: 0.07,
       shadowHue: 14,
