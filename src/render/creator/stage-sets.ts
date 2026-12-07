@@ -745,9 +745,9 @@ function buildShop(kit: Kit): void {
   // small point-filtered target, a slight warm tint, in a #4E2E34 frame. The flat card under
   // it shows when the reflection is switched off in the dev panel.
   const mirror = new THREE.Group();
-  // Turned to bisect the camera and the pedestal, so the front view sees him in it.
-  mirror.position.set(1.12, 0, -0.95);
-  mirror.rotation.y = -0.56;
+  // Beside the pedestal, turned so the default front view catches his reflection.
+  mirror.position.set(0.82, 0, -0.58);
+  mirror.rotation.y = -0.22;
   kit.group.add(mirror);
   kit.box('#4E2E34', [0.85, 1.9, 0.08], [0, 1.05, 0], undefined, mirror);
   const card = new THREE.Group();
