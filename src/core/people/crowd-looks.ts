@@ -337,10 +337,12 @@ function raceRows(culture: string | null | undefined, tier: SettlementTierId) {
 
 function pickAge(tier: SettlementTierId, u: number): CrowdAge {
   const w = AGE_WEIGHTS[tier];
-  return pickWeighted(
-    CROWD_AGES.map((a, k) => [a, w[k]!] as [CrowdAge, number]),
-    u,
-  ) ?? 'adult';
+  return (
+    pickWeighted(
+      CROWD_AGES.map((a, k) => [a, w[k]!] as [CrowdAge, number]),
+      u,
+    ) ?? 'adult'
+  );
 }
 
 function rekey(seed: number, tag: string): number {

@@ -143,7 +143,10 @@ export function mountCrowdPanel(): void {
             label: 'Force race',
             kind: 'select',
             value: d.forceRace,
-            choices: [['', 'Settlement mix'], ...FORGE_RACES.map((r) => [r, label(r)] as [string, string])],
+            choices: [
+              ['', 'Settlement mix'],
+              ...FORGE_RACES.map((r) => [r, label(r)] as [string, string]),
+            ],
             hint: 'Every member becomes this race. Looks stay seeded per person.',
           },
           {
@@ -151,7 +154,10 @@ export function mountCrowdPanel(): void {
             label: 'Force age',
             kind: 'select',
             value: d.forceAge,
-            choices: [['', 'Settlement mix'], ...CROWD_AGES.map((a) => [a, label(a)] as [string, string])],
+            choices: [
+              ['', 'Settlement mix'],
+              ...CROWD_AGES.map((a) => [a, label(a)] as [string, string]),
+            ],
           },
           {
             id: 'allRaces',
