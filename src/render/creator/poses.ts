@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { BackdropId } from './backdrops';
 
 /**
- * Creator poses. The real looping clips come from Character Forge runtime 2.7.8
+ * Creator poses. The real looping clips come from Character Forge runtime 2.7.8+
  * (P_Creator_CampWarmHands, P_Creator_ShopMirrorCheck,
  * P_Creator_MeadowWaystoneLean, P_Creator_GroveFireflyMoon). When the body
  * has the clip, `PoseSource.poseLoop` plays it. Until then, or when a clip is
@@ -13,7 +13,7 @@ import type { BackdropId } from './backdrops';
  * runtime; nothing here needs to change when the clips arrive.
  */
 
-/** CF 2.7.8 `CF.creatorPoses()` data for one clip (anchors in the body's local space). */
+/** CF 2.7.8+ `CF.creatorPoses()` data for one clip (anchors in the body's local space). */
 export interface PoseMeta {
   duration: number;
   events: ReadonlyArray<{ t: number; name: string }>;

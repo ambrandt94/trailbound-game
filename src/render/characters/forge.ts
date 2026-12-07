@@ -311,13 +311,13 @@ export interface AvatarBody {
   /** Clip names on this body. A private pack can add Sprint, Start, Stop, or Skid. */
   clipNames(): readonly string[];
   /**
-   * Creator pose loop (CF 2.7.8 `P_Creator_*`) over the rest clip at `weight`
+   * Creator pose loop (CF 2.7.9 `P_Creator_*`) over the rest clip at `weight`
    * (0..1). `null` stops it. False when this body has no such clip.
    */
   poseLoop?(name: string | null, weight: number): boolean;
   /** Loop time of the playing creator pose, or null when none plays. */
   poseTime?(): number | null;
-  /** CF 2.7.8 creator pose data (event times, contact bone, resting-hand anchor). */
+  /** CF 2.7.9 creator pose data (event times, contact bone, resting-hand anchor). */
   poseMeta?(name: string): CreatorPoseMeta | null;
   /** Attachment point. Null on the placeholder pawn and on runtimes without sockets. */
   socket(name: AvatarSocket): THREE.Object3D | null;
@@ -1488,7 +1488,7 @@ export interface ForgeStageLight {
   hue: number;
 }
 
-/** Character Forge 2.7.8 defaults for the keys `aimForgeSun` does not set. */
+/** Character Forge 2.7.9 defaults for the keys `aimForgeSun` does not set. */
 const FORGE_LIGHT_DEFAULTS = { edge: 0.06, pattern: 4, hue: 20 } as const;
 
 export function setForgeStageLight(light: ForgeStageLight | null): void {

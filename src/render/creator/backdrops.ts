@@ -54,7 +54,7 @@ export interface LightRig {
 }
 
 export interface PoseSpec {
-  /** Character Forge clip name (runtime 2.7.8). Used when the body has it. */
+  /** Character Forge clip name (runtime 2.7.8+). Used when the body has it. */
   clip: string;
   label: string;
   loopSeconds: number;

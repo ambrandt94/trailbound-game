@@ -1,7 +1,7 @@
 /**
  * Character engine seam. `forge.ts` talks to this, never to a Forge runtime.
  *
- * `backends/v2.ts` wraps Character Forge 2.7.8. The method map:
+ * `backends/v2.ts` wraps Character Forge 2.7.9. The method map:
  *
  *   CF.init({ THREE, baseUrl })                          -> init
  *   randomRecipe(seed, { race, bodyType, role, tier,

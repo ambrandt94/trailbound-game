@@ -1,5 +1,12 @@
 # Character Forge runtime changelog
 
+## 2.7.9 (api 2, generator 1: same recipes, hashes, meshes, skeleton and clips as 2.7.8; one new function family)
+Crowd recipes (Trailbound PM, 2026-12-05, board #272 / CF-29b: settlement crowds, trailbound-game PR #88).
+- `CF.recipeFromSeed(seed, { race?, bodyType?, role?, gender?, age?, v? })`: deterministic seed -> recipe, frozen spec `cf-crowd/1` with its own documented PRNG (`cf-crowd-prng/1`: FNV-1a + murmur3 finaliser -> sfc32, named streams, no `Math.random`). All 17 races x 3 body types x 14 roles x 4 ages; builtin garments only (no kits); per-race tone / hair / iris palettes and clothing cultures; roles map to the existing wardrobe sets.
+- `CF.crowd`: `version`, `prng`, `races()`, `roles()`, `ages()`, `roleSets(role)`, `describe(seed, opts)` -> `{ recipe, meta }` (`meta.pickHash` = stable fingerprint of the picks, `meta.scale` = 1 or 0.70-0.80 for a child), `rng(seed, stream)`.
+- Types in `cf-runtime.d.ts` (`CrowdOpts`, `CrowdMeta`, `Crowd`, `CrowdRng`, ...), API.md "Crowd recipes (2.7.9)", README section. New suite `test/node_crowd.mjs`.
+- Nothing else changes: bodies, clips (including the four 2.7.8 creator poses), pixels and every existing recipe hash are identical to 2.7.8. The unapproved Forge work (item states, beards, voice 1.2.7, eyes, hair) is not in this release. `dist/current.json` is not moved (stays 2.6.0).
+
 ## 2.7.8 (api 2, generator 1: same recipes, hashes, meshes, skeleton and existing clips as 2.7.7; only four new clips)
 Creator backdrop poses (Alex approved via Trailbound PM / Trailbound Artist, 2026-12-04, board #268 / CF-29: one looping idle pose per character-creator backdrop).
 - Four new looping idle clips on every humanoid body, named `P_Creator_CampWarmHands` (3.2 s), `P_Creator_ShopMirrorCheck` (4.0 s), `P_Creator_MeadowWaystoneLean` (4.5 s), `P_Creator_GroveFireflyMoon` (5.0 s). Procedural (two-bone IK on the cf-humanoid-29 bind, feet planted, 20 fps, first key == last key, in place), CF-authored, public. No Mixamo / KI data.

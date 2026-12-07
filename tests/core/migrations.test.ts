@@ -42,7 +42,7 @@ function manifest(schema: number): SaveManifest {
 
 test('schema 5 on the current pin passes through', () => {
   expect(SAVE_SCHEMA).toBe(5);
-  expect(CURRENT_CF_PIN).toEqual({ version: '2.7.8', generatorVersion: '1' });
+  expect(CURRENT_CF_PIN).toEqual({ version: '2.7.9', generatorVersion: '1' });
   const current = manifest(5);
   current.cfPin = { ...CURRENT_CF_PIN };
   const packed: PackedWorld = { ...core, cfPin: { ...CURRENT_CF_PIN } };
@@ -51,7 +51,7 @@ test('schema 5 on the current pin passes through', () => {
   expect(result.core).toBe(packed);
 });
 
-test('schema 5 saves pinned to 1.x, 2.2.1, 2.6.0, or 2.7.0 are re-pinned to 2.7.8', () => {
+test('schema 5 saves pinned to 1.x, 2.2.1, 2.6.0, 2.7.0, or 2.7.9 are re-pinned to 2.7.9', () => {
   for (const version of ['1.0.0', '1.2.0', '1.2.1', '2.2.1', '2.6.0', '2.7.0']) {
     expect(legacyCfPin({ version, generatorVersion: '1' })).toBe(true);
     const saved = manifest(5);
@@ -67,7 +67,7 @@ test('schema 5 saves pinned to 1.x, 2.2.1, 2.6.0, or 2.7.0 are re-pinned to 2.7.
     expect(result.core?.player.avatar).toBe(packed.player.avatar);
     expect(result.core?.clockHours).toBe(packed.clockHours);
   }
-  expect(legacyCfPin({ version: '2.7.8', generatorVersion: '1' })).toBe(false);
+  expect(legacyCfPin({ version: '2.7.9', generatorVersion: '1' })).toBe(false);
   expect(legacyCfPin({ version: '1', generatorVersion: '1' })).toBe(false);
   const other = manifest(5);
   other.cfPin = { version: '9.9.9', generatorVersion: '3' };
@@ -96,7 +96,7 @@ test('item colours on a 2.6.0 recipe survive the re-pin, and a recipe without co
     player: saved.player,
   };
   const result = migrate(saved, packed);
-  expect(result.manifest.cfPin).toEqual({ version: '2.7.8', generatorVersion: '1' });
+  expect(result.manifest.cfPin).toEqual({ version: '2.7.9', generatorVersion: '1' });
   expect(result.core?.player.avatar?.recipe).toEqual(colored.recipe);
   expect(isPlayerAvatar(result.core?.player.avatar)).toBe(true);
 

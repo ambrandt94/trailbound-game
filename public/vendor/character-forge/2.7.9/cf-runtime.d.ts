@@ -123,6 +123,8 @@ export interface CFRuntime {
   equip(recipe: Recipe, slot: string, garmentId: string, o?: { variant?: string; states?: object; side?: 'both' | 'l' | 'r' }): WardrobeResult;
   unequip(recipe: Recipe, slot: string, o?: { side?: 'both' | 'l' | 'r' }): WardrobeResult;
   dye(recipe: Recipe, garmentId: string, region: string | Record<string, string>, value?: string): WardrobeResult;
+  /** 2.7.9 crowds: deterministic seed -> recipe (frozen spec cf-crowd/1, builtin garments only, no Math.random). Throws Error{code:'CF_CROWD'} on bad options */ recipeFromSeed(seed: number | string | bigint, opts?: CrowdOpts | null): Recipe;
+  /** 2.7.9 crowd helpers */ readonly crowd: Crowd;
   randomRecipe(seed: number | string, opts?: RandomOpts): Recipe; generate(seed: number | string, profileEntry?: object, o?: object): Recipe;
   defaultRecipe(race: RaceId | string, bodyType?: BodyType): Recipe; blankRecipe(race?: RaceId | string, seed?: number): Recipe; normalize(r: object): Recipe;
   validateRecipe(r: object): { ok: boolean; errors: Issue[]; warnings: Issue[] }; validateProfile(p: object): { ok: boolean; errors: Issue[]; warnings: Issue[] };
@@ -159,3 +161,23 @@ export interface WardrobeSet { id: string; label: string; note: string; kit: str
 /** cf-access/1. Patterns: '*', exact set id, or '<ns>/*'. sets null = any; kits null = any loaded kit, [] = none; untagged default true */
 export interface Access { format?: 'cf-access/1'; app?: string; note?: string; sets?: string[] | null; kits?: string[] | null; untagged?: boolean }
 export interface AccessState { format: 'cf-access/1'; all: boolean; app: string | null; sets: string[] | null; kits: string[] | null; untagged: boolean }
+
+/** 2.7.9 crowds (CF.recipeFromSeed): the same (seed, options, spec) gives the same recipe in every run, engine and runtime version. */
+export type CrowdRace = 'human' | 'wood_elf' | 'dark_elf' | 'great_elf' | 'mousefolk' | 'tiefling' | 'halfling' | 'gnome' | 'dwarf' | 'goliath' | 'firbolg' | 'orc' | 'goblin' | 'kobold' | 'imp' | 'pixie' | 'dragonborn';
+export type CrowdRole = 'villager' | 'farmer' | 'laborer' | 'merchant' | 'innkeeper' | 'smith' | 'guard' | 'noble' | 'scholar' | 'mage' | 'ranger' | 'traveler' | 'beggar' | 'child';
+export type CrowdAge = 'child' | 'young' | 'adult' | 'elder';
+export type CrowdGender = 'm' | 'f' | 'n';
+export interface CrowdOpts {
+  /** race id (kit ids wood / dark / great / mouse / dragon accepted); registered kit races are not part of spec v1 */ race?: CrowdRace | 'wood' | 'dark' | 'great' | 'mouse' | 'dragon';
+  /** mesh body type; wins over gender for the mesh */ bodyType?: 'neutral' | 'masc' | 'fem';
+  /** role or alias (peasant commoner townsfolk farmhand miner porter worker trader shopkeeper tavernkeeper blacksmith soldier watch watchman lord lady aristocrat sage wizard hunter wanderer adventurer pilgrim vagrant kid); 'child' forces age child */ role?: CrowdRole | string;
+  /** m | f | n (aliases male female man woman masc fem neutral nb nonbinary other); sets bodyType when bodyType is not given */ gender?: CrowdGender | 'male' | 'female' | 'man' | 'woman' | 'masc' | 'fem' | 'neutral' | 'nb' | 'nonbinary' | 'other';
+  /** 'child' (short, slim, child wardrobe, no beard) | 'young' | 'adult' | 'elder' (grey hair, bald chance, more beards); child always gets role 'child' */ age?: CrowdAge;
+  /** crowd spec version (only 1 exists) */ v?: 1 }
+export interface CrowdMeta { crowdVersion: 1; prng: 'cf-crowd-prng/1'; runtime: string; /** uniform size to apply to body.object3D.scale: 1, or 0.70..0.80 for a child (the recipe's h slider only moves ~5%) */ scale: number; seed: number | string | bigint; race: CrowdRace; bodyType: 'neutral' | 'masc' | 'fem'; gender: CrowdGender; age: CrowdAge; role: CrowdRole;
+  /** wardrobe sets (CF.sets ids) the role's garments come from, theme first */ sets: string[]; /** 16 hex: sha256 of the frozen picks (before CF.normalize); stable across runtime versions */ pickHash: string; warnings: unknown[]; errors: unknown[] }
+export interface CrowdRng { u32(): number; /** [0, 1) */ f(): number; int(n: number): number; pick<T>(l: T[]): T; chance(p: number): boolean; /** list of [value, weight]; walked in array order */ weighted<T>(list: [T, number][]): T; /** triangular, snapped to step (default .05) */ tri(lo: number, hi: number, step?: number): number }
+export interface Crowd { readonly version: 1; readonly prng: 'cf-crowd-prng/1';
+  races(): CrowdRace[]; roles(): CrowdRole[]; ages(): CrowdAge[]; /** wardrobe sets a role draws from (theme first), or null */ roleSets(role: string): string[] | null;
+  /** same recipe as CF.recipeFromSeed plus what was chosen (race / body type / gender / age / role) and the pick fingerprint */ describe(seed: number | string | bigint, opts?: CrowdOpts | null): { recipe: Recipe; meta: CrowdMeta };
+  /** the documented PRNG: named stream of a seed (cf-crowd-prng/1) */ rng(seed: number | string | bigint, stream?: string): CrowdRng }

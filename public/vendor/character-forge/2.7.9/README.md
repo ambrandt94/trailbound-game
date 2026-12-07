@@ -1,5 +1,7 @@
-# Character Forge runtime 2.4.0: README (API below; changes in CHANGELOG.md; licences in LICENSES.md; tests in runtime_v2/test)
+# Character Forge runtime 2.7.9: README (API below; changes in CHANGELOG.md; licences in LICENSES.md; tests in runtime_v2/test)
 
+> **2.7.9:** crowd recipes: `CF.recipeFromSeed(seed, { race, bodyType, role, gender, age })` gives the same NPC for the same seed in every run and version (frozen spec `cf-crowd/1`, documented PRNG, builtin garments only; roles: villager farmer laborer merchant innkeeper smith guard noble scholar mage ranger traveler beggar child). `CF.crowd.describe(seed, opts)` also returns what was chosen. See API.md "Crowd recipes (2.7.9)".
+>
 > **2.7.2:** layer priority + occlusion: mesh pieces under a higher layer (board shorts under a coat) tuck under it / are culled where covered, outer layers never grow (`CF.setLayerOcclusion`, `CF.setItemPriority`, recipe `outfit[slot].priority`). See API.md "Layer priority and occlusion".
 >
 > **2.7.1:** slot hover highlight for wardrobe screens (`body.highlightSlot`, `clearHighlight`, `CF.setHighlightStyle`): stylized rim / outline over the piece in a slot, never a recolour. See API.md "Slot highlight".
@@ -140,3 +142,11 @@ CF.animSets();   // { ki: { registered, loaded, clips } }
 - `registerAnimSet(name: 'ki', urlOrLoader)`: a string is the pack folder URL (or the manifest URL); files are fetched from it with `init({fetch})` / global fetch. The manifest's `sha256` is checked when `crypto.subtle` exists.
 - Building with a `+ki` policy and no registered pack throws `CF_ANIMSET_MISSING`.
 - Known issue (from the KI retarget checks): long hair is rigid on Head, so `long_straight` sinks into the shoulders in KI clips (built-in clips are fine).
+
+## Crowd NPCs from a seed (2.7.9)
+```js
+const recipe = CF.recipeFromSeed(npc.seed, { race: 'orc', role: 'guard' });   // same seed + options -> same recipe, forever (spec cf-crowd/1)
+const { meta } = CF.crowd.describe(npc.seed);                                 // meta.race / role / age / gender / sets / pickHash
+const body = await CF.build(recipe);                                          // no kits to load; recipes serialize and hash like any other
+```
+All 17 races and 3 body types, 14 roles (`CF.crowd.roles()`), 4 ages including a short slim child. Options are optional; unknown ones throw `CF_CROWD`. See API.md for the PRNG definition and the role -> wardrobe-set table.

@@ -3,7 +3,7 @@
  "name": "character-forge",
  "engine": {
   "name": "character-forge",
-  "version": "2.7.8"
+  "version": "2.7.9"
  },
  "generator": {
   "version": 1
@@ -169,6 +169,21 @@
   ],
   "needs": "kit traveler"
  },
+ "crowd": {
+  "since": "2.7.9",
+  "spec": "cf-crowd/1",
+  "prng": "cf-crowd-prng/1",
+  "api": [
+   "recipeFromSeed",
+   "crowd.describe",
+   "crowd.rng",
+   "crowd.races",
+   "crowd.roles",
+   "crowd.ages",
+   "crowd.roleSets"
+  ],
+  "note": "deterministic seed -> recipe; builtin garments only (no kits); frozen tables"
+ },
  "voice": {
   "format": "cf-voice/1",
   "api": [
@@ -204,36 +219,32 @@
  },
  "files": {
   "API.md": {
-   "bytes": 39099,
-   "sha256": "5559eba90246c0fdfd0d42268812bbccf8b0a5e85e055a3e357d9fb62f5623c6"
+   "bytes": 45792,
+   "sha256": "f550dbb98140f314886a6c03c47c81fa6281abb49653a8fdb3c98596f7bce703"
   },
   "CHANGELOG.md": {
-   "bytes": 30425,
-   "sha256": "421ebed112fce1efde6e2d29b43eca65179055fa79552cf97d5268c34a532eaf"
+   "bytes": 31778,
+   "sha256": "cb26f8ba0b81c360adbced7220558150cb1caf7005380b7d664438ef8a6439b5"
   },
   "LICENSES.md": {
    "bytes": 22182,
-   "sha256": "72987da3edf7867e7fb043c46d5b5728d978e38f9b2f1ed0b164f92982dae65b"
+   "sha256": "b18ab67a3b986d2f8cc26f50d2baa4e7280d36680214aca33f145d1bda7be81f"
   },
   "README.md": {
-   "bytes": 20828,
-   "sha256": "15ed1d5fd8b15b5702253a3eef49c191c3de082dc1f7ba7f11b9994b7ae8ac4a"
-  },
-  "SHA256SUMS": {
-   "bytes": 24224,
-   "sha256": "c593dac87878d5a3082d0f82d7c45571c2afb46c83f283f0dad69fe59e8a7d75"
+   "bytes": 21944,
+   "sha256": "29374e89c0758dafbe1357fc12c5c9efe75213aa6721da4f3712cb1983432261"
   },
   "assets.json": {
    "bytes": 18671,
    "sha256": "c92ccfd708b497b8a95ae54539a98f66361952b2b1abd1431e8947acfde33bfe"
   },
   "cf-runtime.d.ts": {
-   "bytes": 26392,
-   "sha256": "d6c676a8fc3cdd8f49e11e1d79dad7aceeee2c65c8134c97e4ceae2cdd169b64"
+   "bytes": 29961,
+   "sha256": "efab419b6b19fef4afbe0eb1156da3a2f43b009d6ccd282a7a03aa8af7e6ee2a"
   },
   "cf-runtime.mjs": {
-   "bytes": 251621,
-   "sha256": "9c95e8f32166c89b449c53aaf0550bfff7c1f17c60405ddb4059f04ece37f3b1"
+   "bytes": 280249,
+   "sha256": "685cfe64c8057cd5cec2ce818b2945d5b9ed1e8550b4214f498de65726ee450a"
   },
   "cf_voice_bank.bin": {
    "bytes": 880899,
@@ -247,25 +258,25 @@
    "bytes": 1030057,
    "sha256": "43f56614c81a4527a6af2d196b0ca0ce784eb60f3f0e5c32acfed07bd316b6cf"
   },
-  "chunks/chunk-BPAX2BS3.mjs": {
-   "bytes": 4668,
-   "sha256": "bc44c31cfb3fe9b5f517aab1b03fc4d152de63233cbcf68ff5305bbe14190a81"
-  },
-  "chunks/chunk-CQPAVB4F.mjs": {
+  "chunks/chunk-HKSMMKD3.mjs": {
    "bytes": 17079,
-   "sha256": "0ead0a4bb5244b849648d1d261ccc9592274a6d49d6ff1abeebb293cb44086f6"
+   "sha256": "5f176d9a7213889f61a9a623ae4259efd73f8134e382a97dd59e7587acd5bec2"
   },
-  "chunks/chunk-TZRCN6QT.mjs": {
+  "chunks/chunk-N5PBFM5S.mjs": {
+   "bytes": 4925,
+   "sha256": "1920cfc8ba4879a6f5e59c73c8484574413c351d4ad1dc5a71058357ec1326d7"
+  },
+  "chunks/chunk-TMNVTCEI.mjs": {
    "bytes": 71979,
-   "sha256": "5a70e0f4a43ad88bc16c6f153bb8564be3b10f0ea7b3f3a8eaf77020fbc735ca"
+   "sha256": "490fd15033bd3848fdc5d3caca79a002af076e772a96edd00a20c8d4260fc48e"
   },
-  "chunks/engine_entry-IVV6QMUS.mjs": {
+  "chunks/engine_entry-VH7UQ4OW.mjs": {
    "bytes": 246850,
-   "sha256": "a4fa6b6334629d67a14c94d2dc9cc2765309c07c84bfedc500d9642e88a659bd"
+   "sha256": "7b467b8b16b3e036e1f49e621dbbc90413e99cf9167f8b1b5e0296ebde975a0f"
   },
-  "chunks/kitmesh-IANNG3DY.mjs": {
+  "chunks/kitmesh-ZPUQWCHK.mjs": {
    "bytes": 16339,
-   "sha256": "70c66c57c8277ed2b0cadeca9f714d7760866532e5d79c38a7855cf37a0555d0"
+   "sha256": "a218429a47d81c86750810bc5c68a8e2ecfe580934d7e747c3cd2fdeca5786a2"
   },
   "kits/materials.json": {
    "bytes": 24534,
@@ -756,5 +767,5 @@
    "sha256": "6a9563efbbbf34f7f58cc2a04e68794b262180482799e3f38d1c52da64aa018d"
   }
  },
- "builtAt": "2026-12-05T05:16:59.985Z"
+ "builtAt": "2026-12-05T06:35:33.718Z"
 }
