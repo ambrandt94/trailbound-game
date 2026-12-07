@@ -22,13 +22,17 @@
  */
 import * as THREE from 'three';
 import {
+  applyCrowdOverride,
   crowdCapFor,
   crowdLookFor,
   crowdTier,
   CROWD_CAP_BY_TIER,
+  type CrowdAge,
   type CrowdLook,
   type CrowdLookBlock,
+  type CrowdLookOverride,
 } from '../../core/people/crowd-looks';
+import { isForgeRace, type ForgeRaceId } from '../../core/people/races';
 import type { SettlementTierId } from '../../core/world/settlement-tiers';
 import {
   buildCrowdAvatar,
@@ -54,6 +58,14 @@ export interface CrowdBodySettings {
   fullRateRank: number;
   /** Active crowd bodies per settlement tier. */
   caps: Record<SettlementTierId, number>;
+  /** Dev: force every member to this race ('' = settlement mix). */
+  forceRace: string;
+  /** Dev: force every member to this age ('' = settlement mix). */
+  forceAge: string;
+  /** Dev: member i gets race i % 17, so every race is on screen. */
+  allRaces: boolean;
+  /** Metres added to a winged race (imp, pixie) while it hovers in place. */
+  flyerLift: number;
 }
 
 export const DEFAULT_CROWD_BODY_SETTINGS: CrowdBodySettings = {
@@ -64,6 +76,10 @@ export const DEFAULT_CROWD_BODY_SETTINGS: CrowdBodySettings = {
   shadows: false,
   fullRateRank: 16,
   caps: { ...CROWD_CAP_BY_TIER },
+  forceRace: '',
+  forceAge: '',
+  allRaces: false,
+  flyerLift: 0.12,
 };
 
 export interface CrowdBodyStats {
@@ -87,6 +103,12 @@ export interface CrowdBodyStats {
   midMode: MidMode;
   cap: number;
   tier: string;
+  /** Distinct races among members drawn as full bodies or impostors. */
+  racesShown: number;
+  children: number;
+  elders: number;
+  /** Builds that went through `CF.recipeFromSeed`. */
+  seeded: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -152,13 +174,20 @@ interface CacheEntry {
   body: AvatarBody;
   owner: Handle | null;
   used: number;
+  /** Race metrics with the crowd age scale (`meta.scale`) folded into `scale`. */
   metrics: ForgeRaceMetrics | null;
+  /** Winged race: hovers in place, never ground-snapped. */
+  flyer: boolean;
   shadowed: boolean;
 }
 
 interface Handle {
   arch: CrowdArch | null;
+  /** Settlement look before dev overrides. */
+  base: CrowdLook | null;
   look: CrowdLook | null;
+  /** Current flyer lift in metres, eased toward the target. */
+  lift: number;
   seed: number;
   x: number;
   y: number;
@@ -185,6 +214,12 @@ const cache = new Map<number, CacheEntry>();
 const looks = new Map<number, CrowdLook>();
 const pending = new Map<number, { look: CrowdLook; full: boolean; d2: number }>();
 let building = false;
+/** Frames to wait before the next build starts. Spreads builds across frames. */
+let buildCooldown = 0;
+let seededCount = 0;
+/** Built bodies waiting for their impostor capture (one per frame). */
+const captureQueue: number[] = [];
+let override: CrowdLookOverride | null = null;
 let builtCount = 0;
 let buildMsSum = 0;
 let buildMsMax = 0;
@@ -217,6 +252,7 @@ interface SlotRec {
   slot: number;
   used: number;
   seed: number;
+  flyer: boolean;
 }
 
 interface Atlas {
@@ -241,7 +277,14 @@ let atlas: Atlas | null = null;
 const templates = new Map<string, number>();
 
 function templateKeys(look: CrowdLook): string[] {
-  return [`${look.race}|${look.bodyType}|${look.role}`, `${look.race}|${look.bodyType}`, look.race];
+  const kid = look.age === 'child' ? 'k' : 'g';
+  const keys = [
+    `${look.race}|${look.bodyType}|${look.role}`,
+    `${look.race}|${kid}|${look.bodyType}`,
+    `${look.race}|${kid}`,
+  ];
+  if (kid === 'k') keys.push('k');
+  return keys;
 }
 
 function impostorSlot(a: Atlas, h: Handle): SlotRec | null {
@@ -448,7 +491,7 @@ function capture(entry: CacheEntry): boolean {
     let slot = a.free.pop();
     if (slot === undefined) slot = evictSlot(a);
     if (slot === undefined) return false;
-    rec = { slot, used: clock, seed: entry.seed };
+    rec = { slot, used: clock, seed: entry.seed, flyer: entry.flyer };
     a.slots.set(entry.seed, rec);
   }
   const renderer = a.renderer;
@@ -536,6 +579,32 @@ function evictSlot(a: Atlas): number | undefined {
 /* ------------------------------------------------------------------ */
 /* Recipes, builds, cache                                              */
 
+function currentOverride(): CrowdLookOverride | null {
+  const race = isForgeRace(settings.forceRace) ? (settings.forceRace as ForgeRaceId) : null;
+  const age = ['child', 'young', 'adult', 'elder'].includes(settings.forceAge)
+    ? (settings.forceAge as CrowdAge)
+    : null;
+  if (!race && !age && !settings.allRaces) return null;
+  return { race, age, allRaces: settings.allRaces };
+}
+
+/** Re-apply the dev overrides to every live member. Bodies of the old look go back to the cache. */
+function relook(): void {
+  const next = currentOverride();
+  if (JSON.stringify(next) === JSON.stringify(override)) return;
+  override = next;
+  pending.clear();
+  for (const h of live) {
+    if (!h.base) continue;
+    h.look = applyCrowdOverride(h.base, override);
+    if (h.look.seed !== h.seed) {
+      if (h.rep === 'full') setRep(h, 'none');
+      h.seed = h.look.seed;
+      h.shownSeed = -1;
+    }
+  }
+}
+
 function lookOf(arch: CrowdArch | null): CrowdLook | null {
   if (!arch) return null;
   if (arch.look) return arch.look;
@@ -560,6 +629,7 @@ function metricsOf(body: AvatarBody): ForgeRaceMetrics | null {
 
 function request(h: Handle, full: boolean): void {
   if (!h.look) return;
+  if (captureQueue.includes(h.seed)) return;
   const prev = pending.get(h.seed);
   if (prev) {
     prev.full = prev.full || full;
@@ -570,6 +640,10 @@ function request(h: Handle, full: boolean): void {
 }
 
 function pumpBuilds(): void {
+  if (buildCooldown > 0) {
+    buildCooldown--;
+    return;
+  }
   if (building || !pending.size || !settings.enabled || !forgeReady().ok) return;
   let best: number | null = null;
   let bestScore = Infinity;
@@ -586,17 +660,22 @@ function pumpBuilds(): void {
   building = true;
   const gen = generation;
   const started = performance.now();
-  let recipe;
+  let made;
   try {
-    recipe = generateCrowdRecipe(job.look);
+    made = generateCrowdRecipe(job.look);
   } catch {
     building = false;
     return;
   }
+  const { recipe, meta } = made;
   void buildCrowdAvatar(recipe, { texSize: 128, budgetMs: 6 }).then((body) => {
     building = false;
     if (!body) return;
     const ms = performance.now() - started;
+    // CF builds run long synchronous steps (about 45 ms median, worst near
+    // 900 ms headless). Give the next frames to the game before the next one.
+    buildCooldown = ms > 120 ? 6 : ms > 40 ? 3 : 1;
+    if (meta) seededCount++;
     builtCount++;
     buildMsSum += ms;
     buildMsMax = Math.max(buildMsMax, ms);
@@ -610,7 +689,8 @@ function pumpBuilds(): void {
       body,
       owner: null,
       used: clock,
-      metrics: metricsOf(body),
+      metrics: scaledMetrics(metricsOf(body), meta?.scale ?? 1),
+      flyer: !!metricsOf(body)?.flyer,
       shadowed: false,
     };
     body.object3D.visible = false;
@@ -618,9 +698,27 @@ function pumpBuilds(): void {
     body.object3D.userData.tbPerson = 1;
     group.add(body.object3D);
     cache.set(entry.seed, entry);
-    capture(entry);
+    // Capture on a later frame so a build and an 8-view bake never share one.
+    captureQueue.push(entry.seed);
     trimCache();
   });
+}
+
+/** Fold the crowd age scale into the race scale, so the presentation and stride use the real size. */
+function scaledMetrics(m: ForgeRaceMetrics | null, ageScale: number): ForgeRaceMetrics | null {
+  if (!m) return null;
+  if (!(ageScale > 0) || ageScale === 1) return m;
+  return { ...m, scale: (m.scale && m.scale > 0 ? m.scale : 1) * ageScale };
+}
+
+function pumpCaptures(): void {
+  while (captureQueue.length) {
+    const e = cache.get(captureQueue.shift()!);
+    if (e) {
+      capture(e);
+      return;
+    }
+  }
 }
 
 function cacheLimit(): number {
@@ -649,6 +747,7 @@ function clearCache(): void {
   looks.clear();
   templates.clear();
   recapQueue.length = 0;
+  captureQueue.length = 0;
   if (atlas) {
     atlas.slots.clear();
     atlas.free.length = 0;
@@ -695,7 +794,9 @@ function setRep(h: Handle, rep: Rep): void {
 function makeHandle(): Handle {
   const h: Handle = {
     arch: null,
+    base: null,
     look: null,
+    lift: 0,
     seed: 0,
     x: 0,
     y: 0,
@@ -730,7 +831,9 @@ function makeHandle(): Handle {
     apply(arch: CrowdArch) {
       setRep(h, 'none');
       h.arch = arch;
-      h.look = lookOf(arch);
+      h.base = lookOf(arch);
+      h.look = h.base ? applyCrowdOverride(h.base, override) : null;
+      h.lift = 0;
       h.seed = h.look ? h.look.seed : (arch?.seed ?? 0) >>> 0;
       h.alive = true;
       live.add(h);
@@ -753,6 +856,7 @@ function makeHandle(): Handle {
       h.alive = false;
       live.delete(h);
       h.arch = null;
+      h.base = null;
       h.look = null;
       if (!pool.includes(h)) pool.push(h);
     },
@@ -842,7 +946,8 @@ function flush(): void {
     if (want === 'impostor' && a) {
       if (!a.slots.has(h.seed)) {
         const e = cache.get(h.seed);
-        if (!e || !capture(e)) request(h, false);
+        if (!e) request(h, false);
+        else if (!captureQueue.includes(h.seed)) captureQueue.push(h.seed);
       }
       const rec = impostorSlot(a, h);
       if (rec) {
@@ -867,6 +972,7 @@ function flush(): void {
     a.cellAttr.needsUpdate = true;
   }
   fallback?.flush?.();
+  pumpCaptures();
   pumpRecapture();
   pumpBuilds();
 }
@@ -900,7 +1006,8 @@ function writeImpostor(a: Atlas, h: Handle, rec: SlotRec, i: number): number {
   const col = (rec.slot % SLOT_PER_ROW) * DIRS + d;
   const row = Math.floor(rec.slot / SLOT_PER_ROW);
   const bob = h.moving ? Math.abs(Math.sin(h.phase)) * 0.05 : 0;
-  _v.set(h.x, h.y + bob, h.z);
+  const lift = rec.flyer && !h.moving ? settings.flyerLift : 0;
+  _v.set(h.x, h.y + bob + lift, h.z);
   _m.compose(_v, _q.identity(), _s);
   a.mesh.setMatrixAt(i, _m);
   a.cellAttr.setXY(i, col, row);
@@ -923,7 +1030,11 @@ function poseFull(h: Handle, dt: number): void {
   e.used = clock;
   const obj = e.body.object3D;
   obj.visible = true;
-  obj.position.set(h.x, h.y, h.z);
+  // Winged races hover in place (the Hover clip adds 34-55 mm of its own);
+  // never snap them to the ground. Walk and Run stay planted.
+  const liftTo = e.flyer && !h.moving ? settings.flyerLift : 0;
+  h.lift += (liftTo - h.lift) * Math.min(1, dt * 6);
+  obj.position.set(h.x, h.y + h.lift, h.z);
   obj.rotation.y = h.yaw;
   const pose = forgePresentation(e.metrics, h.moving ? 1.35 : 0);
   obj.scale.setScalar(pose.scale);
@@ -1035,6 +1146,7 @@ export function setCrowdBodySettings(patch: Partial<CrowdBodySettings>): void {
   settings.fullCount = Math.max(0, Math.round(settings.fullCount));
   if (settings.fullCount !== before) trimCache();
   if (patch.shadows !== undefined) for (const e of cache.values()) if (e.owner) applyShadow(e);
+  relook();
   rankAcc = 1;
   const cap = settings.caps[currentTier];
   if (patch.caps && cap !== currentCap) {
@@ -1049,7 +1161,15 @@ export function crowdBodyStats(): CrowdBodyStats {
   let impostor = 0;
   let peg = 0;
   let hidden = 0;
+  let children = 0;
+  let elders = 0;
+  const races = new Set<string>();
   for (const h of live) {
+    if ((h.rep === 'full' || h.rep === 'impostor') && h.look) {
+      races.add(h.look.race);
+      if (h.look.age === 'child') children++;
+      else if (h.look.age === 'elder') elders++;
+    }
     if (h.rep === 'full') full++;
     else if (h.rep === 'impostor') impostor++;
     else if (h.rep === 'peg') peg++;
@@ -1076,6 +1196,10 @@ export function crowdBodyStats(): CrowdBodyStats {
     midMode: settings.midMode,
     cap: currentCap,
     tier: currentTier,
+    racesShown: races.size,
+    children,
+    elders,
+    seeded: seededCount,
   };
 }
 

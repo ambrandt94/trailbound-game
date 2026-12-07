@@ -13,6 +13,7 @@ import type {
   CharacterBackend,
   CharacterPlatform,
   CreatorPoseMeta,
+  CrowdRecipeMeta,
 } from './backends/types';
 import { characterForgeV2Paths } from './cf-pin';
 
@@ -467,31 +468,51 @@ export function generateRecipe(options: {
 }
 
 /**
- * Seeded crowd recipe. Same seed and look, same person. Goes through
- * `randomRecipe` so the role, tier, and richness pick the outfit.
+ * Seeded crowd recipe. Same NPC id and look, same person.
+ *
+ * On Character Forge 2.7.9 and later this is `CF.recipeFromSeed` (spec
+ * cf-crowd/1), seeded with the NPC id, and `meta.scale` is the size to put on
+ * the body root (children are 0.70..0.80). An older runtime goes through
+ * `randomRecipe` with the look's race, role, tier and richness, and `meta` is null.
  */
 export function generateCrowdRecipe(look: {
   seed: number;
+  npcId?: string;
   race: string;
-  bodyType: 'masc' | 'fem';
+  gender?: 'm' | 'f' | 'n';
+  bodyType: 'masc' | 'fem' | 'neutral';
   role: string;
+  age?: 'child' | 'young' | 'adult' | 'elder';
   tier: string;
   richness: number;
-}): CharacterRecipe {
+}): { recipe: CharacterRecipe; meta: CrowdRecipeMeta | null } {
   if (!backend || !status.ok) throw new Error(status.reason || 'forge is not ready');
   const generatorVersion = backend.catalog()?.generatorVersion ?? 1;
+  const crowd = backend.crowdRecipe?.(look.npcId ?? look.seed >>> 0, {
+    race: look.race,
+    gender: look.gender,
+    role: look.role,
+    age: look.age,
+  });
+  if (crowd) {
+    return {
+      recipe: wrapRecipe(crowd.recipe as EngineRecipe, look.seed, generatorVersion),
+      meta: crowd.meta,
+    };
+  }
+  const bodyType = look.bodyType === 'fem' ? 'fem' : 'masc';
   const engine = backend.generate({
     seed: look.seed >>> 0,
     profileEntry: CROWD_PROFILE_ENTRY,
     generatorVersion,
     race: look.race,
-    gender: look.bodyType === 'fem' ? 'f' : 'm',
-    bodyType: look.bodyType,
-    role: look.role,
+    gender: bodyType === 'fem' ? 'f' : 'm',
+    bodyType,
+    role: look.role === 'child' ? 'villager' : look.role,
     tier: look.tier,
     richness: look.richness,
   });
-  return wrapRecipe(engine as EngineRecipe, look.seed, generatorVersion);
+  return { recipe: wrapRecipe(engine as EngineRecipe, look.seed, generatorVersion), meta: null };
 }
 
 /**
