@@ -95,7 +95,7 @@ vi.mock('../../src/render/characters/forge', async (importOriginal) => {
 });
 
 beforeAll(() => {
-  // The paperdoll runs on the default runtime (Character Forge 2.7.8).
+  // The paperdoll runs on the default runtime (Character Forge 2.7.9).
   (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL(
     `${window.location.origin}${window.location.pathname}`,
   );

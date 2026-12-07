@@ -1,5 +1,5 @@
 /**
- * Character Forge 2.7.8 backend. This is the only file that imports the
+ * Character Forge 2.7.9 backend. This is the only file that imports the
  * runtime or calls `CF.*`.
  *
  * Animation policy stays `cf`. Locomotion defaults to `full`, so Idle, Walk,
@@ -193,7 +193,7 @@ interface Cf2Api {
     pairWith?: string | null;
     anchor?: { bones?: string[] };
   } | null;
-  /** 2.7.8: creator pose clip data (durations, event times, contact / anchor meta). */
+  /** 2.7.9: creator pose clip data (durations, event times, contact / anchor meta). */
   creatorPoses?(): CreatorPosesReport;
   /** 2.7.1+: unknown keys throw (`CF_HIGHLIGHT`). */
   setHighlightStyle?(style: { color?: string; rim?: number; speed?: number }): void;
