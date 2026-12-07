@@ -1,5 +1,5 @@
 /**
- * Character Forge 2.7.0 backend. This is the only file that imports the
+ * Character Forge 2.7.8 backend. This is the only file that imports the
  * runtime or calls `CF.*`.
  *
  * Animation policy stays `cf`. Locomotion defaults to `full`, so Idle, Walk,
@@ -47,6 +47,7 @@ import type {
   CharacterGenerateRequest,
   CharacterLighting,
   CharacterSocket,
+  CreatorPoseMeta,
 } from './types';
 
 /** Trailbound sun from the v2 lighting table (`dirs.tb_sun`). View space, like v1 `pixelSun`. */
@@ -184,7 +185,10 @@ interface Cf2Api {
     pairWith?: string | null;
     anchor?: { bones?: string[] };
   } | null;
-  setHighlightStyle?(style: { color?: string; intensity?: number; speed?: number }): void;
+  /** 2.7.8: creator pose clip data (durations, event times, contact / anchor meta). */
+  creatorPoses?(): CreatorPosesReport;
+  /** 2.7.1+: unknown keys throw (`CF_HIGHLIGHT`). */
+  setHighlightStyle?(style: { color?: string; rim?: number; speed?: number }): void;
   listSlots(options?: { race?: string; withGarments?: boolean }): Array<{
     id?: string;
     label?: string;
@@ -293,9 +297,22 @@ export function createV2Backend(): CharacterBackend {
       pack = await packPromise;
       api = next;
       catalog = readCatalog(next);
-      // 2.7.1 owns this. Until then the local rim shader reads the same style.
-      if (typeof next.setHighlightStyle === 'function') next.setHighlightStyle(highlightStyle());
-      else setHighlightStyle(highlightStyle());
+      // 2.7.1+ owns the slot highlight. Its style keys differ from the local
+      // stand-in: `rim` is the strength and `speed` is pulses per second (the
+      // local shader's speed is radians per second). A refused style keeps the
+      // runtime defaults rather than failing init.
+      if (typeof next.setHighlightStyle === 'function') {
+        const local = highlightStyle();
+        try {
+          next.setHighlightStyle({
+            color: local.color,
+            rim: local.intensity,
+            speed: local.speed / (2 * Math.PI),
+          });
+        } catch (error) {
+          console.warn('Character Forge highlight style refused', error);
+        }
+      } else setHighlightStyle(highlightStyle());
       if (options.profile) {
         const report = profileReport(next.validateProfile(options.profile));
         if (!report.ok) console.warn('trailbound character profile', report.errors);
@@ -474,6 +491,12 @@ export function createV2Backend(): CharacterBackend {
         },
         socket(name: CharacterSocket) {
           return body.socket(name);
+        },
+        poseMeta(name: string) {
+          // Anchors are in human rig units: scale by this race's height.
+          const raceScale =
+            humanM && humanM > 0 && body.info?.heightM ? body.info.heightM / humanM : 1;
+          return creatorPoseMeta(api?.creatorPoses?.() ?? null, name, raceScale);
         },
         setRecipe(next) {
           glow?.clear();
@@ -1341,4 +1364,46 @@ function recipeNeedsTraveler(recipe: unknown): boolean {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+interface CreatorPosesReport {
+  names?: string[];
+  loaded?: boolean;
+  error?: string | null;
+  clips?: Record<
+    string,
+    {
+      duration?: number;
+      events?: Array<{ t: number; name: string }>;
+      meta?: Record<string, unknown>;
+    }
+  > | null;
+}
+
+function vec3(value: unknown, scale = 1): [number, number, number] | null {
+  if (!Array.isArray(value) || value.length !== 3) return null;
+  const [x, y, z] = value as unknown[];
+  if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') return null;
+  return [x * scale, y * scale, z * scale];
+}
+
+/** One clip's `CF.creatorPoses()` entry, anchors scaled to this body. */
+export function creatorPoseMeta(
+  report: CreatorPosesReport | null,
+  name: string,
+  raceScale: number,
+): CreatorPoseMeta | null {
+  const clip = report?.clips?.[name];
+  if (!clip || typeof clip.duration !== 'number') return null;
+  const meta = clip.meta ?? {};
+  const contact = isRecord(meta.contact) ? meta.contact : null;
+  const anchor = isRecord(meta.anchor) ? meta.anchor : null;
+  return {
+    duration: clip.duration,
+    events: Array.isArray(clip.events) ? clip.events : [],
+    contactBone: typeof contact?.bone === 'string' ? contact.bone : null,
+    handOffset: vec3(contact?.handLocalOffset),
+    wrist: vec3(anchor?.handR_wrist_rest, raceScale),
+    fingertip: vec3(anchor?.handR_fingertip_rest, raceScale),
+  };
 }

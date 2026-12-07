@@ -8,7 +8,12 @@ import type { AvatarEngine, PlayerAvatar, PlayerProfileEntry } from '../../core/
 import { clipTimeScale } from '../../core/state/area-pace';
 import { WALK_MAX_MPS } from '../area/locomotion';
 import { createCharacterBackend } from './backends/select';
-import type { BuiltCharacter, CharacterBackend, CharacterPlatform } from './backends/types';
+import type {
+  BuiltCharacter,
+  CharacterBackend,
+  CharacterPlatform,
+  CreatorPoseMeta,
+} from './backends/types';
 import { characterForgeV2Paths } from './cf-pin';
 
 export interface ForgeStatus {
@@ -309,6 +314,10 @@ export interface AvatarBody {
    * (0..1). `null` stops it. False when this body has no such clip.
    */
   poseLoop?(name: string | null, weight: number): boolean;
+  /** Loop time of the playing creator pose, or null when none plays. */
+  poseTime?(): number | null;
+  /** CF 2.7.8 creator pose data (event times, contact bone, resting-hand anchor). */
+  poseMeta?(name: string): CreatorPoseMeta | null;
   /** Attachment point. Null on the placeholder pawn and on runtimes without sockets. */
   socket(name: AvatarSocket): THREE.Object3D | null;
   /** Bones for a wardrobe slot or region. Empty on the placeholder pawn. */
@@ -1006,6 +1015,12 @@ function wrapForge(built: BuiltCharacter, hash: string): AvatarBody {
       rest?.setEffectiveWeight(1 - w);
       return true;
     },
+    poseTime() {
+      return posed ? posed.time : null;
+    },
+    poseMeta(name) {
+      return built.poseMeta?.(name) ?? null;
+    },
     socket(name) {
       return built.socket?.(name) ?? null;
     },
@@ -1452,7 +1467,7 @@ export interface ForgeStageLight {
   hue: number;
 }
 
-/** Character Forge 2.7.0 defaults for the keys `aimForgeSun` does not set. */
+/** Character Forge 2.7.8 defaults for the keys `aimForgeSun` does not set. */
 const FORGE_LIGHT_DEFAULTS = { edge: 0.06, pattern: 4, hue: 20 } as const;
 
 export function setForgeStageLight(light: ForgeStageLight | null): void {

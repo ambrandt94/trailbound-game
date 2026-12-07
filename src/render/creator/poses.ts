@@ -13,10 +13,24 @@ import type { BackdropId } from './backdrops';
  * runtime; nothing here needs to change when the clips arrive.
  */
 
+/** CF 2.7.8 `CF.creatorPoses()` data for one clip (anchors in the body's local space). */
+export interface PoseMeta {
+  duration: number;
+  events: ReadonlyArray<{ t: number; name: string }>;
+  contactBone: string | null;
+  handOffset: readonly [number, number, number] | null;
+  wrist: readonly [number, number, number] | null;
+  fingertip: readonly [number, number, number] | null;
+}
+
 export interface PoseSource {
   clipNames(): readonly string[];
   /** Play `name` at `weight` over the rest clip. False when the body lacks it. */
   poseLoop?(name: string | null, weight: number): boolean;
+  /** Loop time of the playing pose clip. */
+  poseTime?(): number | null;
+  /** Event times and anchors for a pose clip. */
+  poseMeta?(name: string): PoseMeta | null;
 }
 
 type Axis = 'x' | 'y' | 'z';
@@ -206,6 +220,16 @@ export class PoseDriver {
   mode(): PoseMode {
     if (!this.shown || this.weight <= 0) return 'off';
     return this.hasClip(this.shown) ? 'clip' : 'placeholder';
+  }
+
+  /** Runtime pose data for a backdrop's clip (null on the placeholder). */
+  meta(id: BackdropId): PoseMeta | null {
+    return this.source?.poseMeta?.(this.clips[id]) ?? null;
+  }
+
+  /** Loop time of the playing clip, or null on the placeholder. */
+  clipTime(): number | null {
+    return this.lastClip ? (this.source?.poseTime?.() ?? null) : null;
   }
 
   hasClip(id: BackdropId): boolean {

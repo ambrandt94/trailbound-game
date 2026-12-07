@@ -1,7 +1,7 @@
 /**
  * Character engine seam. `forge.ts` talks to this, never to a Forge runtime.
  *
- * `backends/v2.ts` wraps Character Forge 2.7.0. The method map:
+ * `backends/v2.ts` wraps Character Forge 2.7.8. The method map:
  *
  *   CF.init({ THREE, baseUrl })                          -> init
  *   randomRecipe(seed, { race, bodyType, role, tier,
@@ -88,6 +88,22 @@ export interface CharacterBuildOptions {
 
 export type CharacterSocket = 'hand_l' | 'hand_r' | 'back' | 'belt' | 'head';
 
+/**
+ * Character Forge 2.7.8 `CF.creatorPoses()` data for one clip. Anchor points are
+ * Root-relative in the body's object3D space, already multiplied by the race scale.
+ */
+export interface CreatorPoseMeta {
+  duration: number;
+  events: ReadonlyArray<{ t: number; name: string }>;
+  /** Contact bone (Hand_R on the meadow lean, Hand_L for the grove firefly). */
+  contactBone: string | null;
+  /** Offset from the contact bone in its local space (the firefly fingertip socket). */
+  handOffset: readonly [number, number, number] | null;
+  /** Resting wrist and fingertip (meadow lean). */
+  wrist: readonly [number, number, number] | null;
+  fingertip: readonly [number, number, number] | null;
+}
+
 /** What `build` returns. v1 fills object3D, mixer, clips, play, dispose, and info. */
 export interface BuiltCharacter {
   object3D: Object3D;
@@ -98,6 +114,8 @@ export interface BuiltCharacter {
   setTimeScale?(scale: number): void;
   /** v2 attachment point. */
   socket?(name: CharacterSocket): Object3D | null;
+  /** 2.7.8 creator pose anchors and event times. Null when the runtime has no data for it. */
+  poseMeta?(name: string): CreatorPoseMeta | null;
   /** v2 live recipe swap. */
   setRecipe?(recipe: unknown): void;
   /** v2 live colour. Returns the runtime recipe. */
@@ -145,9 +163,9 @@ export interface CharacterEquipResult {
 
 /** v2 `setLighting`. Modes are `current`, `tb`, and `flat` (`pixel` aliases `tb`). */
 export interface CharacterLighting {
-  /** Dither zone width at each band edge (N·L). 2.7.0 default 0.06. */
+  /** Dither zone width at each band edge (N·L). 2.7.8 default 0.06. */
   edge?: number;
-  /** Bayer pattern: below 3 is 2x2, otherwise 4x4. 2.7.0 default 4. */
+  /** Bayer pattern: below 3 is 2x2, otherwise 4x4. 2.7.8 default 4. */
   pattern?: number;
   mode?: 'current' | 'tb' | 'flat' | 'pixel';
   sunDir?: readonly [number, number, number];

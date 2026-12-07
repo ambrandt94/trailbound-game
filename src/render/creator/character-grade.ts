@@ -146,8 +146,11 @@ export class CharacterGrade {
       if (kind === 'grade') {
         material.blending = THREE.CustomBlending;
         material.blendEquation = THREE.AddEquation;
+        // dst * src + src * dst = 2 * src * dst: the shader writes half the tint, so a tint
+        // gain above 1 (up to 2) can lift a scene's character instead of clipping at 1.
         material.blendSrc = THREE.DstColorFactor;
-        material.blendDst = THREE.ZeroFactor;
+        material.blendDst = THREE.SrcColorFactor;
+        material.toneMapped = false;
       } else {
         material.blending = THREE.AdditiveBlending;
       }
@@ -177,6 +180,16 @@ void main() {`,
 #include <opaque_fragment>`,
           );
       };
+      if (kind === 'grade') {
+        const inner = material.onBeforeCompile;
+        material.onBeforeCompile = (shader, renderer) => {
+          inner.call(material, shader, renderer);
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <dithering_fragment>',
+            '#include <dithering_fragment>\n  gl_FragColor.rgb *= 0.5;',
+          );
+        };
+      }
       material.customProgramCacheKey = () => `tb-grade-${kind}`;
       this.made.push(material);
       return material;

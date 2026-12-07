@@ -113,8 +113,10 @@ export function applyRig(
 const VERT = /* glsl */ `
 varying vec3 vW;
 varying vec3 vCol;
+varying vec2 vUv;
 #include <fog_pars_vertex>
 void main() {
+  vUv = uv;
   vec4 world = modelMatrix * vec4(position, 1.0);
   #ifdef USE_INSTANCING
     world = modelMatrix * instanceMatrix * vec4(position, 1.0);
@@ -140,8 +142,11 @@ uniform vec3 uRimDir; uniform vec3 uRimCol;
 uniform vec3 uPtPos[MAXP]; uniform vec3 uPtCol[MAXP]; uniform float uPtRange[MAXP];
 uniform float uExposure, uDither, uHue, uTexel, uGrain;
 uniform vec3 uFloor;
+uniform sampler2D uMap; uniform float uUseMap, uSwap; uniform vec2 uMapSize;
+uniform sampler2D uTop; uniform float uUseTop; uniform vec2 uTopSize, uTopOffset;
 varying vec3 vW;
 varying vec3 vCol;
+varying vec2 vUv;
 #include <common>
 #include <fog_pars_fragment>
 float sBayer2(vec2 c){ int x = int(mod(c.x, 2.)), y = int(mod(c.y, 2.)); int m[4] = int[4](0,2,3,1); return (float(m[y * 2 + x]) + .5) / 4.; }
@@ -160,7 +165,23 @@ void main() {
   vec2 g = (an.x >= an.y && an.x >= an.z ? vW.zy : an.y >= an.z ? vW.xz : vW.xy) * uTexel;
   vec2 cell = floor(g);
   float th = sBayer2(cell);
-  vec3 albedo = uAlbedo * vCol * (1. + (sHash(cell + floor(vW.y * 0.5) * 17.) - .5) * uGrain);
+  // Texture slots (Trailbound Artist TA-9). 1 = tile, world-planar at the set texel
+  // density (one texture pixel per texel cell); 2 = decal on the mesh UVs, alpha-tested.
+  vec3 base = uAlbedo;
+  if (uUseMap > 1.5) {
+    vec4 d = texture2D(uMap, vUv);
+    if (d.a < .5) discard;
+    base *= d.rgb;
+  } else if (uUseMap > .5) {
+    vec2 t = uSwap > .5 ? cell.yx : cell;
+    base *= texture2D(uMap, (t + .5) / uMapSize).rgb;
+  }
+  // Plan map for upward faces (grove dais caps): texel = g + offset, alpha 0 falls back.
+  if (uUseTop > .5 && an.y >= an.x && an.y >= an.z) {
+    vec4 p = texture2D(uTop, (cell + uTopOffset + .5) / uTopSize);
+    if (p.a >= .5) base = uAlbedo * p.rgb;
+  }
+  vec3 albedo = base * vCol * (1. + (sHash(cell + floor(vW.y * 0.5) * 17.) - .5) * uGrain);
   // Flat-face guard (as Character Forge): a facet has one N·L, so no dither there.
   float kd = dot(N, uKeyDir);
   float key = (sEdge(kd, .18, 0., th) + sEdge(kd, .42, 0., th) + sEdge(kd, .68, 0., th)) / 3.;
@@ -179,7 +200,7 @@ void main() {
   vec3 hsv = sRgb2hsv(sL2S(col));
   float shade = 1. - lit;
   hsv.x = sToward(hsv.x * 360., 250., uHue * shade) / 360.;
-  hsv.y = min(hsv.y + .07 * shade, .9);
+  hsv.y = min(hsv.y + .12 * shade, .9);
   col = sS2L(sHsv2rgb(hsv));
   col = max(col, uFloor);
   gl_FragColor = vec4(col, 1.0);
@@ -188,15 +209,42 @@ void main() {
 }
 `;
 
+export interface StageMaterialOptions {
+  vertexColors?: boolean;
+  side?: THREE.Side;
+  /** Texture slot. Tiles sample world-planar; `decal` samples the mesh UVs and alpha-tests. */
+  map?: THREE.Texture | null;
+  decal?: boolean;
+  /** Swap u and v for tiles with a grain direction (horizontal beams). */
+  swap?: boolean;
+  /** Plan map for upward faces, positioned in texels (`offset` is added to the world texel). */
+  top?: { map: THREE.Texture; offset: readonly [number, number] } | null;
+}
+
 const cache = new Map<string, THREE.ShaderMaterial>();
+
+function textureSize(texture: THREE.Texture, out: THREE.Vector2): void {
+  const image = texture.image as { width?: number; height?: number } | undefined;
+  if (image?.width && image.height) out.set(image.width, image.height);
+}
 
 /** Shared material per colour for one uniform block. `vertexColors` multiplies the albedo. */
 export function stageMaterial(
   uniforms: StageUniforms,
   color: string,
-  options: { vertexColors?: boolean; side?: THREE.Side } = {},
+  options: StageMaterialOptions = {},
 ): THREE.ShaderMaterial {
-  const key = `${color}|${options.vertexColors ? 1 : 0}|${options.side ?? THREE.FrontSide}`;
+  const map = options.map ?? null;
+  const top = options.top ?? null;
+  const key = [
+    color,
+    options.vertexColors ? 1 : 0,
+    options.side ?? THREE.FrontSide,
+    map?.uuid ?? '',
+    options.decal ? 'd' : '',
+    options.swap ? 's' : '',
+    top ? `${top.map.uuid}@${top.offset.join(',')}` : '',
+  ].join('|');
   const hit = cache.get(key);
   if (hit && hit.uniforms.uKeyDir === uniforms.uKeyDir) return hit;
   const material = new THREE.ShaderMaterial({
@@ -204,6 +252,14 @@ export function stageMaterial(
       ...THREE.UniformsLib.fog,
       ...uniforms,
       uAlbedo: { value: new THREE.Color(color) },
+      uMap: { value: map },
+      uUseMap: { value: map ? (options.decal ? 2 : 1) : 0 },
+      uSwap: { value: options.swap ? 1 : 0 },
+      uMapSize: { value: new THREE.Vector2(32, 32) },
+      uTop: { value: top?.map ?? null },
+      uUseTop: { value: top ? 1 : 0 },
+      uTopSize: { value: new THREE.Vector2(128, 128) },
+      uTopOffset: { value: new THREE.Vector2(...(top?.offset ?? [0, 0])) },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -211,7 +267,16 @@ export function stageMaterial(
     vertexColors: options.vertexColors === true,
     side: options.side ?? THREE.FrontSide,
   });
-  material.name = `tb-stage:${color}`;
+  material.name = `tb-stage:${color}${map ? `:${map.name}` : ''}`;
+  if (map || top) {
+    // Textures load async; pick up their real pixel size once they have one.
+    const size = material.uniforms.uMapSize!.value as THREE.Vector2;
+    const topSize = material.uniforms.uTopSize!.value as THREE.Vector2;
+    material.onBeforeRender = () => {
+      if (map) textureSize(map, size);
+      if (top) textureSize(top.map, topSize);
+    };
+  }
   cache.set(key, material);
   return material;
 }
@@ -247,7 +312,10 @@ export function skyMaterial(): THREE.ShaderMaterial {
       uTop: { value: new THREE.Color() },
       uMid: { value: new THREE.Color() },
       uHor: { value: new THREE.Color() },
-      uSteps: { value: 14 },
+      uSteps: { value: 10 },
+      // Elevation (sin) where the gradient reaches the top colour. The creator camera
+      // sees about 0 to 0.3 above the horizon, so the full top/mid/horizon ramp shows.
+      uSpan: { value: 0.34 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -257,17 +325,16 @@ export function skyMaterial(): THREE.ShaderMaterial {
         gl_Position = p.xyww;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uTop, uMid, uHor; uniform float uSteps;
+      uniform vec3 uTop, uMid, uHor; uniform float uSteps, uSpan;
       varying vec3 vDir;
       float b2(vec2 c){ int x = int(mod(c.x, 2.)), y = int(mod(c.y, 2.)); int m[4] = int[4](0,2,3,1); return (float(m[y * 2 + x]) + .5) / 4.; }
       void main() {
-        float h = clamp(vDir.y, 0., 1.);
-        float t = pow(h, .7);
+        float t = clamp((vDir.y + .02) / uSpan, 0., 1.);
         float q = t * uSteps;
         float f = fract(q);
         float th = b2(floor(gl_FragCoord.xy / 2.));
         float s = (floor(q) + step(1. - .18 * th, f)) / uSteps;
-        vec3 c = s < .4 ? mix(uHor, uMid, s / .4) : mix(uMid, uTop, (s - .4) / .6);
+        vec3 c = s < .45 ? mix(uHor, uMid, s / .45) : mix(uMid, uTop, (s - .45) / .55);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

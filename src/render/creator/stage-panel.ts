@@ -29,6 +29,7 @@ export function mountCreatorStagePanel(preview: AvatarPreview): TuningPanel | nu
       poseAmount: Number(all.poseAmount ?? t.poseAmount),
       poseBlend: Number(all.poseBlend ?? t.poseBlend),
       forcePlaceholder: all.forcePlaceholder === true,
+      mirror: all.mirror !== false,
     };
     const framing: PreviewFraming = {
       fov: Number(all.fov ?? f.fov),
@@ -94,6 +95,13 @@ export function mountCreatorStagePanel(preview: AvatarPreview): TuningPanel | nu
             max: 0.2,
             step: 0.01,
             value: t.grain,
+          },
+          {
+            id: 'mirror',
+            label: 'Live mirror (B)',
+            kind: 'toggle',
+            value: t.mirror,
+            hint: 'Planar reflection into a 128x256 point-filtered target; off shows the flat card.',
           },
           {
             id: 'calmFlicker',

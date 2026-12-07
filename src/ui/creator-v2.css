@@ -1,6 +1,21 @@
 /* Creator menu v2 (README "Menu v2"): category column left, option panel right,
    backdrop strip bottom-centre. The lit stage canvas fills the screen behind it.
-   Uses the repo's v3 pixel skin sprites (v3 is the current release of skin v2.1). */
+   Uses the repo's v3 pixel skin sprites (v3 is the current release of skin v2.1).
+
+   Skin rules (Trailbound Artist, 2026-12-05):
+   - Two frame weights: the heavy plank `frame` on the option panel, the light
+     `frame_light` on every sub-panel (summary, camera, strip). v2.1 drew these at
+     16 / 8 px; v3 authors the same pair as 10 / 6 px slices shown at 1x, so they stay
+     on the integer pixel grid.
+   - Selected state is brass: a 2 px brass ring on tabs, choices and thumbnails, the
+     brass swatch frame, the brass toggle knob.
+   - Confirm is the only brass-filled button.
+
+   Creator art (Trailbound Artist TA-9, ./creator-art/, drawn on the v3 grid at native 1x;
+   the @2x files are exact nearest 2x, so the 1x files scaled by --tb-ui-scale are identical):
+   cam_zoom_in/out and cam_rotate_left/right (normal, hover, pressed, disabled; 36x36),
+   toggle_scene_on/off and toggle_pose_on/off (52x28), icon_sun/studio_grey/pose (16x16),
+   waystone_16 on the meadow strip chip. */
 
 #ui .creator.creator-v2 {
   --cv2-gap: calc(16px * var(--tb-ui-scale));
@@ -94,6 +109,7 @@
 #ui .creator-v2 .cv2-tab.on {
   color: var(--tb-cream);
   border-image-source: url('./theme/sprites/tab_selected.png');
+  box-shadow: inset 0 0 0 calc(2px * var(--tb-ui-scale)) var(--tb-brass);
 }
 
 #ui .creator-v2 .cv2-tab:disabled {
@@ -151,6 +167,17 @@
   border-image-width: calc(10px * var(--tb-ui-scale));
 }
 
+/* Light weight: sub-panels. */
+#ui .creator-v2 .cv2-summary,
+#ui .creator-v2 .cv2-cam,
+#ui .creator-v2 .cv2-strip-frame {
+  border-style: solid;
+  border-width: calc(6px * var(--tb-ui-scale));
+  border-image-source: url('./theme/sprites/frame_light.png');
+  border-image-slice: 6 fill;
+  border-image-width: calc(6px * var(--tb-ui-scale));
+}
+
 #ui .creator-v2 .cv2-panel {
   flex: 1 1 auto;
   min-height: 0;
@@ -197,9 +224,129 @@
   gap: calc(6px * var(--tb-ui-scale));
 }
 
-#ui .creator-v2 .cv2-confirm .action:first-child {
-  color: var(--tb-cream);
+#ui .creator-v2 .cv2-confirm .cv2-confirm-btn,
+#ui .creator-v2 .cv2-confirm .cv2-confirm-btn:hover {
+  gap: calc(8px * var(--tb-ui-scale));
+  color: var(--tb-ink);
+  background: var(--tb-brass);
+  background-clip: padding-box;
   border-image-source: url('./theme/sprites/button_primary.png');
+  border-image-slice: 6 8 6 8;
+  border-image-width: calc(6px * var(--tb-ui-scale)) calc(8px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-confirm .cv2-confirm-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* Pixel check mark (2 bars) before the Confirm label. */
+#ui .creator-v2 .cv2-check {
+  position: relative;
+  width: calc(14px * var(--tb-ui-scale));
+  height: calc(12px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-check::before,
+#ui .creator-v2 .cv2-check::after {
+  content: '';
+  position: absolute;
+  background: var(--tb-ink);
+}
+
+#ui .creator-v2 .cv2-check::before {
+  left: 0;
+  top: calc(6px * var(--tb-ui-scale));
+  width: calc(6px * var(--tb-ui-scale));
+  height: calc(4px * var(--tb-ui-scale));
+  transform: skewY(40deg);
+}
+
+#ui .creator-v2 .cv2-check::after {
+  left: calc(4px * var(--tb-ui-scale));
+  top: calc(2px * var(--tb-ui-scale));
+  width: calc(10px * var(--tb-ui-scale));
+  height: calc(4px * var(--tb-ui-scale));
+  transform: skewY(-45deg);
+}
+
+/* ---------- option panel content: mockup slider + swatch layout ---------- */
+#ui .creator-v2 .cv2-panel .field {
+  display: block;
+  margin: 0 0 calc(10px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-panel .field > span:first-child,
+#ui .creator-v2 .cv2-panel .cv2-slider-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: calc(4px * var(--tb-ui-scale));
+  font-size: calc(16px * var(--tb-ui-scale));
+  line-height: calc(20px * var(--tb-ui-scale));
+  text-transform: uppercase;
+}
+
+#ui .creator-v2 .cv2-panel .cv2-val {
+  color: var(--tb-muted);
+}
+
+#ui .creator-v2 .cv2-panel input[type='range'] {
+  width: 100%;
+}
+
+#ui .creator-v2 .cv2-panel .swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-panel .swatch {
+  width: calc(28px * var(--tb-ui-scale));
+  height: calc(28px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(4px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-choices.wide {
+  grid-template-columns: 1fr;
+}
+
+#ui .creator-v2 .cv2-choice {
+  box-sizing: border-box;
+  min-height: calc(32px * var(--tb-ui-scale));
+  padding: 0 calc(4px * var(--tb-ui-scale));
+  overflow: hidden;
+  color: var(--tb-ink);
+  background: var(--tb-cream);
+  font: inherit;
+  font-size: calc(16px * var(--tb-ui-scale));
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  border-style: solid;
+  border-width: calc(4px * var(--tb-ui-scale));
+  border-image-source: url('./theme/sprites/tab_normal.png');
+  border-image-slice: 4 fill;
+  border-image-width: calc(4px * var(--tb-ui-scale));
+}
+
+#ui .creator-v2 .cv2-choice:hover {
+  border-image-source: url('./theme/sprites/tab_hover.png');
+}
+
+#ui .creator-v2 .cv2-choice.on {
+  color: var(--tb-cream);
+  border-image-source: url('./theme/sprites/tab_selected.png');
+  box-shadow: inset 0 0 0 calc(2px * var(--tb-ui-scale)) var(--tb-brass);
+}
+
+#ui .creator-v2 .cv2-choice:focus-visible {
+  outline: calc(2px * var(--tb-ui-scale)) solid var(--tb-brass);
+  outline-offset: calc(1px * var(--tb-ui-scale));
 }
 
 #ui .creator-v2 .cv2-suggest {
@@ -230,14 +377,14 @@
   flex-direction: column;
   align-items: center;
   gap: calc(4px * var(--tb-ui-scale));
+  padding: calc(6px * var(--tb-ui-scale));
 }
 
 #ui .creator-v2 .cv2-cam-label {
-  color: var(--tb-cream);
+  color: var(--tb-ink);
   font-size: calc(16px * var(--tb-ui-scale));
   line-height: 1;
   text-transform: uppercase;
-  text-shadow: 1px 1px 0 var(--tb-ink);
 }
 
 #ui .creator-v2 .cv2-cam .chip {
@@ -254,12 +401,60 @@
   cursor: pointer;
 }
 
+#ui .creator-v2 .cv2-zoom-in {
+  background-image: url('./creator-art/cam_zoom_in_normal.png');
+}
+#ui .creator-v2 .cv2-zoom-in:hover,
+#ui .creator-v2 .cv2-zoom-in:focus-visible {
+  background-image: url('./creator-art/cam_zoom_in_hover.png');
+}
+#ui .creator-v2 .cv2-zoom-in:active {
+  background-image: url('./creator-art/cam_zoom_in_pressed.png');
+}
+#ui .creator-v2 .cv2-zoom-in:disabled {
+  background-image: url('./creator-art/cam_zoom_in_disabled.png');
+}
+
+#ui .creator-v2 .cv2-zoom-out {
+  background-image: url('./creator-art/cam_zoom_out_normal.png');
+}
+#ui .creator-v2 .cv2-zoom-out:hover,
+#ui .creator-v2 .cv2-zoom-out:focus-visible {
+  background-image: url('./creator-art/cam_zoom_out_hover.png');
+}
+#ui .creator-v2 .cv2-zoom-out:active {
+  background-image: url('./creator-art/cam_zoom_out_pressed.png');
+}
+#ui .creator-v2 .cv2-zoom-out:disabled {
+  background-image: url('./creator-art/cam_zoom_out_disabled.png');
+}
+
 #ui .creator-v2 .cv2-rot-left {
-  background-image: url('./theme/sprites/btn_rotate_left.png');
+  background-image: url('./creator-art/cam_rotate_left_normal.png');
+}
+#ui .creator-v2 .cv2-rot-left:hover,
+#ui .creator-v2 .cv2-rot-left:focus-visible {
+  background-image: url('./creator-art/cam_rotate_left_hover.png');
+}
+#ui .creator-v2 .cv2-rot-left:active {
+  background-image: url('./creator-art/cam_rotate_left_pressed.png');
+}
+#ui .creator-v2 .cv2-rot-left:disabled {
+  background-image: url('./creator-art/cam_rotate_left_disabled.png');
 }
 
 #ui .creator-v2 .cv2-rot-right {
-  background-image: url('./theme/sprites/btn_rotate_right.png');
+  background-image: url('./creator-art/cam_rotate_right_normal.png');
+}
+#ui .creator-v2 .cv2-rot-right:hover,
+#ui .creator-v2 .cv2-rot-right:focus-visible {
+  background-image: url('./creator-art/cam_rotate_right_hover.png');
+}
+#ui .creator-v2 .cv2-rot-right:active {
+  background-image: url('./creator-art/cam_rotate_right_pressed.png');
+}
+#ui .creator-v2 .cv2-rot-right:disabled {
+  background-image: url('./creator-art/cam_rotate_right_disabled.png');
 }
 
 /* ---------- backdrop strip (bottom-centre) ---------- */
@@ -282,8 +477,18 @@
   pointer-events: auto;
 }
 
+#ui .creator-v2 .cv2-strip-frame {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--tb-ui-scale));
+  padding: calc(6px * var(--tb-ui-scale)) calc(8px * var(--tb-ui-scale))
+    calc(12px * var(--tb-ui-scale));
+}
+
 #ui .creator-v2 .cv2-chip {
-  grid-column: 1;
+  grid-column: 1 / -1;
   justify-self: center;
   padding: calc(2px * var(--tb-ui-scale)) calc(10px * var(--tb-ui-scale));
   color: var(--tb-cream);
@@ -295,8 +500,6 @@
 }
 
 #ui .creator-v2 .cv2-thumbs {
-  grid-column: 1;
-  grid-row: 2;
   display: flex;
   gap: calc(10px * var(--tb-ui-scale));
 }
@@ -358,8 +561,6 @@
 }
 
 #ui .creator-v2 .cv2-toggles {
-  grid-column: 2;
-  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: calc(4px * var(--tb-ui-scale));
@@ -398,6 +599,33 @@
 
 #ui .creator-v2 .cv2-switch.on .cv2-toggle {
   background-image: url('./theme/sprites/toggle_on.png');
+}
+
+/* Scene/Studio: the sun knob means Scene lighting, the grey ball means Studio check. */
+#ui .creator-v2 .cv2-toggle-scene {
+  background-image: url('./creator-art/toggle_scene_on.png');
+}
+#ui .creator-v2 .cv2-switch.on .cv2-toggle-scene {
+  background-image: url('./creator-art/toggle_scene_off.png');
+}
+#ui .creator-v2 .cv2-toggle-pose {
+  background-image: url('./creator-art/toggle_pose_off.png');
+}
+#ui .creator-v2 .cv2-switch.on .cv2-toggle-pose {
+  background-image: url('./creator-art/toggle_pose_on.png');
+}
+
+#ui .creator-v2 .cv2-art-icon,
+#ui .creator-v2 .cv2-chip-icon {
+  width: calc(16px * var(--tb-ui-scale));
+  height: calc(16px * var(--tb-ui-scale));
+  image-rendering: pixelated;
+  flex: none;
+}
+
+#ui .creator-v2 .cv2-chip-icon {
+  margin-right: calc(6px * var(--tb-ui-scale));
+  vertical-align: calc(-3px * var(--tb-ui-scale));
 }
 
 /* ---------- narrow screens: stage on top, panels stacked below ---------- */
