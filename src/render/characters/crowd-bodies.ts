@@ -214,8 +214,14 @@ const cache = new Map<number, CacheEntry>();
 const looks = new Map<number, CrowdLook>();
 const pending = new Map<number, { look: CrowdLook; full: boolean; d2: number }>();
 let building = false;
-/** Frames to wait before the next build starts. Spreads builds across frames. */
-let buildCooldown = 0;
+/**
+ * Earliest time (performance.now) the next build may start. Builds run long
+ * synchronous steps, so each one is followed by a short gap that hands the
+ * next frames back to the game. Time-based, not flush-counted: the crowd
+ * flush rate drops while builds run.
+ */
+let nextBuildAt = 0;
+let kickTimer: ReturnType<typeof setTimeout> | null = null;
 let seededCount = 0;
 /** Built bodies waiting for their impostor capture (one per frame). */
 const captureQueue: number[] = [];
@@ -640,8 +646,8 @@ function request(h: Handle, full: boolean): void {
 }
 
 function pumpBuilds(): void {
-  if (buildCooldown > 0) {
-    buildCooldown--;
+  if (performance.now() < nextBuildAt) {
+    kickSoon(nextBuildAt - performance.now());
     return;
   }
   if (building || !pending.size || !settings.enabled || !forgeReady().ok) return;
@@ -670,11 +676,15 @@ function pumpBuilds(): void {
   const { recipe, meta } = made;
   void buildCrowdAvatar(recipe, { texSize: 128, budgetMs: 6 }).then((body) => {
     building = false;
-    if (!body) return;
+    if (!body) {
+      kickSoon(0);
+      return;
+    }
     const ms = performance.now() - started;
     // CF builds run long synchronous steps (about 45 ms median, worst near
     // 900 ms headless). Give the next frames to the game before the next one.
-    buildCooldown = ms > 120 ? 6 : ms > 40 ? 3 : 1;
+    const gap = ms > 120 ? 90 : ms > 40 ? 40 : 16;
+    nextBuildAt = performance.now() + gap;
     if (meta) seededCount++;
     builtCount++;
     buildMsSum += ms;
@@ -701,7 +711,30 @@ function pumpBuilds(): void {
     // Capture on a later frame so a build and an 8-view bake never share one.
     captureQueue.push(entry.seed);
     trimCache();
+    kickSoon(16);
   });
+}
+
+/**
+ * Run the capture and build pumps on a timer as well as from the crowd
+ * flush, so a slow flush rate never stalls the queue. One capture or one
+ * build start per tick, never both.
+ */
+function kickSoon(delayMs: number): void {
+  if (kickTimer !== null || !group) return;
+  kickTimer = setTimeout(
+    () => {
+      kickTimer = null;
+      if (!group || !settings.enabled) return;
+      if (captureQueue.length) {
+        pumpCaptures();
+        kickSoon(16);
+        return;
+      }
+      pumpBuilds();
+    },
+    Math.max(0, delayMs),
+  );
 }
 
 /** Fold the crowd age scale into the race scale, so the presentation and stride use the real size. */
