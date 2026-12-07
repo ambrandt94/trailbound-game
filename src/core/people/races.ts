@@ -2,14 +2,14 @@
  * Character Forge v2 race ids, plus a map for older saves and catalogs.
  * Nothing here imports the Forge runtime.
  *
- * The list matches the `race` enum in the vendored 2.7.8 recipe schema
- * (`public/vendor/character-forge/2.7.8/recipe.schema.json`).
+ * The list matches the `race` enum in the vendored 2.7.9 recipe schema
+ * (`public/vendor/character-forge/2.7.9/recipe.schema.json`).
  */
 import type { PlayerAvatar, PlayerProfileEntry } from './avatar';
 
 export const FALLBACK_RACE = 'human';
 
-/** Built-in Character Forge 2.7.8 races, in schema order. */
+/** Built-in Character Forge 2.7.9 races, in schema order. */
 export const FORGE_RACES = [
   'human',
   'wood_elf',

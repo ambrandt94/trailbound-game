@@ -13,6 +13,7 @@ import type {
   CharacterBackend,
   CharacterPlatform,
   CreatorPoseMeta,
+  CrowdRecipeMeta,
 } from './backends/types';
 import { characterForgeV2Paths } from './cf-pin';
 
@@ -310,13 +311,13 @@ export interface AvatarBody {
   /** Clip names on this body. A private pack can add Sprint, Start, Stop, or Skid. */
   clipNames(): readonly string[];
   /**
-   * Creator pose loop (CF 2.7.8 `P_Creator_*`) over the rest clip at `weight`
+   * Creator pose loop (CF 2.7.9 `P_Creator_*`) over the rest clip at `weight`
    * (0..1). `null` stops it. False when this body has no such clip.
    */
   poseLoop?(name: string | null, weight: number): boolean;
   /** Loop time of the playing creator pose, or null when none plays. */
   poseTime?(): number | null;
-  /** CF 2.7.8 creator pose data (event times, contact bone, resting-hand anchor). */
+  /** CF 2.7.9 creator pose data (event times, contact bone, resting-hand anchor). */
   poseMeta?(name: string): CreatorPoseMeta | null;
   /** Attachment point. Null on the placeholder pawn and on runtimes without sockets. */
   socket(name: AvatarSocket): THREE.Object3D | null;
@@ -467,31 +468,51 @@ export function generateRecipe(options: {
 }
 
 /**
- * Seeded crowd recipe. Same seed and look, same person. Goes through
- * `randomRecipe` so the role, tier, and richness pick the outfit.
+ * Seeded crowd recipe. Same NPC id and look, same person.
+ *
+ * On Character Forge 2.7.9 and later this is `CF.recipeFromSeed` (spec
+ * cf-crowd/1), seeded with the NPC id, and `meta.scale` is the size to put on
+ * the body root (children are 0.70..0.80). An older runtime goes through
+ * `randomRecipe` with the look's race, role, tier and richness, and `meta` is null.
  */
 export function generateCrowdRecipe(look: {
   seed: number;
+  npcId?: string;
   race: string;
-  bodyType: 'masc' | 'fem';
+  gender?: 'm' | 'f' | 'n';
+  bodyType: 'masc' | 'fem' | 'neutral';
   role: string;
+  age?: 'child' | 'young' | 'adult' | 'elder';
   tier: string;
   richness: number;
-}): CharacterRecipe {
+}): { recipe: CharacterRecipe; meta: CrowdRecipeMeta | null } {
   if (!backend || !status.ok) throw new Error(status.reason || 'forge is not ready');
   const generatorVersion = backend.catalog()?.generatorVersion ?? 1;
+  const crowd = backend.crowdRecipe?.(look.npcId ?? look.seed >>> 0, {
+    race: look.race,
+    gender: look.gender,
+    role: look.role,
+    age: look.age,
+  });
+  if (crowd) {
+    return {
+      recipe: wrapRecipe(crowd.recipe as EngineRecipe, look.seed, generatorVersion),
+      meta: crowd.meta,
+    };
+  }
+  const bodyType = look.bodyType === 'fem' ? 'fem' : 'masc';
   const engine = backend.generate({
     seed: look.seed >>> 0,
     profileEntry: CROWD_PROFILE_ENTRY,
     generatorVersion,
     race: look.race,
-    gender: look.bodyType === 'fem' ? 'f' : 'm',
-    bodyType: look.bodyType,
-    role: look.role,
+    gender: bodyType === 'fem' ? 'f' : 'm',
+    bodyType,
+    role: look.role === 'child' ? 'villager' : look.role,
     tier: look.tier,
     richness: look.richness,
   });
-  return wrapRecipe(engine as EngineRecipe, look.seed, generatorVersion);
+  return { recipe: wrapRecipe(engine as EngineRecipe, look.seed, generatorVersion), meta: null };
 }
 
 /**
@@ -1467,7 +1488,7 @@ export interface ForgeStageLight {
   hue: number;
 }
 
-/** Character Forge 2.7.8 defaults for the keys `aimForgeSun` does not set. */
+/** Character Forge 2.7.9 defaults for the keys `aimForgeSun` does not set. */
 const FORGE_LIGHT_DEFAULTS = { edge: 0.06, pattern: 4, hue: 20 } as const;
 
 export function setForgeStageLight(light: ForgeStageLight | null): void {

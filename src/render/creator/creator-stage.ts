@@ -278,7 +278,7 @@ export class CreatorStage {
     this.firefly.scale.setScalar(inv);
     const clipTime = this.poses.clipTime();
     if (meta && clipTime !== null) {
-      // CF 2.7.8 timeline: fireflyLand / fireflyFlicker / fireflyLiftOff on the
+      // CF 2.7.8+ timeline: fireflyLand / fireflyFlicker / fireflyLiftOff on the
       // fingertip socket (contact.handLocalOffset, in the hand's local units).
       const { lift, flicker, shown } = fireflyState(meta, clipTime);
       const [ox, oy, oz] = meta.handOffset ?? [0, 0.105, 0];
@@ -294,7 +294,7 @@ export class CreatorStage {
   }
 
   /**
-   * Meadow: fit the marker stone to the lean clip's resting hand (CF 2.7.8
+   * Meadow: fit the marker stone to the lean clip's resting hand (CF 2.7.8+
    * `meta.anchor`, Root-relative, already scaled by the race). The stone stays
    * screen left; its centre goes under the palm and its top just below it, so
    * every race's right hand lands on the stone. Without clip data the stone

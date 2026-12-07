@@ -1,7 +1,7 @@
 /**
  * Character engine seam. `forge.ts` talks to this, never to a Forge runtime.
  *
- * `backends/v2.ts` wraps Character Forge 2.7.8. The method map:
+ * `backends/v2.ts` wraps Character Forge 2.7.9. The method map:
  *
  *   CF.init({ THREE, baseUrl })                          -> init
  *   randomRecipe(seed, { race, bodyType, role, tier,
@@ -74,6 +74,26 @@ export interface CharacterGenerateRequest {
   tier?: string;
   richness?: number;
   outfit?: unknown;
+}
+
+/** Character Forge 2.7.9 `CF.recipeFromSeed` options (spec cf-crowd/1). */
+export interface CrowdRecipeRequest {
+  race?: string;
+  bodyType?: 'neutral' | 'masc' | 'fem';
+  gender?: 'm' | 'f' | 'n';
+  role?: string;
+  age?: 'child' | 'young' | 'adult' | 'elder';
+}
+
+/** What the crowd generator picked. `scale` goes on the body root (children 0.70..0.80). */
+export interface CrowdRecipeMeta {
+  scale: number;
+  race: string;
+  bodyType: string;
+  gender: string;
+  age: string;
+  role: string;
+  pickHash: string;
 }
 
 export interface CharacterBuildOptions {
@@ -201,6 +221,14 @@ export interface CharacterBackend {
   validateProfile(profile: unknown): ProfileReport;
 
   generate(request: CharacterGenerateRequest): unknown;
+  /**
+   * 2.7.9 deterministic crowd recipe (`CF.crowd.describe`). Missing on a
+   * runtime without crowd recipes; callers fall back to `generate`.
+   */
+  crowdRecipe?(
+    seed: string | number,
+    request: CrowdRecipeRequest,
+  ): { recipe: unknown; meta: CrowdRecipeMeta } | null;
   describe(recipe: unknown): unknown;
   options(race: string, gender: 'm' | 'f', age: 'adult' | 'child'): unknown;
   checkEdit(recipe: unknown, patch: EditPatch): CharacterEditReport;

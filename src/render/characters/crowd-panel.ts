@@ -3,7 +3,8 @@
  * readout in the corner opens it too. Values and pins persist (see
  * `render/debug/tuning-panel.ts`).
  */
-import { CROWD_CAP_BY_TIER } from '../../core/people/crowd-looks';
+import { CROWD_AGES, CROWD_CAP_BY_TIER } from '../../core/people/crowd-looks';
+import { FORGE_RACES } from '../../core/people/races';
 import { createTuningPanel, type TuningPanel, type TuningValue } from '../debug/tuning-panel';
 import {
   crowdBodyStats,
@@ -46,7 +47,18 @@ function apply(all: Readonly<Record<string, TuningValue>>): void {
     shadows: all.shadows === true,
     fullRateRank: Number(all.fullRateRank ?? DEFAULT_CROWD_BODY_SETTINGS.fullRateRank),
     caps,
+    forceRace: String(all.forceRace ?? ''),
+    forceAge: String(all.forceAge ?? ''),
+    allRaces: all.allRaces === true,
+    flyerLift: Number(all.flyerLift ?? DEFAULT_CROWD_BODY_SETTINGS.flyerLift),
   });
+}
+
+function label(id: string): string {
+  return id
+    .split('_')
+    .map((w) => `${w[0]!.toUpperCase()}${w.slice(1)}`)
+    .join(' ');
 }
 
 function readoutText(): string {
@@ -123,6 +135,60 @@ export function mountCrowdPanel(): void {
         ],
       },
       {
+        id: 'people',
+        title: 'Who is in the crowd',
+        rows: [
+          {
+            id: 'forceRace',
+            label: 'Force race',
+            kind: 'select',
+            value: d.forceRace,
+            choices: [
+              ['', 'Settlement mix'],
+              ...FORGE_RACES.map((r) => [r, label(r)] as [string, string]),
+            ],
+            hint: 'Every member becomes this race. Looks stay seeded per person.',
+          },
+          {
+            id: 'forceAge',
+            label: 'Force age',
+            kind: 'select',
+            value: d.forceAge,
+            choices: [
+              ['', 'Settlement mix'],
+              ...CROWD_AGES.map((a) => [a, label(a)] as [string, string]),
+            ],
+          },
+          {
+            id: 'allRaces',
+            label: 'All-races sampler',
+            kind: 'toggle',
+            value: d.allRaces,
+            hint: 'Member i gets race i mod 17, so all 17 races are on screen. Force race wins.',
+          },
+          {
+            id: 'flyerLift',
+            label: 'Flyer hover lift',
+            kind: 'range',
+            min: 0,
+            max: 0.5,
+            step: 0.01,
+            value: d.flyerLift,
+            format: (v) => `${Math.round(v * 100)} cm`,
+            hint: 'Extra height for imps and pixies while they hover in place.',
+          },
+          {
+            id: 'r.people',
+            label: 'Races shown · kids · elders',
+            kind: 'readout',
+            read: () => {
+              const c = crowdBodyStats();
+              return `${c.racesShown}/17 · ${c.children} · ${c.elders}`;
+            },
+          },
+        ],
+      },
+      {
         id: 'caps',
         title: 'Crowd cap per tier',
         rows: TIERS.map((tier) => ({
@@ -164,7 +230,7 @@ export function mountCrowdPanel(): void {
             kind: 'readout',
             read: () => {
               const c = crowdBodyStats();
-              return `${c.built} (${c.buildMsAvg} / ${c.buildMsMax})${c.queued ? `, ${c.queued} queued` : ''}`;
+              return `${c.built} (${c.buildMsAvg} / ${c.buildMsMax})${c.seeded ? `, ${c.seeded} seeded` : ''}${c.queued ? `, ${c.queued} queued` : ''}`;
             },
           },
           {

@@ -39,7 +39,7 @@ export function verifyShaManifest(versionRoot, manifestName, skip = []) {
 }
 
 /**
- * Check every line of a vendored tree's `SHA256SUMS`. Character Forge 2.7.8's
+ * Check every line of a vendored tree's `SHA256SUMS`. Character Forge 2.7.9's
  * `bundle.json` carries a pre-final hash for `SHA256SUMS` itself (the sums file
  * also lists `bundle.json`, so the two cannot both name each other's final
  * hash), so the sums file is the authority for itself and the whole tree.

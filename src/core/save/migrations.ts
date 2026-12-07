@@ -59,7 +59,7 @@ export function assertPackedWorld(value: PackedWorld): PackedWorld {
  * The schema 2 → 3 steps still land with people in G3.
  *
  * A save's `cfPin` is separate from the schema. Pins from Character Forge 1.x,
- * from 2.2.1 (the last old-skeleton runtime this game shipped), from 2.6.0 and from 2.7.0
+ * from 2.2.1 (the last old-skeleton runtime this game shipped), from 2.6.0, from 2.7.0 and from 2.7.8
  * are rewritten to {@link CURRENT_CF_PIN} on load. The avatar recipe is not
  * rewritten here. Item colours live on `recipe.colors` inside that recipe, so
  * a 2.6.0 save with no colours still loads, and a recipe that already has
@@ -71,7 +71,7 @@ export function assertPackedWorld(value: PackedWorld): PackedWorld {
 export const SAVE_SCHEMA = 5;
 
 /** Character Forge runtime a migrated save records. Matches `current.json`. */
-export const CURRENT_CF_PIN: CfPin = { version: '2.7.8', generatorVersion: '1' };
+export const CURRENT_CF_PIN: CfPin = { version: '2.7.9', generatorVersion: '1' };
 
 /** True for a pin this game used to write and no longer runs. */
 export function legacyCfPin(pin: CfPin): boolean {
@@ -79,6 +79,7 @@ export function legacyCfPin(pin: CfPin): boolean {
     pin.version === '2.2.1' ||
     pin.version === '2.6.0' ||
     pin.version === '2.7.0' ||
+    pin.version === '2.7.8' ||
     /^1\.\d+\.\d+$/.test(pin.version)
   );
 }
