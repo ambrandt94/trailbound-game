@@ -30,6 +30,8 @@ const MARKERS = [
   'Preview as a new player',
   'Role outfits',
   'wagoneer',
+  'uLitMode',
+  'uLitBand',
 ];
 
 const root = fileURLToPath(new URL('../..', import.meta.url));

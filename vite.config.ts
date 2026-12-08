@@ -110,6 +110,10 @@ function demoStubPlugin(flavor: Flavor): Plugin {
     [normPath(join(root, 'src/ui/role-outfits.tsx')), join(root, 'src/ui/role-outfits-stub.tsx')],
     [normPath(join(root, 'src/ui/role-presets.ts')), join(root, 'src/ui/role-presets-stub.ts')],
     [normPath(join(root, 'src/ui/music-debug.tsx')), join(root, 'src/ui/music-debug-stub.tsx')],
+    [
+      normPath(join(root, 'src/ui/lighting-panel.tsx')),
+      join(root, 'src/ui/lighting-panel-stub.tsx'),
+    ],
   ]);
   return {
     name: 'trailbound-demo-stubs',

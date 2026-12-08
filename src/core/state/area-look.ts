@@ -29,6 +29,10 @@ export const ORIGINAL_VISUAL_KEYS = [
   'litEdge',
   'litStrength',
   'shHue',
+  'litMode',
+  'litSoft',
+  'litAmt',
+  'litBand',
   'sat',
   'contrast',
   'bright',
@@ -97,6 +101,26 @@ export interface AreaLook extends CameraPose {
   litEdge: number;
   litStrength: number;
   shHue: number;
+  /** Dev-only dither smoothing experiment: 0 baseline … 5 anchored + narrow band. */
+  litMode: number;
+  /** Dev-only: N·L width of the smoothing (fade layer and smooth bands). */
+  litSoft: number;
+  /** Dev-only: how strongly the smoothing applies (0 = baseline look). */
+  litAmt: number;
+  /** Dev-only: N·L width of the narrow dither band (mode 5). 0.02 is about one texel. */
+  litBand: number;
+  /** Body light: blend toward the camera (0 = shipped, about 0.5 = shadows as accents). */
+  bodyFront: number;
+  /** Body light: blend toward straight overhead. */
+  bodyLift: number;
+  /** Body light: degrees around the up axis. */
+  bodyTurn: number;
+  /** Character Forge dither width at each band edge (0 = flat bands). */
+  bodyEdge: number;
+  /** Character Forge Bayer pattern: 4 (4x4) or 2 (2x2). */
+  bodyPat: number;
+  /** Character Forge shadow hue shift toward blue, degrees. */
+  bodyHue: number;
   sat: number;
   contrast: number;
   bright: number;
@@ -394,6 +418,114 @@ export const LOOK_FIELDS: readonly LookField[] = [
     kind: 'number',
     min: 15,
     max: 25,
+    step: 1,
+    fallback: 20,
+    integer: true,
+  },
+  {
+    key: 'litMode',
+    label: 'Dither smoothing (dev)',
+    group: 'Lighting',
+    kind: 'choice',
+    fallback: 0,
+    choices: [
+      [0, 'Baseline'],
+      [1, 'Fade layer'],
+      [2, 'Smooth shading'],
+      [3, 'World-anchored'],
+      [4, 'Anchored + fade'],
+      [5, 'Anchored + narrow band'],
+    ],
+  },
+  {
+    key: 'litSoft',
+    label: 'Smoothing width',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0.02,
+    max: 0.4,
+    step: 0.01,
+    fallback: 0.12,
+  },
+  {
+    key: 'litAmt',
+    label: 'Smoothing amount',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0.6,
+  },
+  {
+    key: 'litBand',
+    label: 'Narrow band width',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0.005,
+    max: 0.12,
+    step: 0.005,
+    fallback: 0.02,
+  },
+  {
+    key: 'bodyFront',
+    label: 'Body toward camera',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0,
+  },
+  {
+    key: 'bodyLift',
+    label: 'Body from above',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0,
+  },
+  {
+    key: 'bodyTurn',
+    label: 'Body light turn °',
+    group: 'Lighting',
+    kind: 'number',
+    min: -180,
+    max: 180,
+    step: 5,
+    fallback: 0,
+    integer: true,
+  },
+  {
+    key: 'bodyEdge',
+    label: 'Body dither (0 = flat)',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 0.2,
+    step: 0.005,
+    fallback: 0.06,
+  },
+  {
+    key: 'bodyPat',
+    label: 'Body dither pattern',
+    group: 'Lighting',
+    kind: 'choice',
+    fallback: 4,
+    choices: [
+      [2, 'Chunky 2×2'],
+      [4, 'Bayer 4×4'],
+    ],
+  },
+  {
+    key: 'bodyHue',
+    label: 'Body shadow hue °',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 40,
     step: 1,
     fallback: 20,
     integer: true,
@@ -1055,7 +1187,8 @@ export function normalizeAreaLook(value: unknown): AreaLook {
     } else if (field.kind === 'color') {
       Reflect.set(next, field.key, asHex(raw, field.fallback));
     } else {
-      const choice = clampNum(raw, 0, 1, field.fallback, true);
+      const ids = field.choices.map((pair) => pair[0]);
+      const choice = clampNum(raw, Math.min(...ids), Math.max(...ids), field.fallback, true);
       const allowed = field.choices.some((pair) => pair[0] === choice);
       Reflect.set(next, field.key, allowed ? choice : field.fallback);
     }

@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { createFetchContentSource } from '../platform/content-source';
 import { createBrowserSettings } from '../platform/settings';
 import { createIdbSaveBackend } from '../platform/storage/idb';
+import { mountLightingPanel } from '../ui/lighting-panel';
 import { mountMusicDebug } from '../ui/music-debug';
 import { Shell } from '../ui/shell';
 import { commands, settings } from '../ui/state';
@@ -45,6 +46,7 @@ const game = new Game({
 
 render(<Shell />, ui);
 if (IS_DEV) mountMusicDebug(game.musicDebug(), root);
+if (IS_DEV) mountLightingPanel(root);
 Object.assign(globalThis, { __TRAILBOUND__: game });
 // Debug hook, like the other `__tb*` globals: `__tbPace.set({ mapSpeed: 8, timeOnlyWhenMoving: false, onFootSpeed: 1.5, zoneWagonSpeed: 4 })`.
 if (IS_DEV) {

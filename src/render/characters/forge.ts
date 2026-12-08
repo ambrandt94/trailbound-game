@@ -11,6 +11,7 @@ import { createCharacterBackend } from './backends/select';
 import type {
   BuiltCharacter,
   CharacterBackend,
+  CharacterBodyLight,
   CharacterPlatform,
   CreatorPoseMeta,
   CrowdRecipeMeta,
@@ -819,9 +820,82 @@ export function tickPlayerBody(dt: number): void {
   adopted?.update(dt);
 }
 
+/** Lighting panel body light. All defaults is the shipped look (CF 2.7.9 defaults). */
+export interface ForgeBodyLight {
+  front: number;
+  lift: number;
+  turn: number;
+  edge: number;
+  pattern: number;
+  hue: number;
+}
+
+const SHIPPED_BODY_LIGHT: ForgeBodyLight = {
+  front: 0,
+  lift: 0,
+  turn: 0,
+  edge: 0.06,
+  pattern: 4,
+  hue: 20,
+};
+let bodyLight: ForgeBodyLight = { ...SHIPPED_BODY_LIGHT };
+let ditherMode = { mode: 0, soft: 0.12, amount: 0.6, band: 0.02 };
+
+function finiteOr(value: number, fallback: number): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/** Lighting panel: where the area body light points and how its bands look. */
+export function setForgeBodyLight(next: ForgeBodyLight): void {
+  bodyLight = {
+    front: Math.min(1, Math.max(0, finiteOr(next.front, 0))),
+    lift: Math.min(1, Math.max(0, finiteOr(next.lift, 0))),
+    turn: finiteOr(next.turn, 0),
+    edge: Math.min(0.9, Math.max(0, finiteOr(next.edge, SHIPPED_BODY_LIGHT.edge))),
+    pattern: finiteOr(next.pattern, SHIPPED_BODY_LIGHT.pattern) < 3 ? 2 : 4,
+    hue: finiteOr(next.hue, SHIPPED_BODY_LIGHT.hue),
+  };
+}
+
+/**
+ * Dev-only dither smoothing experiment. The town shader owns modes 0 to 5.
+ * Character Forge's body shader (vendored, read-only here) already dithers on
+ * the texel grid and has only an N·L zone width (`edge`), so bodies follow the
+ * mode through that one knob, starting from the panel's body dither width:
+ * - 1 and 4 (fade layer): the zone widens by `soft × amount`, so the Bayer ramp
+ *   crosses more levels and the step blends instead of snapping.
+ * - 2 (smooth): widens by twice that, the closest a texel-dither shader gets to
+ *   smoothing without a runtime change.
+ * - 5 (narrow band): the zone shrinks to `band`, about one texel.
+ * - 0 and 3: the body dither width as set. Bodies are already texel anchored.
+ */
+export function setForgeDitherTuning(
+  mode: number,
+  soft: number,
+  amount: number,
+  band: number,
+): void {
+  if (!IS_DEV) return;
+  if (![mode, soft, amount, band].every(Number.isFinite)) return;
+  ditherMode = { mode: Math.round(mode), soft, amount, band };
+}
+
+function areaBodyLight(): CharacterBodyLight {
+  let edge = bodyLight.edge;
+  if (IS_DEV) {
+    const { mode, soft, amount, band } = ditherMode;
+    const widen = Math.max(0, soft) * Math.min(1, Math.max(0, amount));
+    if (mode === 1 || mode === 4) edge += widen;
+    else if (mode === 2) edge += 2 * widen;
+    else if (mode === 5) edge = Math.max(0.005, band);
+  }
+  // Always sent: Character Forge keeps the last value, so the shipped one must be restored.
+  return { ...bodyLight, edge: Math.min(0.9, edge) };
+}
+
 export function aimForgeSun(camera: THREE.Camera): void {
   if (!status.ok) return;
-  backend?.aimSun(camera);
+  backend?.aimSun(camera, areaBodyLight());
 }
 
 /** Warm race assets during the loading screen. Failure leaves the placeholder. */

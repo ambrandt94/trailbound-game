@@ -32,6 +32,7 @@ import {
   type LookField,
 } from '../core/state/area-look';
 import { skinText } from './glyphs';
+import { openLightingPanel } from './lighting-panel';
 import { openMusicDebug } from './music-debug';
 import { commands, minigameCatalog } from './state';
 
@@ -315,6 +316,9 @@ export function DevSettings(props: {
         </button>
         <button type="button" class="action secondary" onClick={() => openMusicDebug()}>
           Music debug (F9)
+        </button>
+        <button type="button" class="action secondary" onClick={() => openLightingPanel()}>
+          Lighting panel (F8)
         </button>
         <button
           type="button"
