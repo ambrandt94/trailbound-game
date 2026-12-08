@@ -18,7 +18,7 @@ New look fields (saved with the rest of the look in `tb-settings`). Defaults equ
 
 | Key         | Label               | Range       | Default | What it does                                                                                                             |
 | ----------- | ------------------- | ----------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `bodyFront` | Body toward camera | 0 to 1      | 0       | Blends the body light toward the viewer. 0 is today. Around 0.5 shadows become accents. 1 is almost flat with dark rims. |
+| `bodyFront` | Body toward camera  | 0 to 1      | 0       | Blends the body light toward the viewer. 0 is today. Around 0.5 shadows become accents. 1 is almost flat with dark rims. |
 | `bodyLift`  | Light from above    | 0 to 1      | 0       | Blends the body light toward straight down. Pushes shadow under the chin, arms and hat brims.                            |
 | `bodyTurn`  | Light turn °        | -180 to 180 | 0       | Swings the body light around the up axis, so you can pick which side is lit.                                             |
 | `bodyEdge`  | Body dither width   | 0 to 0.2    | 0.06    | Width of the dither ramp at each band edge. 0 is flat colour bands with hard edges.                                      |
