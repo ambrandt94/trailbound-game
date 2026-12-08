@@ -109,6 +109,18 @@ export interface AreaLook extends CameraPose {
   litAmt: number;
   /** Dev-only: N·L width of the narrow dither band (mode 5). 0.02 is about one texel. */
   litBand: number;
+  /** Body light: blend toward the camera (0 = shipped, about 0.5 = shadows as accents). */
+  bodyFront: number;
+  /** Body light: blend toward straight overhead. */
+  bodyLift: number;
+  /** Body light: degrees around the up axis. */
+  bodyTurn: number;
+  /** Character Forge dither width at each band edge (0 = flat bands). */
+  bodyEdge: number;
+  /** Character Forge Bayer pattern: 4 (4x4) or 2 (2x2). */
+  bodyPat: number;
+  /** Character Forge shadow hue shift toward blue, degrees. */
+  bodyHue: number;
   sat: number;
   contrast: number;
   bright: number;
@@ -454,6 +466,69 @@ export const LOOK_FIELDS: readonly LookField[] = [
     max: 0.12,
     step: 0.005,
     fallback: 0.02,
+  },
+  {
+    key: 'bodyFront',
+    label: 'Body toward camera',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0,
+  },
+  {
+    key: 'bodyLift',
+    label: 'Body from above',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    fallback: 0,
+  },
+  {
+    key: 'bodyTurn',
+    label: 'Body light turn °',
+    group: 'Lighting',
+    kind: 'number',
+    min: -180,
+    max: 180,
+    step: 5,
+    fallback: 0,
+    integer: true,
+  },
+  {
+    key: 'bodyEdge',
+    label: 'Body dither (0 = flat)',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 0.2,
+    step: 0.005,
+    fallback: 0.06,
+  },
+  {
+    key: 'bodyPat',
+    label: 'Body dither pattern',
+    group: 'Lighting',
+    kind: 'choice',
+    fallback: 4,
+    choices: [
+      [2, 'Chunky 2×2'],
+      [4, 'Bayer 4×4'],
+    ],
+  },
+  {
+    key: 'bodyHue',
+    label: 'Body shadow hue °',
+    group: 'Lighting',
+    kind: 'number',
+    min: 0,
+    max: 40,
+    step: 1,
+    fallback: 20,
+    integer: true,
   },
   {
     key: 'sat',

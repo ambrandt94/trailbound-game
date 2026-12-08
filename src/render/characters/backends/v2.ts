@@ -41,7 +41,7 @@ import type {
   CharacterBackend,
   CharacterBackendInit,
   CharacterBuildOptions,
-  CharacterDitherTuning,
+  CharacterBodyLight,
   CharacterEditReport,
   CharacterEquipResult,
   CharacterFeatures,
@@ -54,6 +54,28 @@ import type {
 
 /** Trailbound sun from the v2 lighting table (`dirs.tb_sun`). View space, like v1 `pixelSun`. */
 const TRAILBOUND_SUN = new THREE.Vector3(-27, 28, 27).normalize();
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+const TO_CAMERA = new THREE.Vector3();
+
+/**
+ * Lighting panel body light. Character Forge reads `sunDir` in world space and
+ * bands N·L at fixed cut points, so moving the light is how the game decides
+ * how much of a body sits in shadow. Each step is a lerp then normalize; a
+ * near-zero result (light exactly opposite the target) falls back to the target.
+ */
+function swingBodyLight(dir: THREE.Vector3, camera: THREE.Camera, light: CharacterBodyLight): void {
+  const toward = (target: THREE.Vector3, amount: number) => {
+    const t = Math.min(1, Math.max(0, amount));
+    if (t <= 0) return;
+    dir.lerp(target, t);
+    if (dir.lengthSq() < 1e-8) dir.copy(target);
+    dir.normalize();
+  };
+  if (light.turn) dir.applyAxisAngle(WORLD_UP, THREE.MathUtils.degToRad(light.turn));
+  toward(WORLD_UP, light.lift);
+  if (light.front > 0)
+    toward(TO_CAMERA.set(0, 0, 1).transformDirection(camera.matrixWorld), light.front);
+}
 
 const DEFAULT_BUDGET_MS = 6;
 
@@ -253,6 +275,7 @@ interface Cf2Api {
     strength?: number;
     hue?: number;
     edge?: number;
+    pattern?: number;
   }): unknown;
   dispose(): void;
 }
@@ -598,16 +621,17 @@ export function createV2Backend(): CharacterBackend {
       };
     },
 
-    aimSun(camera: THREE.Camera, tuning?: CharacterDitherTuning): void {
+    aimSun(camera: THREE.Camera, light?: CharacterBodyLight): void {
       if (!api) return;
       camera.updateMatrixWorld();
-      const view = TRAILBOUND_SUN.clone().transformDirection(camera.matrixWorldInverse);
+      const dir = TRAILBOUND_SUN.clone().transformDirection(camera.matrixWorldInverse);
+      if (light) swingBodyLight(dir, camera, light);
       // `tb` is the trailbound sun. `pixel` is only an alias of it. `sunColor` throws.
       api.setLighting({
         mode: 'tb',
-        sunDir: [view.x, view.y, view.z],
+        sunDir: [dir.x, dir.y, dir.z],
         strength: 1,
-        ...(tuning ? { edge: tuning.edge } : {}),
+        ...(light ? { edge: light.edge, pattern: light.pattern, hue: light.hue } : {}),
       });
     },
 

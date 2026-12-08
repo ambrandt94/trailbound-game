@@ -194,9 +194,21 @@ export interface CharacterLighting {
   hue?: number;
 }
 
-/** Dev-only: the v2 `setLighting` dither edge (N·L width of the Bayer ramp). */
-export interface CharacterDitherTuning {
+/**
+ * Area body light (Lighting panel). `front`, `lift` and `turn` swing the light
+ * away from the shipped Trailbound sun; all zero is the shipped direction.
+ * `edge`, `pattern` and `hue` are the v2 `setLighting` keys of the same name.
+ */
+export interface CharacterBodyLight {
+  /** 0 to 1: blend toward the camera. Faces you see leave the shadow band. */
+  front: number;
+  /** 0 to 1: blend toward straight overhead. */
+  lift: number;
+  /** Degrees around the world up axis. */
+  turn: number;
   edge: number;
+  pattern: number;
+  hue: number;
 }
 
 export interface CharacterFeatures {
@@ -245,10 +257,10 @@ export interface CharacterBackend {
 
   /** Point the character sun. v1 calls `pixelSun(camera)`. */
   /**
-   * Point the body light at the Trailbound sun. `tuning` is the dev-only dither
-   * smoothing experiment; omitted, the call is unchanged from the shipped look.
+   * Point the body light at the Trailbound sun. `light` is the Lighting panel's
+   * body light; omitted, the call is unchanged from the shipped look.
    */
-  aimSun(camera: Camera, tuning?: CharacterDitherTuning): void;
+  aimSun(camera: Camera, light?: CharacterBodyLight): void;
 
   /** v2 `setLighting`. Optional so v1 does not pretend to implement it. */
   setLighting?(input: CharacterLighting): void;

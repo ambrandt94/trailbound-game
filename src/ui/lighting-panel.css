@@ -1,0 +1,57 @@
+/* Lighting panel: a little shorter than the default dev panel so more of the scene shows. */
+.lighting-dbg .dbg-panel {
+  height: min(78vh, 820px);
+}
+.lighting-dbg .dbg-row {
+  grid-template-columns: 18px 150px 1fr;
+}
+.lighting-dbg .lit-control {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+.lighting-dbg .lit-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lighting-dbg .lit-input input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.lighting-dbg .lit-hint {
+  font-size: 11px;
+}
+.lighting-dbg .lit-changed {
+  color: #f2c14e;
+}
+.lighting-dbg .lit-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lighting-tab {
+  position: fixed;
+  top: 40%;
+  right: 0;
+  z-index: 59;
+  padding: 10px 6px;
+  writing-mode: vertical-rl;
+  background: rgba(22, 20, 17, 0.9);
+  color: #f2c14e;
+  border: 1px solid #6b5b43;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  font:
+    600 12px/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lighting-tab:hover {
+  background: rgba(60, 50, 36, 0.95);
+}

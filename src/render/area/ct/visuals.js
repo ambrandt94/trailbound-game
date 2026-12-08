@@ -137,7 +137,7 @@ const g=lin(v.grass);
 TBTiles.shade.uGrass.value.set(g.r,g.g,g.b);
 }
 }
-if(IS_DEV)setForgeDitherTuning(+v.litMode||0, +v.litSoft||0.12, v.litAmt==null?0.6:+v.litAmt);
+if(IS_DEV)setForgeDitherTuning(+v.litMode||0, +v.litSoft||0.12, v.litAmt==null?0.6:+v.litAmt, +v.litBand||0.02);
 applySky();
 if(window.TBWorld&&TBWorld.applyScatter)TBWorld.applyScatter(+v.scatter, +v.flower);
 applyHeight();
